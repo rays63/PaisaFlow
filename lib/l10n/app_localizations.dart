@@ -1772,6 +1772,282 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 entry put back} other{{count} entries put back}}'**
   String recatUndone(int count);
 
+  /// No description provided for @recapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The month in review'**
+  String get recapTitle;
+
+  /// No description provided for @recapOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Month in review'**
+  String get recapOpen;
+
+  /// No description provided for @recapCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {month} back as a page: what came in, where it went, and anything out of the ordinary.'**
+  String recapCardBody(String month);
+
+  /// No description provided for @recapEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review yet'**
+  String get recapEmptyTitle;
+
+  /// No description provided for @recapEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries in {month}. Record a few, or import a statement, and the recap writes itself.'**
+  String recapEmptyBody(String month);
+
+  /// No description provided for @recapHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'{income} came in, {spending} went out.'**
+  String recapHeadline(String income, String spending);
+
+  /// No description provided for @recapHeadlineOutOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{spending} went out, and nothing came in.'**
+  String recapHeadlineOutOnly(String spending);
+
+  /// No description provided for @recapKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} stayed — {percent}% of what came in.'**
+  String recapKept(String amount, String percent);
+
+  /// No description provided for @recapOverspent.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more went out than came in.'**
+  String recapOverspent(String amount);
+
+  /// No description provided for @recapVsLastMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than {month}.'**
+  String recapVsLastMore(String amount, String month);
+
+  /// No description provided for @recapVsLastLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than {month}.'**
+  String recapVsLastLess(String amount, String month);
+
+  /// No description provided for @recapVsLastSame.
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as {month}.'**
+  String recapVsLastSame(String month);
+
+  /// No description provided for @recapVsLastNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing before this month to compare with.'**
+  String get recapVsLastNone;
+
+  /// No description provided for @recapEntryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
+  String recapEntryCount(int count);
+
+  /// No description provided for @recapQuietDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Money went out every day} =1{1 day without spending} other{{count} days without spending}}'**
+  String recapQuietDays(int count);
+
+  /// No description provided for @recapWhereLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get recapWhereLabel;
+
+  /// No description provided for @recapMoverUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more'**
+  String recapMoverUp(String amount);
+
+  /// No description provided for @recapMoverDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less'**
+  String recapMoverDown(String amount);
+
+  /// No description provided for @recapMoverNew.
+  ///
+  /// In en, this message translates to:
+  /// **'new this month'**
+  String get recapMoverNew;
+
+  /// No description provided for @recapMoverSame.
+  ///
+  /// In en, this message translates to:
+  /// **'about the same'**
+  String get recapMoverSame;
+
+  /// No description provided for @recapPlacesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid most'**
+  String get recapPlacesLabel;
+
+  /// No description provided for @recapPlaceTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{once} other{{count} times}}'**
+  String recapPlaceTimes(int count);
+
+  /// No description provided for @recapPlaceNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get recapPlaceNew;
+
+  /// No description provided for @recapDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The days it went'**
+  String get recapDaysLabel;
+
+  /// No description provided for @recapNoticedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth a look'**
+  String get recapNoticedLabel;
+
+  /// No description provided for @recapNoteBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} went past its budget: {spent} against {limit}.'**
+  String recapNoteBudget(String category, String spent, String limit);
+
+  /// No description provided for @recapNoteBudgetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'The month went past its budget: {spent} against {limit}.'**
+  String recapNoteBudgetAll(String spent, String limit);
+
+  /// No description provided for @recapNoteSpike.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} took {amount}, against about {usual} in the months before.'**
+  String recapNoteSpike(String category, String amount, String usual);
+
+  /// No description provided for @recapNoteQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on {category} this month, after about {usual} a month.'**
+  String recapNoteQuiet(String category, String usual);
+
+  /// No description provided for @recapNoteNewPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is new — {amount} this month.'**
+  String recapNoteNewPlace(String name, String amount);
+
+  /// No description provided for @recapNoteNewPlaceTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is new — {count} times, {amount} in all.'**
+  String recapNoteNewPlaceTimes(String name, int count, String amount);
+
+  /// No description provided for @recapNoteBiggest.
+  ///
+  /// In en, this message translates to:
+  /// **'The largest single entry was {title}, {amount} — {percent}% of the month.'**
+  String recapNoteBiggest(String title, String amount, String percent);
+
+  /// No description provided for @recapCommitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken for'**
+  String get recapCommitLabel;
+
+  /// No description provided for @recapCommitPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of the {due} committed each month went out.'**
+  String recapCommitPaid(String paid, String due);
+
+  /// No description provided for @recapCommitAllMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything due was paid.'**
+  String get recapCommitAllMet;
+
+  /// No description provided for @recapCommitStillRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'The month is still going, so nothing is late yet.'**
+  String get recapCommitStillRunning;
+
+  /// No description provided for @recapCommitMissedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not seen this month'**
+  String get recapCommitMissedLabel;
+
+  /// No description provided for @recapCommitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans or repeating entries this month.'**
+  String get recapCommitNone;
+
+  /// No description provided for @recapShareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get recapShareImage;
+
+  /// No description provided for @recapSharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as PDF'**
+  String get recapSharePdf;
+
+  /// No description provided for @recapSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get recapSharing;
+
+  /// No description provided for @recapShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t share the recap: {error}'**
+  String recapShareFailed(String error);
+
+  /// No description provided for @settingsRecapNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly recap'**
+  String get settingsRecapNotice;
+
+  /// No description provided for @settingsRecapNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification on the first of the month with the one you just finished.'**
+  String get settingsRecapNoticeBody;
+
+  /// No description provided for @recapNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your month in review'**
+  String get recapNoticeTitle;
+
+  /// No description provided for @recapNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month in one screen: what came in, where it went, and anything out of the ordinary.'**
+  String get recapNoticeBody;
+
   /// No description provided for @importReviewTitle.
   ///
   /// In en, this message translates to:

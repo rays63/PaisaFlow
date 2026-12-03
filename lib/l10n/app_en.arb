@@ -855,6 +855,261 @@
       }
     }
   },
+  "recapTitle": "The month in review",
+  "recapOpen": "Month in review",
+  "recapCardBody": "Read {month} back as a page: what came in, where it went, and anything out of the ordinary.",
+  "@recapCardBody": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapEmptyTitle": "Nothing to review yet",
+  "recapEmptyBody": "No entries in {month}. Record a few, or import a statement, and the recap writes itself.",
+  "@recapEmptyBody": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapHeadline": "{income} came in, {spending} went out.",
+  "@recapHeadline": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "spending": {
+        "type": "String"
+      }
+    }
+  },
+  "recapHeadlineOutOnly": "{spending} went out, and nothing came in.",
+  "@recapHeadlineOutOnly": {
+    "placeholders": {
+      "spending": {
+        "type": "String"
+      }
+    }
+  },
+  "recapKept": "{amount} stayed — {percent}% of what came in.",
+  "@recapKept": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "recapOverspent": "{amount} more went out than came in.",
+  "@recapOverspent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recapVsLastMore": "{amount} more than {month}.",
+  "@recapVsLastMore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapVsLastLess": "{amount} less than {month}.",
+  "@recapVsLastLess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapVsLastSame": "About the same as {month}.",
+  "@recapVsLastSame": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapVsLastNone": "Nothing before this month to compare with.",
+  "recapEntryCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@recapEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapQuietDays": "{count, plural, =0{Money went out every day} =1{1 day without spending} other{{count} days without spending}}",
+  "@recapQuietDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapWhereLabel": "Where it went",
+  "recapMoverUp": "{amount} more",
+  "@recapMoverUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recapMoverDown": "{amount} less",
+  "@recapMoverDown": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recapMoverNew": "new this month",
+  "recapMoverSame": "about the same",
+  "recapPlacesLabel": "Paid most",
+  "recapPlaceTimes": "{count, plural, =1{once} other{{count} times}}",
+  "@recapPlaceTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapPlaceNew": "New",
+  "recapDaysLabel": "The days it went",
+  "recapNoticedLabel": "Worth a look",
+  "recapNoteBudget": "{category} went past its budget: {spent} against {limit}.",
+  "@recapNoteBudget": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "recapNoteBudgetAll": "The month went past its budget: {spent} against {limit}.",
+  "@recapNoteBudgetAll": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "recapNoteSpike": "{category} took {amount}, against about {usual} in the months before.",
+  "@recapNoteSpike": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "usual": {
+        "type": "String"
+      }
+    }
+  },
+  "recapNoteQuiet": "Nothing on {category} this month, after about {usual} a month.",
+  "@recapNoteQuiet": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "usual": {
+        "type": "String"
+      }
+    }
+  },
+  "recapNoteNewPlace": "{name} is new — {amount} this month.",
+  "@recapNoteNewPlace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recapNoteNewPlaceTimes": "{name} is new — {count} times, {amount} in all.",
+  "@recapNoteNewPlaceTimes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recapNoteBiggest": "The largest single entry was {title}, {amount} — {percent}% of the month.",
+  "@recapNoteBiggest": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "recapCommitLabel": "Spoken for",
+  "recapCommitPaid": "{paid} of the {due} committed each month went out.",
+  "@recapCommitPaid": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "recapCommitAllMet": "Everything due was paid.",
+  "recapCommitStillRunning": "The month is still going, so nothing is late yet.",
+  "recapCommitMissedLabel": "Not seen this month",
+  "recapCommitNone": "No plans or repeating entries this month.",
+  "recapShareImage": "Share as image",
+  "recapSharePdf": "Share as PDF",
+  "recapSharing": "Preparing…",
+  "recapShareFailed": "Couldn’t share the recap: {error}",
+  "@recapShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRecapNotice": "Monthly recap",
+  "settingsRecapNoticeBody": "A notification on the first of the month with the one you just finished.",
+  "recapNoticeTitle": "Your month in review",
+  "recapNoticeBody": "Last month in one screen: what came in, where it went, and anything out of the ordinary.",
   "importReviewTitle": "Review import",
   "importParsedLines": "{file} · parsed {count, plural, =1{1 line} other{{count} lines}}",
   "@importParsedLines": {

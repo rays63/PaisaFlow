@@ -14,6 +14,7 @@ import 'description_cleaner.dart' show genericImportTitles, merchantCategory;
 import 'models.dart';
 import 'money_manager_reader.dart';
 import 'plans.dart';
+import 'recap.dart';
 import 'split.dart';
 
 class AppScope extends InheritedNotifier<AppStore> {
@@ -123,6 +124,10 @@ class AppStore extends ChangeNotifier {
 
   /// Daily reminder time as minutes past midnight; null means off.
   int? reminderMinutes;
+
+  /// Whether the first of the month brings a notification with the month
+  /// just gone. Off until the user asks for it.
+  bool recapNotice = false;
 
   /// Categories the user taught by correcting an imported entry, keyed by
   /// its cleaned title in lowercase; later imports of the same title start
@@ -313,6 +318,7 @@ class AppStore extends ChangeNotifier {
         28,
       );
       reminderMinutes = (data['reminderMinutes'] as num?)?.toInt();
+      recapNotice = data['recapNotice'] as bool? ?? false;
       lastRecategorise = switch (data['lastRecategorise']) {
         final Map run => RecategoriseRun.fromJson(run.cast<String, Object?>()),
         _ => null,
@@ -371,6 +377,7 @@ class AppStore extends ChangeNotifier {
     'learnedCategories': learnedCategories,
     'monthStartDay': monthStartDay,
     'reminderMinutes': ?reminderMinutes,
+    'recapNotice': recapNotice,
     'budgets': budgets.map((item) => item.toJson()).toList(),
     'plans': plans.map((item) => item.toJson()).toList(),
     'profile': profile.toJson(),
@@ -1362,6 +1369,7 @@ class AppStore extends ChangeNotifier {
   /// Insights cards in the default order.
   static const insightsCards = [
     'charts',
+    'recap',
     'boxes',
     'commit',
     'places',
@@ -1779,6 +1787,88 @@ class AppStore extends ChangeNotifier {
               e.occurredAt.isBefore(end),
         )
         .fold(0.0, (s, e) => s + e.amount);
+  }
+
+  // ---------------------------------------------------------------------------
+  // The month in review
+  // ---------------------------------------------------------------------------
+
+  /// The accounts a recap covers when none are named: every account in the
+  /// home currency, the way Insights opens.
+  Set<String> get homeCurrencyBooks => {
+    for (final book in books)
+      if (book.currency == defaultCurrency) book.id,
+  };
+
+  /// [month] read back: the figures, the movers, the places, the days, the
+  /// few unusual things, and how the month's commitments went.
+  ///
+  /// [scope] is the accounts to count, defaulting to the home currency's.
+  /// Every entry of those accounts is handed to [buildRecap], earlier
+  /// months included, because the recap is mostly a comparison.
+  MonthRecap monthRecap(DateTime month, {Set<String>? scope, DateTime? now}) {
+    final ids = scope ?? homeCurrencyBooks;
+    // One named account has its own currency and its own budgets; every
+    // other case is the home currency's, as Insights opens.
+    final only = scope != null && scope.length == 1 ? scope.first : null;
+    final currency = only == null
+        ? defaultCurrency
+        : bookById(only)?.currency ?? defaultCurrency;
+    final budgetScope = only == null ? 'currency:$currency' : 'account:$only';
+    return buildRecap(
+      entries: [
+        for (final entry in transactions)
+          if (ids.contains(entry.bookId)) entry,
+      ],
+      month: month,
+      currency: currency,
+      startDay: monthStartDay,
+      now: now,
+      budgets: [
+        for (final budget in budgetsFor(budgetScope))
+          RecapBudget(category: budget.category, amount: budget.amount),
+      ],
+      commitments: recapCommitments(month, scope: ids),
+    );
+  }
+
+  /// What the month owed and what turned up, one line per plan or repeat.
+  ///
+  /// A plan's payment is money arriving in the plan's account that month,
+  /// so a payment made by hand counts like a confirmed repeating one, the
+  /// way [planProgress] already counts it. A plain repeat is matched by
+  /// its own title in its own account.
+  List<RecapCommitment> recapCommitments(DateTime month, {Set<String>? scope}) {
+    final (start, end) = periodOf(month);
+    bool inMonth(LedgerTransaction entry) =>
+        !entry.occurredAt.isBefore(start) && entry.occurredAt.isBefore(end);
+    return [
+      for (final item in commitments(scope: scope).items)
+        RecapCommitment(
+          title: item.plan != null
+              ? (bookById(item.bookId ?? '')?.name ?? item.title)
+              : item.title,
+          due: item.monthly,
+          paid: transactions
+              .where(
+                (entry) =>
+                    entry.bookId == item.bookId &&
+                    !entry.valueUpdate &&
+                    !entry.isOpeningBalance &&
+                    inMonth(entry) &&
+                    (item.plan != null
+                        ? entry.type == TransactionType.cashIn
+                        : entry.title.trim().toLowerCase() ==
+                              item.title.trim().toLowerCase()),
+              )
+              .fold(0.0, (sum, entry) => sum + entry.amount),
+        ),
+    ];
+  }
+
+  Future<void> setRecapNotice(bool on) async {
+    recapNotice = on;
+    await _commit();
   }
 
   Future<void> setReminderMinutes(int? minutes) async {

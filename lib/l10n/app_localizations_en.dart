@@ -1123,6 +1123,212 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recapTitle => 'The month in review';
+
+  @override
+  String get recapOpen => 'Month in review';
+
+  @override
+  String recapCardBody(String month) {
+    return 'Read $month back as a page: what came in, where it went, and anything out of the ordinary.';
+  }
+
+  @override
+  String get recapEmptyTitle => 'Nothing to review yet';
+
+  @override
+  String recapEmptyBody(String month) {
+    return 'No entries in $month. Record a few, or import a statement, and the recap writes itself.';
+  }
+
+  @override
+  String recapHeadline(String income, String spending) {
+    return '$income came in, $spending went out.';
+  }
+
+  @override
+  String recapHeadlineOutOnly(String spending) {
+    return '$spending went out, and nothing came in.';
+  }
+
+  @override
+  String recapKept(String amount, String percent) {
+    return '$amount stayed — $percent% of what came in.';
+  }
+
+  @override
+  String recapOverspent(String amount) {
+    return '$amount more went out than came in.';
+  }
+
+  @override
+  String recapVsLastMore(String amount, String month) {
+    return '$amount more than $month.';
+  }
+
+  @override
+  String recapVsLastLess(String amount, String month) {
+    return '$amount less than $month.';
+  }
+
+  @override
+  String recapVsLastSame(String month) {
+    return 'About the same as $month.';
+  }
+
+  @override
+  String get recapVsLastNone => 'Nothing before this month to compare with.';
+
+  @override
+  String recapEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapQuietDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days without spending',
+      one: '1 day without spending',
+      zero: 'Money went out every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapWhereLabel => 'Where it went';
+
+  @override
+  String recapMoverUp(String amount) {
+    return '$amount more';
+  }
+
+  @override
+  String recapMoverDown(String amount) {
+    return '$amount less';
+  }
+
+  @override
+  String get recapMoverNew => 'new this month';
+
+  @override
+  String get recapMoverSame => 'about the same';
+
+  @override
+  String get recapPlacesLabel => 'Paid most';
+
+  @override
+  String recapPlaceTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapPlaceNew => 'New';
+
+  @override
+  String get recapDaysLabel => 'The days it went';
+
+  @override
+  String get recapNoticedLabel => 'Worth a look';
+
+  @override
+  String recapNoteBudget(String category, String spent, String limit) {
+    return '$category went past its budget: $spent against $limit.';
+  }
+
+  @override
+  String recapNoteBudgetAll(String spent, String limit) {
+    return 'The month went past its budget: $spent against $limit.';
+  }
+
+  @override
+  String recapNoteSpike(String category, String amount, String usual) {
+    return '$category took $amount, against about $usual in the months before.';
+  }
+
+  @override
+  String recapNoteQuiet(String category, String usual) {
+    return 'Nothing on $category this month, after about $usual a month.';
+  }
+
+  @override
+  String recapNoteNewPlace(String name, String amount) {
+    return '$name is new — $amount this month.';
+  }
+
+  @override
+  String recapNoteNewPlaceTimes(String name, int count, String amount) {
+    return '$name is new — $count times, $amount in all.';
+  }
+
+  @override
+  String recapNoteBiggest(String title, String amount, String percent) {
+    return 'The largest single entry was $title, $amount — $percent% of the month.';
+  }
+
+  @override
+  String get recapCommitLabel => 'Spoken for';
+
+  @override
+  String recapCommitPaid(String paid, String due) {
+    return '$paid of the $due committed each month went out.';
+  }
+
+  @override
+  String get recapCommitAllMet => 'Everything due was paid.';
+
+  @override
+  String get recapCommitStillRunning =>
+      'The month is still going, so nothing is late yet.';
+
+  @override
+  String get recapCommitMissedLabel => 'Not seen this month';
+
+  @override
+  String get recapCommitNone => 'No plans or repeating entries this month.';
+
+  @override
+  String get recapShareImage => 'Share as image';
+
+  @override
+  String get recapSharePdf => 'Share as PDF';
+
+  @override
+  String get recapSharing => 'Preparing…';
+
+  @override
+  String recapShareFailed(String error) {
+    return 'Couldn’t share the recap: $error';
+  }
+
+  @override
+  String get settingsRecapNotice => 'Monthly recap';
+
+  @override
+  String get settingsRecapNoticeBody =>
+      'A notification on the first of the month with the one you just finished.';
+
+  @override
+  String get recapNoticeTitle => 'Your month in review';
+
+  @override
+  String get recapNoticeBody =>
+      'Last month in one screen: what came in, where it went, and anything out of the ordinary.';
+
+  @override
   String get importReviewTitle => 'Review import';
 
   @override

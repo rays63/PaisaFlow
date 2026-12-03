@@ -33,10 +33,16 @@ class _AppShellState extends State<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final l = context.l10n;
+      final store = AppScope.read(context);
       Reminder.sync(
-        AppScope.read(context).reminderMinutes,
+        store.reminderMinutes,
         title: l.reminderTitle,
         body: l.reminderBody,
+      );
+      Reminder.syncRecap(
+        store.recapNotice,
+        title: l.recapNoticeTitle,
+        body: l.recapNoticeBody,
       );
     });
   }

@@ -223,6 +223,14 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const PfDivider(),
                   _SettingsRow(
+                    icon: LucideIcons.bookOpen,
+                    label: l.settingsRecapNotice,
+                    value: store.recapNotice ? l.settingsOn : l.settingsOff,
+                    chevron: false,
+                    onTap: () => _toggleRecapNotice(context, store),
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
                     icon: LucideIcons.bellRing,
                     label: l.settingsReminder,
                     value: store.reminderMinutes == null
@@ -304,6 +312,26 @@ String _timeLabel(BuildContext context, int minutes) =>
 
 /// Turns the daily reminder on (asking for permission and a time), changes
 /// its time, or turns it off.
+/// Turns the first-of-the-month recap notification on or off. Turning it
+/// on asks the phone first, the way the daily reminder does.
+Future<void> _toggleRecapNotice(BuildContext context, AppStore store) async {
+  final l = context.l10n;
+  final on = !store.recapNotice;
+  if (on && !await Reminder.requestPermission()) {
+    if (context.mounted) showPfToast(context, l.reminderNoPermission);
+    return;
+  }
+  await store.setRecapNotice(on);
+  await Reminder.syncRecap(
+    on,
+    title: l.recapNoticeTitle,
+    body: l.recapNoticeBody,
+  );
+  if (context.mounted) {
+    showPfToast(context, on ? l.settingsRecapNoticeBody : l.reminderOffToast);
+  }
+}
+
 Future<void> _editReminder(BuildContext context, AppStore store) async {
   final l = context.l10n;
   final current = store.reminderMinutes;

@@ -9,8 +9,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../core/format.dart';
-import 'category_rules.dart' show ruleCategories;
-import 'description_cleaner.dart' show genericImportTitles;
+import 'category_rules.dart' show channelRules, ruleCategories, suggestCategory;
+import 'description_cleaner.dart' show genericImportTitles, merchantCategory;
 import 'models.dart';
 import 'money_manager_reader.dart';
 import 'plans.dart';
@@ -128,6 +128,10 @@ class AppStore extends ChangeNotifier {
   /// its cleaned title in lowercase; later imports of the same title start
   /// with that category.
   final Map<String, String> learnedCategories = {};
+
+  /// The last run of [applyRecategorise], so it can be undone in one tap.
+  /// Null once undone, or when nothing has been re-categorised yet.
+  RecategoriseRun? lastRecategorise;
 
   /// Monthly spending limits.
   final List<Budget> budgets = [];
@@ -309,6 +313,10 @@ class AppStore extends ChangeNotifier {
         28,
       );
       reminderMinutes = (data['reminderMinutes'] as num?)?.toInt();
+      lastRecategorise = switch (data['lastRecategorise']) {
+        final Map run => RecategoriseRun.fromJson(run.cast<String, Object?>()),
+        _ => null,
+      };
       onboarded = data['onboarded'] as bool? ?? true;
       if (books.isEmpty) _seed();
     }
@@ -372,6 +380,7 @@ class AppStore extends ChangeNotifier {
     'groups': groups.map((item) => item.toJson()).toList(),
     'bills': bills.map((item) => item.toJson()).toList(),
     'lastSplitBookId': lastSplitBookId,
+    'lastRecategorise': ?lastRecategorise?.toJson(),
   };
 
   Future<void> _commit() async {
@@ -3003,6 +3012,142 @@ class AppStore extends ChangeNotifier {
     _recalculateAll();
     await persist();
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Re-categorising what was imported earlier
+  // ---------------------------------------------------------------------------
+
+  /// An entry a re-categorise pass may touch: one that came off a statement
+  /// or a file, still reads "Imported", and is money the user spent or
+  /// received rather than a transfer leg or a value update.
+  bool _isUnnamedImport(LedgerTransaction entry) =>
+      entry.importSource.isNotEmpty &&
+      !entry.isTransferLeg &&
+      !entry.valueUpdate &&
+      entry.category == 'Imported';
+
+  /// Imported entries no category has been read off yet.
+  int get unnamedImports => transactions.where(_isUnnamedImport).length;
+
+  /// Reads an already-imported entry's own words through today's rules, in
+  /// the order an import uses: what the user taught this title, then what
+  /// the money was for, then who it was paid to, then how it moved. The
+  /// bank's own wording is kept in the notes when the title was cleaned up,
+  /// so both are read, as they were on the way in.
+  String? _categoryFor(LedgerTransaction entry) {
+    final learned = learnedCategories[entry.title.toLowerCase().trim()];
+    if (learned != null && learned != 'Imported') return learned;
+    final raw = entry.notes.trim();
+    final text = raw.isEmpty ? entry.title : '$raw ${entry.title}';
+    return suggestCategory(text, entry.type) ??
+        merchantCategory(entry.title) ??
+        suggestCategory(text, entry.type, rules: channelRules);
+  }
+
+  /// What re-reading every imported entry would do, without touching
+  /// anything. Entries the user has already categorised are never in it:
+  /// only ones still reading "Imported" are read again, so a correction
+  /// stays a correction.
+  RecategorisePlan planRecategorise() {
+    final changes = <RecategoriseChange>[];
+    var unnamed = 0;
+    for (final entry in transactions) {
+      if (!_isUnnamedImport(entry)) continue;
+      final category = _categoryFor(entry);
+      if (category == null || category == 'Imported') {
+        unnamed++;
+        continue;
+      }
+      changes.add(RecategoriseChange(entry: entry, category: category));
+    }
+    changes.sort((a, b) => b.entry.occurredAt.compareTo(a.entry.occurredAt));
+    return RecategorisePlan(changes: changes, unnamed: unnamed);
+  }
+
+  /// Saves [plan]. Each entry it moves gets a line in its own history, and
+  /// the run is remembered so [undoRecategorise] can put it back.
+  ///
+  /// Categories join the picker on the same terms as an import's: one a
+  /// keyword rule names is the app's own word and is kept, while a shop
+  /// only guessed at off a statement has to turn up three times first.
+  Future<int> applyRecategorise(RecategorisePlan plan) async {
+    if (plan.changes.isEmpty) return 0;
+    final shopCount = <String, int>{};
+    for (final change in plan.changes) {
+      shopCount.update(change.category, (n) => n + 1, ifAbsent: () => 1);
+    }
+    final moved = <String, String>{};
+    final added = <String>[];
+    final now = DateTime.now();
+    for (final change in plan.changes) {
+      final index = transactions.indexWhere((t) => t.id == change.entry.id);
+      // The plan was made a moment ago; skip anything that moved since.
+      if (index == -1 || !_isUnnamedImport(transactions[index])) continue;
+      transactions[index] = transactions[index].copyWith(
+        category: change.category,
+        updatedAt: now,
+      );
+      moved[change.entry.id] = change.category;
+      _addLog(
+        change.entry.id,
+        'updated',
+        'Category Imported → ${change.category}',
+        code: 'category',
+        args: ['Imported', change.category],
+      );
+      _touchBook(transactions[index].bookId);
+      if (!categories.contains(change.category) &&
+          (ruleCategories.contains(change.category) ||
+              shopCount[change.category]! >= 3)) {
+        categories.add(change.category);
+        added.add(change.category);
+      }
+    }
+    if (moved.isEmpty) return 0;
+    lastRecategorise = RecategoriseRun(
+      at: now,
+      moved: moved,
+      addedCategories: added,
+    );
+    await persist();
+    notifyListeners();
+    return moved.length;
+  }
+
+  /// Puts the last run back: every entry it moved reads "Imported" again,
+  /// and the categories it added leave the picker if nothing else uses
+  /// them. An entry the user has categorised since is left as it is.
+  Future<int> undoRecategorise() async {
+    final run = lastRecategorise;
+    if (run == null) return 0;
+    final now = DateTime.now();
+    var put = 0;
+    for (final MapEntry(key: id, value: category) in run.moved.entries) {
+      final index = transactions.indexWhere((t) => t.id == id);
+      if (index == -1 || transactions[index].category != category) continue;
+      transactions[index] = transactions[index].copyWith(
+        category: 'Imported',
+        updatedAt: now,
+      );
+      _addLog(
+        id,
+        'updated',
+        'Category $category → Imported',
+        code: 'category',
+        args: [category, 'Imported'],
+      );
+      _touchBook(transactions[index].bookId);
+      put++;
+    }
+    for (final category in run.addedCategories) {
+      if (transactions.any((entry) => entry.category == category)) continue;
+      categories.remove(category);
+    }
+    lastRecategorise = null;
+    await persist();
+    notifyListeners();
+    return put;
   }
 
   LedgerTransaction _asTransferLeg(

@@ -12,6 +12,7 @@ import '../../widgets/pf.dart';
 import '../../widgets/store_sheets.dart';
 import '../backup/backup_screen.dart';
 import '../import/money_manager_screen.dart';
+import '../import/recategorise_screen.dart';
 import '../budgets/budgets_screen.dart';
 import '../lock/app_lock_screen.dart';
 import '../onboarding/profile_screen.dart';
@@ -195,6 +196,19 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => const MoneyManagerScreen(),
+                      ),
+                    ),
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
+                    icon: LucideIcons.wandSparkles,
+                    label: l.recatTitle,
+                    value: store.unnamedImports == 0
+                        ? l.recatNothingPending
+                        : l.recatPending(store.unnamedImports),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const RecategoriseScreen(),
                       ),
                     ),
                   ),

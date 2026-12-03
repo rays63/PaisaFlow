@@ -1001,6 +1001,115 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get recatTitle => 'आयातको श्रेणी फेरि मिलाउनुहोस्';
+
+  @override
+  String get recatBody =>
+      'एपले यी नामहरू सिक्नुअघि आयात भएका प्रविष्टिहरू अझै “Imported” नै देखिन्छन्। अहिलेका नियमअनुसार तिनलाई फेरि पढिन्छ — QR भुक्तानीको पसल, रकमान्तरमा लेखिएको टिप्पणी, पैसा केका लागि गएको। तपाईंले भन्नुभएपछि मात्र बदलिन्छ।';
+
+  @override
+  String recatPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टिको श्रेणी छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatNothingPending => 'सबैको श्रेणी छ';
+
+  @override
+  String recatWillMove(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टिले श्रेणी पाउँछन्',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatStaysImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count “Imported” नै रहन्छन् — तिनमा श्रेणी चिनाउने केही छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatWhereTheyGo => 'कुन श्रेणीमा जान्छन्';
+
+  @override
+  String get recatSample => 'केही उदाहरण';
+
+  @override
+  String recatSampleMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'र अरू $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टिको श्रेणी मिलाउनुहोस्',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टिको श्रेणी मिलाइयो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatNoneTitle => 'मिलाउनुपर्ने केही छैन';
+
+  @override
+  String get recatNoneBody =>
+      'आयात भएका सबै प्रविष्टिको या त श्रेणी छ, या तिनमा नियमले पढ्न सक्ने केही छैन। स्टेटमेन्ट आयात गर्नुहोस्, बाँकी यसले गर्छ।';
+
+  @override
+  String get recatLastRun => 'पछिल्लो पटक';
+
+  @override
+  String recatLastRunCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि सारिए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatUndo => 'फिर्ता लैजानुहोस्';
+
+  @override
+  String recatUndone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि फिर्ता गरिए',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importReviewTitle => 'आयात जाँच गर्नुहोस्';
 
   @override

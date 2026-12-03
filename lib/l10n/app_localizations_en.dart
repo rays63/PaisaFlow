@@ -1006,6 +1006,123 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recatTitle => 'Re-categorise imports';
+
+  @override
+  String get recatBody =>
+      'Entries imported before the app learned these names still read “Imported”. This reads each one again through the rules it has now — the shop on a QR payment, the remark typed on a transfer, what the money was for. Nothing changes until you say so.';
+
+  @override
+  String recatPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries unnamed',
+      one: '1 entry unnamed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatNothingPending => 'All named';
+
+  @override
+  String recatWillMove(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries get a category',
+      one: '1 entry gets a category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatStaysImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stay “Imported” — nothing in them names a category',
+      one: '1 stays “Imported” — nothing in it names a category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatWhereTheyGo => 'Where they go';
+
+  @override
+  String get recatSample => 'A few of them';
+
+  @override
+  String recatSampleMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more',
+      one: 'and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Re-categorise $count entries',
+      one: 'Re-categorise 1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries re-categorised',
+      one: '1 entry re-categorised',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatNoneTitle => 'Nothing to re-categorise';
+
+  @override
+  String get recatNoneBody =>
+      'Every imported entry either has a category already or says nothing a rule can read. Import a statement and this does the rest.';
+
+  @override
+  String get recatLastRun => 'Last run';
+
+  @override
+  String recatLastRunCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries moved',
+      one: '1 entry moved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatUndo => 'Undo it';
+
+  @override
+  String recatUndone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries put back',
+      one: '1 entry put back',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importReviewTitle => 'Review import';
 
   @override

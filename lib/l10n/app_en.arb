@@ -782,6 +782,79 @@
       }
     }
   },
+  "recatTitle": "Re-categorise imports",
+  "recatBody": "Entries imported before the app learned these names still read “Imported”. This reads each one again through the rules it has now — the shop on a QR payment, the remark typed on a transfer, what the money was for. Nothing changes until you say so.",
+  "recatPending": "{count, plural, =1{1 entry unnamed} other{{count} entries unnamed}}",
+  "@recatPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recatNothingPending": "All named",
+  "recatWillMove": "{count, plural, =1{1 entry gets a category} other{{count} entries get a category}}",
+  "@recatWillMove": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recatStaysImported": "{count, plural, =1{1 stays “Imported” — nothing in it names a category} other{{count} stay “Imported” — nothing in them names a category}}",
+  "@recatStaysImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recatWhereTheyGo": "Where they go",
+  "recatSample": "A few of them",
+  "recatSampleMore": "{count, plural, =1{and 1 more} other{and {count} more}}",
+  "@recatSampleMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recatApply": "{count, plural, =1{Re-categorise 1 entry} other{Re-categorise {count} entries}}",
+  "@recatApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recatDone": "{count, plural, =1{1 entry re-categorised} other{{count} entries re-categorised}}",
+  "@recatDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recatNoneTitle": "Nothing to re-categorise",
+  "recatNoneBody": "Every imported entry either has a category already or says nothing a rule can read. Import a statement and this does the rest.",
+  "recatLastRun": "Last run",
+  "recatLastRunCount": "{count, plural, =1{1 entry moved} other{{count} entries moved}}",
+  "@recatLastRunCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recatUndo": "Undo it",
+  "recatUndone": "{count, plural, =1{1 entry put back} other{{count} entries put back}}",
+  "@recatUndone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importReviewTitle": "Review import",
   "importParsedLines": "{file} · parsed {count, plural, =1{1 line} other{{count} lines}}",
   "@importParsedLines": {

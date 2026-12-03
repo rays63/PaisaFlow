@@ -766,6 +766,79 @@ class ImportPreview {
   final Set<String> fileCategories;
 }
 
+/// One already-imported entry the re-categorise pass would move out of
+/// "Imported", and the category today's rules read off its own words.
+class RecategoriseChange {
+  const RecategoriseChange({required this.entry, required this.category});
+
+  final LedgerTransaction entry;
+  final String category;
+}
+
+/// What re-reading the already-imported entries through today's rules would
+/// do. Nothing is saved until the user says so.
+class RecategorisePlan {
+  const RecategorisePlan({required this.changes, required this.unnamed});
+
+  final List<RecategoriseChange> changes;
+
+  /// Entries still reading "Imported" that no rule names either, so they
+  /// stay as they are.
+  final int unnamed;
+
+  bool get isEmpty => changes.isEmpty;
+
+  /// How many entries move into each category, the biggest first.
+  List<MapEntry<String, int>> get byCategory {
+    final counts = <String, int>{};
+    for (final change in changes) {
+      counts.update(change.category, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return counts.entries.toList()..sort((a, b) {
+      final size = b.value.compareTo(a.value);
+      return size != 0 ? size : a.key.compareTo(b.key);
+    });
+  }
+}
+
+/// The last re-categorise run, kept so one tap can put it back.
+class RecategoriseRun {
+  const RecategoriseRun({
+    required this.at,
+    required this.moved,
+    required this.addedCategories,
+  });
+
+  final DateTime at;
+
+  /// Entry id → the category the run moved it to. An entry the user has
+  /// changed since is left alone when the run is undone.
+  final Map<String, String> moved;
+
+  /// Categories the run added to the picker, taken out again on undo.
+  final List<String> addedCategories;
+
+  Map<String, Object?> toJson() => {
+    'at': at.toIso8601String(),
+    'moved': moved,
+    'addedCategories': addedCategories,
+  };
+
+  factory RecategoriseRun.fromJson(Map<String, Object?> json) =>
+      RecategoriseRun(
+        at: DateTime.tryParse(json['at'] as String? ?? '') ?? DateTime.now(),
+        moved: {
+          for (final MapEntry(:key, :value)
+              in (json['moved'] as Map? ?? const {}).entries)
+            '$key': '$value',
+        },
+        addedCategories: [
+          for (final name in json['addedCategories'] as List? ?? const [])
+            '$name',
+        ],
+      );
+}
+
 /// One statement file read by the parser, not yet compared with a book.
 class ParsedStatement {
   const ParsedStatement({

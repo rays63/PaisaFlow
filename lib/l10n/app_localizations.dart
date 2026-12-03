@@ -1670,6 +1670,108 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 duplicate skipped} other{{count} duplicates skipped}}'**
   String importDuplicatesSkippedToast(int count);
 
+  /// No description provided for @recatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-categorise imports'**
+  String get recatTitle;
+
+  /// No description provided for @recatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries imported before the app learned these names still read “Imported”. This reads each one again through the rules it has now — the shop on a QR payment, the remark typed on a transfer, what the money was for. Nothing changes until you say so.'**
+  String get recatBody;
+
+  /// No description provided for @recatPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry unnamed} other{{count} entries unnamed}}'**
+  String recatPending(int count);
+
+  /// No description provided for @recatNothingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'All named'**
+  String get recatNothingPending;
+
+  /// No description provided for @recatWillMove.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry gets a category} other{{count} entries get a category}}'**
+  String recatWillMove(int count);
+
+  /// No description provided for @recatStaysImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stays “Imported” — nothing in it names a category} other{{count} stay “Imported” — nothing in them names a category}}'**
+  String recatStaysImported(int count);
+
+  /// No description provided for @recatWhereTheyGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Where they go'**
+  String get recatWhereTheyGo;
+
+  /// No description provided for @recatSample.
+  ///
+  /// In en, this message translates to:
+  /// **'A few of them'**
+  String get recatSample;
+
+  /// No description provided for @recatSampleMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 more} other{and {count} more}}'**
+  String recatSampleMore(int count);
+
+  /// No description provided for @recatApply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Re-categorise 1 entry} other{Re-categorise {count} entries}}'**
+  String recatApply(int count);
+
+  /// No description provided for @recatDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry re-categorised} other{{count} entries re-categorised}}'**
+  String recatDone(int count);
+
+  /// No description provided for @recatNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to re-categorise'**
+  String get recatNoneTitle;
+
+  /// No description provided for @recatNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every imported entry either has a category already or says nothing a rule can read. Import a statement and this does the rest.'**
+  String get recatNoneBody;
+
+  /// No description provided for @recatLastRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Last run'**
+  String get recatLastRun;
+
+  /// No description provided for @recatLastRunCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry moved} other{{count} entries moved}}'**
+  String recatLastRunCount(int count);
+
+  /// No description provided for @recatUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo it'**
+  String get recatUndo;
+
+  /// No description provided for @recatUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry put back} other{{count} entries put back}}'**
+  String recatUndone(int count);
+
   /// No description provided for @importReviewTitle.
   ///
   /// In en, this message translates to:

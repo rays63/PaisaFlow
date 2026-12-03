@@ -22,6 +22,23 @@ const _categoryIcons = <String, IconData>{
   'Travel': LucideIcons.plane,
   'Settlement': LucideIcons.handshake,
   'Imported': LucideIcons.fileDown,
+  // Categories the import rules can produce, so a re-categorised month
+  // doesn't read as a page of identical tags.
+  'Remittance': LucideIcons.globe,
+  'Interest': LucideIcons.percent,
+  'Dividend': LucideIcons.chartPie,
+  'Tax': LucideIcons.landmark,
+  'Investment': LucideIcons.trendingUp,
+  'Savings': LucideIcons.piggyBank,
+  'Loan': LucideIcons.handCoins,
+  'Chiya': LucideIcons.cupSoda,
+  'Liquor': LucideIcons.wine,
+  'Personal care': LucideIcons.scissors,
+  'Vehicle': LucideIcons.car,
+  'Entertainment': LucideIcons.clapperboard,
+  'Education': LucideIcons.graduationCap,
+  'Cash withdrawal': LucideIcons.banknote,
+  'Wallet top-up': LucideIcons.walletMinimal,
 };
 
 IconData categoryIcon(String category) =>

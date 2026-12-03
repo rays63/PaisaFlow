@@ -14,6 +14,8 @@ import '../../widgets/entry_kind_toggle.dart';
 import '../../widgets/option_sheet.dart';
 import '../../widgets/discard_guard.dart';
 import '../../widgets/pf.dart';
+import '../../data/receipts.dart';
+import '../../widgets/receipts.dart';
 import '../../widgets/tags.dart';
 import '../../widgets/store_sheets.dart';
 import 'transfer_form_screen.dart';
@@ -83,6 +85,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   /// Set on a new entry to repeat it; the user confirms each one when due.
   Repeat? repeat;
   late List<String> tags = [...?widget.existing?.tags ?? widget.template?.tags];
+  late List<String> photos = [...?widget.existing?.photos];
   String? error;
   bool saving = false;
 
@@ -263,8 +266,15 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       transferFee: existing?.transferFee ?? false,
       tags: tags,
       subcategory: subcategory,
+      photos: photos,
     );
     await store.saveTransaction(entry);
+    // A photo taken off during this edit leaves the phone with it.
+    final dropped = [
+      for (final name in existing?.photos ?? const <String>[])
+        if (!photos.contains(name)) name,
+    ];
+    if (dropped.isNotEmpty) await Receipts.remove(dropped);
     if (repeat != null) {
       final repeating = RecurringEntry(
         id: '',
@@ -293,6 +303,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         amount.clear();
         title.clear();
         notes.clear();
+        photos = [];
         goalId = null;
         category = _defaultCategory(type);
         subcategory = '';
@@ -344,7 +355,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       !editing &&
       (amount.text.trim().isNotEmpty ||
           title.text.trim().isNotEmpty ||
-          notes.text.trim().isNotEmpty);
+          notes.text.trim().isNotEmpty ||
+          photos.isNotEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -598,6 +610,13 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 16),
+              PfSectionLabel(l.receiptsLabel, optional: true),
+              const SizedBox(height: 8),
+              ReceiptStrip(
+                photos: photos,
+                onChanged: (value) => setState(() => photos = value),
               ),
               const SizedBox(height: 16),
               TagField(

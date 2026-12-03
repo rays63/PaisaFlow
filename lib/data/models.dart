@@ -157,6 +157,7 @@ class LedgerTransaction {
     this.valueUpdate = false,
     this.tags = const [],
     this.subcategory = '',
+    this.photos = const [],
   });
 
   final String id;
@@ -197,6 +198,10 @@ class LedgerTransaction {
   /// Optional second level under [category] ("Lunch" in Food › Lunch).
   final String subcategory;
 
+  /// Photos of the bill or slip, as file names in the app's receipts
+  /// folder. Never paths: the folder moves, the names don't.
+  final List<String> photos;
+
   /// "Food › Lunch", or just "Food".
   String get categoryLabel => subcategoryLabel(category, subcategory);
 
@@ -233,6 +238,7 @@ class LedgerTransaction {
     String? importSource,
     List<String>? tags,
     String? subcategory,
+    List<String>? photos,
     String? transferId,
     bool? valueUpdate,
   }) {
@@ -259,6 +265,7 @@ class LedgerTransaction {
       valueUpdate: valueUpdate ?? this.valueUpdate,
       tags: tags ?? this.tags,
       subcategory: subcategory ?? this.subcategory,
+      photos: photos ?? this.photos,
     );
   }
 
@@ -285,6 +292,7 @@ class LedgerTransaction {
     if (valueUpdate) 'valueUpdate': true,
     if (tags.isNotEmpty) 'tags': tags,
     if (subcategory.isNotEmpty) 'subcategory': subcategory,
+    if (photos.isNotEmpty) 'photos': photos,
   };
 
   factory LedgerTransaction.fromJson(Map<String, Object?> json) {
@@ -318,6 +326,7 @@ class LedgerTransaction {
             name,
       ],
       subcategory: json['subcategory'] as String? ?? '',
+      photos: [for (final name in json['photos'] as List? ?? const []) '$name'],
     );
   }
 }

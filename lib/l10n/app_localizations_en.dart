@@ -1329,6 +1329,48 @@ class AppLocalizationsEn extends AppLocalizations {
       'Last month in one screen: what came in, where it went, and anything out of the ordinary.';
 
   @override
+  String get receiptsLabel => 'Receipts';
+
+  @override
+  String get receiptAdd => 'Add a photo';
+
+  @override
+  String get receiptCamera => 'Take a photo';
+
+  @override
+  String get receiptGallery => 'Choose from gallery';
+
+  @override
+  String get receiptRemove => 'Remove this photo';
+
+  @override
+  String receiptFailed(String error) {
+    return 'Couldn’t add the photo: $error';
+  }
+
+  @override
+  String receiptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupPhotos(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos · $size',
+      one: '1 photo · $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importReviewTitle => 'Review import';
 
   @override

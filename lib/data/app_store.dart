@@ -15,6 +15,7 @@ import 'models.dart';
 import 'money_manager_reader.dart';
 import 'plans.dart';
 import 'recap.dart';
+import 'receipts.dart';
 import 'split.dart';
 
 class AppScope extends InheritedNotifier<AppStore> {
@@ -1599,10 +1600,20 @@ class AppStore extends ChangeNotifier {
     return days >= 30 ? days : null;
   }
 
+  /// Photos the backup carried, as file name → base64. Only ever set on a
+  /// scratch store read by [readBackupData]; the app's own photos live in
+  /// the receipts folder, not in what it saves to the phone.
+  Map<String, String> restoredPhotos = const {};
+
   /// Reads backup [data] into a scratch store so a bad file can't leave this
   /// one half-restored. Throws if the data can't be read.
-  static AppStore readBackupData(Map<String, Object?> data) =>
-      AppStore().._decode(jsonEncode(data));
+  static AppStore readBackupData(Map<String, Object?> data) => AppStore()
+    .._decode(jsonEncode(data))
+    ..restoredPhotos = {
+      for (final MapEntry(:key, :value)
+          in (data['receipts'] as Map? ?? const {}).entries)
+        '$key': '$value',
+    };
 
   /// What [other] would add to this phone when merged.
   ({int entries, int alreadyHere}) mergePreview(AppStore other) {
@@ -1617,6 +1628,7 @@ class AppStore extends ChangeNotifier {
     onboarded = true;
     _recalculateAll();
     await _commit();
+    await Receipts.writeAll(other.restoredPhotos);
   }
 
   /// Adds what [other] has that this phone doesn't (matched by id); nothing
@@ -1659,6 +1671,8 @@ class AppStore extends ChangeNotifier {
     }
     _recalculateAll();
     await _commit();
+    // Merging keeps what is here, so only the file's photos are added.
+    await Receipts.writeAll(other.restoredPhotos);
     return transactions.length - before;
   }
 
@@ -1788,6 +1802,18 @@ class AppStore extends ChangeNotifier {
         )
         .fold(0.0, (s, e) => s + e.amount);
   }
+
+  // ---------------------------------------------------------------------------
+  // Receipt photos
+  // ---------------------------------------------------------------------------
+
+  /// Every photo any entry still claims.
+  Set<String> get claimedPhotos => {
+    for (final entry in transactions) ...entry.photos,
+  };
+
+  /// Throws away photos in the folder that no entry claims any more.
+  Future<int> sweepPhotos() => Receipts.sweep(claimedPhotos);
 
   // ---------------------------------------------------------------------------
   // The month in review
@@ -2328,6 +2354,8 @@ class AppStore extends ChangeNotifier {
     _touchBook(transaction.bookId);
     _recalculateAll();
     await _commit();
+    // The entry is gone, so its photos are nobody's.
+    if (transaction.photos.isNotEmpty) await sweepPhotos();
   }
 
   // ---------------------------------------------------------------------------

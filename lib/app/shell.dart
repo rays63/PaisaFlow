@@ -44,6 +44,9 @@ class _AppShellState extends State<AppShell> {
         title: l.recapNoticeTitle,
         body: l.recapNoticeBody,
       );
+      // A photo added to a form that was then abandoned belongs to
+      // nobody. Clearing up at launch is safe: no form is open yet.
+      store.sweepPhotos();
     });
   }
 

@@ -138,6 +138,9 @@ class _RestoreScreenState extends State<RestoreScreen> {
         body: l.reminderBody,
       ),
     );
+    // Photos the replaced data no longer claims. Not awaited either: the
+    // restore is done, and the launch sweep catches anything left.
+    unawaited(store.sweepPhotos());
     setState(() => step = 3);
     await Future<void>.delayed(const Duration(milliseconds: 350));
     if (!mounted) return;
@@ -306,6 +309,8 @@ class _RestoreScreenState extends State<RestoreScreen> {
     final facts = [
       (l.restoreAccountsLabel, '${b.books.length}'),
       (l.restoreEntriesLabel, '${b.transactions.length}'),
+      if (b.restoredPhotos.isNotEmpty)
+        (l.receiptsLabel, '${b.restoredPhotos.length}'),
       (l.tags, '${b.allTags.length}'),
       (l.restoreRange, range),
       (l.restoreCreated, dateText('d MMM y · h:mm a', info!.createdAt)),

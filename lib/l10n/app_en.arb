@@ -1110,6 +1110,38 @@
   "settingsRecapNoticeBody": "A notification on the first of the month with the one you just finished.",
   "recapNoticeTitle": "Your month in review",
   "recapNoticeBody": "Last month in one screen: what came in, where it went, and anything out of the ordinary.",
+  "receiptsLabel": "Receipts",
+  "receiptAdd": "Add a photo",
+  "receiptCamera": "Take a photo",
+  "receiptGallery": "Choose from gallery",
+  "receiptRemove": "Remove this photo",
+  "receiptFailed": "Couldn’t add the photo: {error}",
+  "@receiptFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptCount": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@receiptCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPhotos": "{count, plural, =1{1 photo · {size}} other{{count} photos · {size}}}",
+  "@backupPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "importReviewTitle": "Review import",
   "importParsedLines": "{file} · parsed {count, plural, =1{1 line} other{{count} lines}}",
   "@importParsedLines": {

@@ -1314,6 +1314,46 @@ class AppLocalizationsNe extends AppLocalizations {
       'गत महिना एउटै पानामा: कति आयो, कहाँ गयो, र के फरक भयो।';
 
   @override
+  String get receiptsLabel => 'रसिदहरू';
+
+  @override
+  String get receiptAdd => 'फोटो थप्नुहोस्';
+
+  @override
+  String get receiptCamera => 'फोटो खिच्नुहोस्';
+
+  @override
+  String get receiptGallery => 'ग्यालरीबाट छान्नुहोस्';
+
+  @override
+  String get receiptRemove => 'यो फोटो हटाउनुहोस्';
+
+  @override
+  String receiptFailed(String error) {
+    return 'फोटो थप्न सकिएन: $error';
+  }
+
+  @override
+  String receiptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फोटो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupPhotos(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फोटो · $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importReviewTitle => 'आयात जाँच गर्नुहोस्';
 
   @override

@@ -2048,6 +2048,54 @@ abstract class AppLocalizations {
   /// **'Last month in one screen: what came in, where it went, and anything out of the ordinary.'**
   String get recapNoticeBody;
 
+  /// No description provided for @receiptsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts'**
+  String get receiptsLabel;
+
+  /// No description provided for @receiptAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get receiptAdd;
+
+  /// No description provided for @receiptCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get receiptCamera;
+
+  /// No description provided for @receiptGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get receiptGallery;
+
+  /// No description provided for @receiptRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo'**
+  String get receiptRemove;
+
+  /// No description provided for @receiptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t add the photo: {error}'**
+  String receiptFailed(String error);
+
+  /// No description provided for @receiptCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
+  String receiptCount(int count);
+
+  /// No description provided for @backupPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo · {size}} other{{count} photos · {size}}}'**
+  String backupPhotos(int count, String size);
+
   /// No description provided for @importReviewTitle.
   ///
   /// In en, this message translates to:

@@ -1142,6 +1142,15 @@
       }
     }
   },
+  "settingsTransfers": "Count transfers as spending",
+  "settingsTransfersLeftOut": "Left out",
+  "settingsTransfersCounted": "Counted",
+  "settingsTransfersTitle": "Rows filed as Transfer",
+  "settingsTransfersBody": "A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Left out, it is money moved; counted, it is money spent.",
+  "settingsTransfersOutOption": "Money moved — leave it out",
+  "settingsTransfersInOption": "Money spent — count it",
+  "insightsTransfersNoteCategory": "Entries filed as Transfer are left out too.",
+  "insightsTransfersNoteCounted": "Entries filed as Transfer are counted as spending.",
   "importReviewTitle": "Review import",
   "importParsedLines": "{file} · parsed {count, plural, =1{1 line} other{{count} lines}}",
   "@importParsedLines": {

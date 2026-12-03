@@ -208,6 +208,17 @@ class LedgerTransaction {
   /// One side of a transfer (not its fee).
   bool get isTransferLeg => transferId != null && !transferFee;
 
+  /// Money moved between accounts said by the category rather than by a
+  /// pairing. A statement only ever shows one side of a transfer, so the
+  /// importer names the row instead of pairing it — "IPS · Raymond
+  /// Maharjan", a load into a wallet, a deposit from another bank.
+  bool get isNamedTransfer => !isTransferLeg && category == 'Transfer';
+
+  /// Money moved rather than spent: a paired transfer leg, or — unless
+  /// the user says otherwise — a row filed under "Transfer".
+  bool get isMoneyMoved =>
+      isTransferLeg || (isNamedTransfer && !transfersCountAsSpending);
+
   /// The To side of a transfer; lists that span accounts show only the From
   /// side so each transfer appears once.
   bool get isTransferMirror => isTransferLeg && type == TransactionType.cashIn;
@@ -219,7 +230,7 @@ class LedgerTransaction {
 
   /// Whether the entry counts as income or spending in totals and charts.
   /// Transfers only move money between your own accounts.
-  bool get countsAsFlow => !isOpeningBalance && !isTransferLeg && !valueUpdate;
+  bool get countsAsFlow => !isOpeningBalance && !isMoneyMoved && !valueUpdate;
 
   LedgerTransaction copyWith({
     String? title,
@@ -701,6 +712,18 @@ class UserProfile {
     email: json['email'] as String? ?? '',
   );
 }
+
+/// Whether a row filed under "Transfer" counts as money spent.
+///
+/// A statement shows one side of a transfer, never both, so the importer
+/// can only name those rows — it cannot pair them. Left in, they read as
+/// spending and a third of a month can be money that only moved. The
+/// app leaves them out, and a setting puts them back for anyone who
+/// disagrees; [LedgerTransaction.isMoneyMoved] is what reads it, so one
+/// value covers every place the app adds income and spending up.
+/// [AppStore] owns it: it is set when the data loads and when the
+/// setting changes, and nowhere else.
+bool transfersCountAsSpending = false;
 
 /// One line of an entry's edit history.
 ///

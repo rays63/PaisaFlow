@@ -213,7 +213,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  l.insightsTransfersNote,
+                  '${l.insightsTransfersNote} '
+                  '${store.transfersAsSpending ? l.insightsTransfersNoteCounted : l.insightsTransfersNoteCategory}',
                   style: pfText(12.5, weight: w700, color: c.blue),
                 ),
               ),

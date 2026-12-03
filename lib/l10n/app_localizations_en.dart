@@ -1371,6 +1371,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsTransfers => 'Count transfers as spending';
+
+  @override
+  String get settingsTransfersLeftOut => 'Left out';
+
+  @override
+  String get settingsTransfersCounted => 'Counted';
+
+  @override
+  String get settingsTransfersTitle => 'Rows filed as Transfer';
+
+  @override
+  String get settingsTransfersBody =>
+      'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Left out, it is money moved; counted, it is money spent.';
+
+  @override
+  String get settingsTransfersOutOption => 'Money moved — leave it out';
+
+  @override
+  String get settingsTransfersInOption => 'Money spent — count it';
+
+  @override
+  String get insightsTransfersNoteCategory =>
+      'Entries filed as Transfer are left out too.';
+
+  @override
+  String get insightsTransfersNoteCounted =>
+      'Entries filed as Transfer are counted as spending.';
+
+  @override
   String get importReviewTitle => 'Review import';
 
   @override

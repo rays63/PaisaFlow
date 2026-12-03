@@ -223,6 +223,16 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const PfDivider(),
                   _SettingsRow(
+                    icon: LucideIcons.arrowLeftRight,
+                    label: l.settingsTransfers,
+                    value: store.transfersAsSpending
+                        ? l.settingsTransfersCounted
+                        : l.settingsTransfersLeftOut,
+                    chevron: false,
+                    onTap: () => _editTransfers(context, store),
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
                     icon: LucideIcons.bookOpen,
                     label: l.settingsRecapNotice,
                     value: store.recapNotice ? l.settingsOn : l.settingsOff,
@@ -314,6 +324,29 @@ String _timeLabel(BuildContext context, int minutes) =>
 /// its time, or turns it off.
 /// Turns the first-of-the-month recap notification on or off. Turning it
 /// on asks the phone first, the way the daily reminder does.
+/// Whether a row the importer filed as Transfer is money moved or money
+/// spent. The sheet says what the choice means, because the figures it
+/// changes are the ones on the front page.
+Future<void> _editTransfers(BuildContext context, AppStore store) async {
+  final l = context.l10n;
+  final picked = await showOptionSheet<bool>(
+    context,
+    title: l.settingsTransfersTitle,
+    message: l.settingsTransfersBody,
+    selected: store.transfersAsSpending,
+    options: () => [
+      SheetOption(
+        false,
+        l.settingsTransfersOutOption,
+        LucideIcons.arrowLeftRight,
+      ),
+      SheetOption(true, l.settingsTransfersInOption, LucideIcons.arrowUpRight),
+    ],
+  );
+  if (picked == null || picked == store.transfersAsSpending) return;
+  await store.setTransfersAsSpending(picked);
+}
+
 Future<void> _toggleRecapNotice(BuildContext context, AppStore store) async {
   final l = context.l10n;
   final on = !store.recapNotice;

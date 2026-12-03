@@ -130,6 +130,14 @@ class AppStore extends ChangeNotifier {
   /// just gone. Off until the user asks for it.
   bool recapNotice = false;
 
+  /// Whether rows filed under "Transfer" count as money spent. They are
+  /// left out by default: a statement shows one side of a transfer, so
+  /// the importer names those rows rather than pairing them, and counting
+  /// them would read money that only moved as money gone.
+  /// See [transfersCountAsSpending], which is what the rest of the app
+  /// reads; this field is only where the answer is kept.
+  bool transfersAsSpending = false;
+
   /// Categories the user taught by correcting an imported entry, keyed by
   /// its cleaned title in lowercase; later imports of the same title start
   /// with that category.
@@ -231,6 +239,9 @@ class AppStore extends ChangeNotifier {
         _seed();
       }
     }
+    // Set here rather than in _decode, so reading a backup into a scratch
+    // store can't change how this phone reads its own entries.
+    transfersCountAsSpending = transfersAsSpending;
     _recalculateAll();
     isLoaded = true;
     await settlePlans();
@@ -320,6 +331,7 @@ class AppStore extends ChangeNotifier {
       );
       reminderMinutes = (data['reminderMinutes'] as num?)?.toInt();
       recapNotice = data['recapNotice'] as bool? ?? false;
+      transfersAsSpending = data['transfersAsSpending'] as bool? ?? false;
       lastRecategorise = switch (data['lastRecategorise']) {
         final Map run => RecategoriseRun.fromJson(run.cast<String, Object?>()),
         _ => null,
@@ -379,6 +391,7 @@ class AppStore extends ChangeNotifier {
     'monthStartDay': monthStartDay,
     'reminderMinutes': ?reminderMinutes,
     'recapNotice': recapNotice,
+    'transfersAsSpending': transfersAsSpending,
     'budgets': budgets.map((item) => item.toJson()).toList(),
     'plans': plans.map((item) => item.toJson()).toList(),
     'profile': profile.toJson(),
@@ -1626,6 +1639,8 @@ class AppStore extends ChangeNotifier {
   Future<void> restoreReplace(AppStore other) async {
     _decode(jsonEncode(other.snapshot()));
     onboarded = true;
+    // Replacing takes the file's answer on this too.
+    transfersCountAsSpending = transfersAsSpending;
     _recalculateAll();
     await _commit();
     await Receipts.writeAll(other.restoredPhotos);
@@ -1894,6 +1909,13 @@ class AppStore extends ChangeNotifier {
 
   Future<void> setRecapNotice(bool on) async {
     recapNotice = on;
+    await _commit();
+  }
+
+  /// Counts rows filed under "Transfer" as spending again, or stops.
+  Future<void> setTransfersAsSpending(bool on) async {
+    transfersAsSpending = on;
+    transfersCountAsSpending = on;
     await _commit();
   }
 

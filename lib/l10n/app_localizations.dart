@@ -2096,6 +2096,60 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 photo · {size}} other{{count} photos · {size}}}'**
   String backupPhotos(int count, String size);
 
+  /// No description provided for @settingsTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Count transfers as spending'**
+  String get settingsTransfers;
+
+  /// No description provided for @settingsTransfersLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out'**
+  String get settingsTransfersLeftOut;
+
+  /// No description provided for @settingsTransfersCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get settingsTransfersCounted;
+
+  /// No description provided for @settingsTransfersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows filed as Transfer'**
+  String get settingsTransfersTitle;
+
+  /// No description provided for @settingsTransfersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Left out, it is money moved; counted, it is money spent.'**
+  String get settingsTransfersBody;
+
+  /// No description provided for @settingsTransfersOutOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Money moved — leave it out'**
+  String get settingsTransfersOutOption;
+
+  /// No description provided for @settingsTransfersInOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Money spent — count it'**
+  String get settingsTransfersInOption;
+
+  /// No description provided for @insightsTransfersNoteCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries filed as Transfer are left out too.'**
+  String get insightsTransfersNoteCategory;
+
+  /// No description provided for @insightsTransfersNoteCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries filed as Transfer are counted as spending.'**
+  String get insightsTransfersNoteCounted;
+
   /// No description provided for @importReviewTitle.
   ///
   /// In en, this message translates to:

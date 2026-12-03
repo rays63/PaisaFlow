@@ -1354,6 +1354,36 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get settingsTransfers => 'ट्रान्सफरलाई खर्च गन्ने';
+
+  @override
+  String get settingsTransfersLeftOut => 'गनिँदैन';
+
+  @override
+  String get settingsTransfersCounted => 'गनिन्छ';
+
+  @override
+  String get settingsTransfersTitle => 'Transfer वर्गका प्रविष्टि';
+
+  @override
+  String get settingsTransfersBody =>
+      'स्टेटमेन्टले ट्रान्सफरको एकातर्फ मात्र देखाउँछ, दुवैतर्फ कहिल्यै देखाउँदैन — त्यसैले आफ्नै अर्को खातामा पैसा सार्ने प्रविष्टिलाई जोडा मिलाउनुको सट्टा नाम दिइन्छ। नगनेमा त्यो सारिएको पैसा हो; गनेमा खर्च भएको पैसा हो।';
+
+  @override
+  String get settingsTransfersOutOption => 'सारिएको पैसा — नगन्नुहोस्';
+
+  @override
+  String get settingsTransfersInOption => 'खर्च भएको पैसा — गन्नुहोस्';
+
+  @override
+  String get insightsTransfersNoteCategory =>
+      'Transfer वर्गमा परेका प्रविष्टि पनि गनिँदैनन्।';
+
+  @override
+  String get insightsTransfersNoteCounted =>
+      'Transfer वर्गमा परेका प्रविष्टि खर्चका रूपमा गनिन्छन्।';
+
+  @override
   String get importReviewTitle => 'आयात जाँच गर्नुहोस्';
 
   @override

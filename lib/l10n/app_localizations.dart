@@ -1244,6 +1244,12 @@ abstract class AppLocalizations {
   /// **'This month'**
   String get ledgerRangeMonth;
 
+  /// No description provided for @ledgerRangeFiscal.
+  ///
+  /// In en, this message translates to:
+  /// **'FY {year}'**
+  String ledgerRangeFiscal(String year);
+
   /// No description provided for @ledgerRangeAll.
   ///
   /// In en, this message translates to:
@@ -2622,6 +2628,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Count a month from day…'**
   String get settingsMonthStartTitle;
+
+  /// No description provided for @settingsCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get settingsCalendar;
+
+  /// No description provided for @settingsCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the months in…'**
+  String get settingsCalendarTitle;
+
+  /// No description provided for @settingsCalendarGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian'**
+  String get settingsCalendarGregorian;
+
+  /// No description provided for @settingsCalendarGregorianNote.
+  ///
+  /// In en, this message translates to:
+  /// **'January to December'**
+  String get settingsCalendarGregorianNote;
+
+  /// No description provided for @settingsCalendarBs.
+  ///
+  /// In en, this message translates to:
+  /// **'Bikram Sambat'**
+  String get settingsCalendarBs;
+
+  /// No description provided for @settingsCalendarBsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Baisakh to Chaitra'**
+  String get settingsCalendarBsNote;
+
+  /// No description provided for @settingsCalendarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates are only read differently. Nothing stored changes, and backups and exports stay the same.'**
+  String get settingsCalendarHint;
 
   /// No description provided for @settingsDefaultCurrency.
   ///

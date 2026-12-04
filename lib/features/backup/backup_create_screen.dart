@@ -50,8 +50,7 @@ class _BackupCreateScreenState extends State<BackupCreateScreen> {
     });
   }
 
-  late final fileName =
-      'Paisa Flow ${dateText('yyyy-MM-dd', DateTime.now())}.pfbak';
+  late final fileName = 'Paisa Flow ${isoDate(DateTime.now())}.pfbak';
 
   @override
   void dispose() {

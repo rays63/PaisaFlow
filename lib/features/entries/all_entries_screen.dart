@@ -35,8 +35,7 @@ class _AllEntriesScreenState extends State<AllEntriesScreen> {
   late String? tag = widget.tag;
   EntryKind? kind;
 
-  static DateTime _thisMonth() =>
-      DateTime(DateTime.now().year, DateTime.now().month);
+  static DateTime _thisMonth() => Cal.month(DateTime.now());
 
   bool get _filtered =>
       bookId != null ||
@@ -105,9 +104,7 @@ class _AllEntriesScreenState extends State<AllEntriesScreen> {
     final all = store.entriesNewestFirst;
     final inMonth = [
       for (final e in all)
-        if (e.occurredAt.year == month.year &&
-            e.occurredAt.month == month.month)
-          e,
+        if (Cal.month(e.occurredAt) == month) e,
     ];
     final shown = [
       for (final e in inMonth)
@@ -196,9 +193,8 @@ class _AllEntriesScreenState extends State<AllEntriesScreen> {
                   children: [
                     IconButton(
                       tooltip: l.feedPreviousMonth,
-                      onPressed: () => setState(
-                        () => month = DateTime(month.year, month.month - 1),
-                      ),
+                      onPressed: () =>
+                          setState(() => month = Cal.addMonths(month, -1)),
                       icon: Icon(LucideIcons.chevronLeft, color: c.ink),
                     ),
                     Expanded(
@@ -212,9 +208,8 @@ class _AllEntriesScreenState extends State<AllEntriesScreen> {
                     ),
                     IconButton(
                       tooltip: l.feedNextMonth,
-                      onPressed: () => setState(
-                        () => month = DateTime(month.year, month.month + 1),
-                      ),
+                      onPressed: () =>
+                          setState(() => month = Cal.addMonths(month, 1)),
                       icon: Icon(LucideIcons.chevronRight, color: c.ink),
                     ),
                   ],

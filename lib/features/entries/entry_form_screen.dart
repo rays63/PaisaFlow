@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/amount_input.dart';
@@ -687,9 +686,7 @@ String entryWhenLabel(AppLocalizations l, DateTime value) {
   final now = DateTime.now();
   final day = sameDay(value, now)
       ? l.entryWhenToday(dateText('d MMM', value))
-      : DateFormat(
-          value.year == now.year ? 'EEE, d MMM' : 'd MMM y',
-        ).format(value);
+      : dateText(value.year == now.year ? 'EEE, d MMM' : 'd MMM y', value);
   return '$day · ${timeLabel(value)}';
 }
 

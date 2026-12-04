@@ -751,6 +751,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ledgerRangeMonth => 'This month';
 
   @override
+  String ledgerRangeFiscal(String year) {
+    return 'FY $year';
+  }
+
+  @override
   String get ledgerRangeAll => 'All time';
 
   @override
@@ -1719,6 +1724,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMonthStartTitle => 'Count a month from day…';
+
+  @override
+  String get settingsCalendar => 'Calendar';
+
+  @override
+  String get settingsCalendarTitle => 'Count the months in…';
+
+  @override
+  String get settingsCalendarGregorian => 'Gregorian';
+
+  @override
+  String get settingsCalendarGregorianNote => 'January to December';
+
+  @override
+  String get settingsCalendarBs => 'Bikram Sambat';
+
+  @override
+  String get settingsCalendarBsNote => 'Baisakh to Chaitra';
+
+  @override
+  String get settingsCalendarHint =>
+      'Dates are only read differently. Nothing stored changes, and backups and exports stay the same.';
 
   @override
   String get settingsDefaultCurrency => 'Default currency for new accounts';

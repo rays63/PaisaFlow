@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:intl/intl.dart';
 
 import '../core/format.dart';
 import 'category_rules.dart' show channelRules, ruleCategories, suggestCategory;
@@ -48,6 +47,7 @@ class AppStore extends ChangeNotifier {
   static const _backupSnoozeKey = 'paisaflow_backup_snooze';
   static const _appLockKey = 'paisaflow_app_lock';
   static const _insightsLayoutKey = 'paisaflow_insights_layout';
+  static const _calendarKey = 'paisaflow_calendar';
 
   /// UI languages: English and Nepali.
   static const languages = ['en', 'ne'];
@@ -164,6 +164,11 @@ class AppStore extends ChangeNotifier {
   String defaultCurrency = 'NPR';
   ThemeMode themeMode = ThemeMode.system;
   String language = 'en';
+
+  /// Which calendar dates are read in. Nothing is stored in Bikram Sambat;
+  /// this only changes the reading. Kept on this phone, not in the data, so
+  /// restoring someone else's backup can't change how your dates read.
+  AppCalendar calendar = AppCalendar.gregorian;
   bool isLoaded = false;
 
   /// Set when saved data couldn't be parsed on launch.
@@ -181,6 +186,11 @@ class AppStore extends ChangeNotifier {
     );
     final savedLanguage = preferences.getString(_languageKey);
     language = languages.contains(savedLanguage) ? savedLanguage! : 'en';
+    calendar = AppCalendar.values.firstWhere(
+      (item) => item.name == preferences.getString(_calendarKey),
+      orElse: () => AppCalendar.gregorian,
+    );
+    appCalendar = calendar;
     await _useLanguageForDates();
     typePromptLater = preferences.getBool(_typePromptLaterKey) ?? false;
     recentSearches
@@ -456,6 +466,18 @@ class AppStore extends ChangeNotifier {
     appLanguage = language;
   }
 
+  /// Switches the calendar every date in the app is read in. Months move
+  /// with it: in Bikram Sambat a money month runs Baisakh to Chaitra, so
+  /// Flow, Pace, Budgets and the recap all re-anchor.
+  Future<void> setCalendar(AppCalendar value) async {
+    calendar = value;
+    appCalendar = value;
+    _recalculateAll();
+    notifyListeners();
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_calendarKey, value.name);
+  }
+
   Future<void> saveProfile(UserProfile value) async {
     profile = value;
     await _commit();
@@ -650,14 +672,14 @@ class AppStore extends ChangeNotifier {
     }
     final today = now ?? DateTime.now();
     final out = <(DateTime, double, double)>[];
-    var month = DateTime(first.year, first.month);
-    final end = DateTime(today.year, today.month);
+    var month = Cal.month(first);
+    final end = Cal.month(today);
     // A long-running account would crowd the chart, so show the last 2 years.
     if (end.difference(month).inDays > 730) {
-      month = DateTime(end.year - 2, end.month);
+      month = Cal.addMonths(end, -24);
     }
     while (!month.isAfter(end)) {
-      final cutoff = DateTime(month.year, month.month + 1);
+      final cutoff = Cal.addMonths(month, 1);
       var paid = 0.0, value = 0.0;
       for (final e in mine) {
         if (!e.occurredAt.isBefore(cutoff)) continue;
@@ -731,19 +753,16 @@ class AppStore extends ChangeNotifier {
   /// month it started on and never falling before the start.
   DateTime planNextPayment(Plan plan, DateTime from) {
     final floor = plan.startDate.isAfter(from) ? plan.startDate : from;
-    var month = DateTime(floor.year, floor.month);
+    var month = Cal.month(floor);
     for (var i = 0; i < 3; i++) {
-      final last = DateTime(month.year, month.month + 1, 0).day;
-      final date = DateTime(
-        month.year,
-        month.month,
-        min(plan.dayOfMonth, last),
-        10,
-      );
+      // Day 32 in a 29-day Mangsir is its last day, as with a short
+      // February.
+      final on = Cal.dayOf(month, plan.dayOfMonth);
+      final date = DateTime(on.year, on.month, on.day, 10);
       if (!date.isBefore(DateTime(floor.year, floor.month, floor.day))) {
         return date;
       }
-      month = DateTime(month.year, month.month + 1);
+      month = Cal.addMonths(month, 1);
     }
     return floor;
   }
@@ -1335,7 +1354,7 @@ class AppStore extends ChangeNotifier {
     String currency,
   ) {
     String amount(double value) => money(value, currency);
-    final when = DateFormat('d MMM y, h:mm a').format(b.occurredAt);
+    final when = dateText('d MMM y, h:mm a', b.occurredAt);
     final toIn = b.type == TransactionType.cashIn;
     return [
       if (a.amount != b.amount)
@@ -1929,16 +1948,21 @@ class AppStore extends ChangeNotifier {
     await _commit();
   }
 
-  /// The anchor (year and month) of the money month containing [when].
-  DateTime periodAnchor(DateTime when) => when.day >= monthStartDay
-      ? DateTime(when.year, when.month)
-      : DateTime(when.year, when.month - 1);
+  /// The anchor of the money month containing [when], in whichever
+  /// calendar is switched on: 1 December, or 1 Mangsir as the Gregorian day
+  /// it lands on.
+  DateTime periodAnchor(DateTime when) {
+    final month = Cal.month(when);
+    return Cal.dayNumber(when) >= monthStartDay
+        ? month
+        : Cal.addMonths(month, -1);
+  }
 
   /// Anchor [month]'s money month: from its start day (inclusive) to next
   /// month's (exclusive).
   (DateTime, DateTime) periodOf(DateTime month) => (
-    DateTime(month.year, month.month, monthStartDay),
-    DateTime(month.year, month.month + 1, monthStartDay),
+    Cal.dayOf(month, monthStartDay),
+    Cal.dayOf(Cal.addMonths(month, 1), monthStartDay),
   );
 
   /// Average monthly spending over the 3 months before [month] (months with
@@ -1946,11 +1970,7 @@ class AppStore extends ChangeNotifier {
   double budgetHint(String scope, String? category, DateTime month) {
     var total = 0.0;
     for (var i = 1; i <= 3; i++) {
-      total += budgetSpent(
-        scope,
-        category,
-        DateTime(month.year, month.month - i),
-      );
+      total += budgetSpent(scope, category, Cal.addMonths(month, -i));
     }
     return total / 3;
   }

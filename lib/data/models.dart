@@ -1,3 +1,4 @@
+import '../core/calendar.dart';
 import 'dart:math';
 
 enum TransactionType {
@@ -442,10 +443,11 @@ class RecurringEntry {
   /// The due date after [from].
   DateTime following(DateTime from) {
     DateTime monthly(int months) {
-      final first = DateTime(from.year, from.month + months);
-      final last = DateTime(first.year, first.month + 1, 0).day;
-      final day = (anchorDay ?? from.day).clamp(1, last);
-      return DateTime(first.year, first.month, day, from.hour, from.minute);
+      final on = Cal.dayOf(
+        Cal.addMonths(from, months),
+        anchorDay ?? Cal.dayNumber(from),
+      );
+      return DateTime(on.year, on.month, on.day, from.hour, from.minute);
     }
 
     return switch (repeat) {

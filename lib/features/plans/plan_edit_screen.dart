@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/amount_input.dart';
@@ -338,9 +337,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
                     currency,
                   ),
                   note: l.planPayoff(
-                    DateFormat(
-                      'MMM y',
-                    ).format(DateTime(start.year, start.month + months)),
+                    dateText('MMM y', Cal.addMonths(start, months)),
                   ),
                 )
               else if (kind.hasMaturity && typed > 0 && months > 0)

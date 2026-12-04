@@ -4,6 +4,7 @@ import 'dart:ui' show Rect;
 import 'package:intl/intl.dart';
 
 import '../core/amount_input.dart' show maxAmount;
+import '../core/calendar.dart' show parseBikramSambat;
 import 'app_store.dart';
 import 'models.dart';
 
@@ -291,6 +292,10 @@ class PaisaReportReader {
 
   static DateTime? _tryDate(String text) {
     if (text.isEmpty) return null;
+    // A report exported while the app was reading dates in Bikram Sambat
+    // says "18 Mangsir 2083"; it still means one real day.
+    final bs = parseBikramSambat(text);
+    if (bs != null) return bs;
     try {
       return _dateFormat.parseLoose(text);
     } catch (_) {

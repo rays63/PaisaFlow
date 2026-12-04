@@ -57,7 +57,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
   bool boxesAsList = false;
 
   void _shiftMonth(int delta) => setState(() {
-    month = DateTime(month.year, month.month + delta);
+    month = Cal.addMonths(month, delta);
     final now = DateTime.now();
     selected = month == _thisMonth() ? DateUtils.dateOnly(now) : month;
   });
@@ -545,7 +545,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         : diff > 0
         ? l.paceMore(money(diff, cur))
         : l.paceLess(money(-diff, cur));
-    final throughDate = DateTime(month.year, month.month, max(1, p.throughDay));
+    final throughDate = Cal.dayOf(month, max(1, p.throughDay));
     if (chartsAsList) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -742,7 +742,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           for (final day in days)
             InkWell(
               onTap: () => setState(() {
-                selected = DateTime(month.year, month.month, day);
+                selected = Cal.dayOf(month, day);
                 chartsAsList = false;
               }),
               child: Padding(
@@ -751,7 +751,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${l.dayLabel(DateTime(month.year, month.month, day))} · ${l.insightsTransactionCount(s.summary.byDay[day]!.length)}',
+                        '${l.dayLabel(Cal.dayOf(month, day))} · ${l.insightsTransactionCount(s.summary.byDay[day]!.length)}',
                         style: pfText(13.5, weight: w800),
                       ),
                     ),

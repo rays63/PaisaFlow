@@ -37,11 +37,11 @@ const _posterWidth = 390.0;
 
 class _RecapScreenState extends State<RecapScreen> {
   final _poster = GlobalKey();
-  late DateTime month = DateTime(widget.month.year, widget.month.month);
+  late DateTime month = Cal.month(widget.month);
   bool sharing = false;
 
   void _shiftMonth(int delta) =>
-      setState(() => month = DateTime(month.year, month.month + delta));
+      setState(() => month = Cal.addMonths(month, delta));
 
   /// The poster as it is painted, at three times the screen's resolution
   /// so it stays sharp wherever it lands.
@@ -302,10 +302,7 @@ class _Headline extends StatelessWidget {
     final c = context.pf;
     final l = context.l10n;
     final currency = recap.currency;
-    final last = dateText(
-      'MMMM',
-      DateTime(recap.month.year, recap.month.month - 1),
-    );
+    final last = dateText('MMMM', Cal.addMonths(recap.month, -1));
     final change = recap.spendingChange;
     // A difference under a twentieth of the month is not worth a sentence.
     final same =

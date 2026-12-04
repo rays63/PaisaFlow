@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:intl/intl.dart';
 
+import '../core/calendar.dart';
 import 'models.dart';
 import 'report.dart' show uncategorised;
 
@@ -184,8 +185,8 @@ class Insights {
   static bool _isOpening(LedgerTransaction entry) => !entry.countsAsFlow;
 
   bool _inMonth(DateTime date, DateTime month) {
-    final start = DateTime(month.year, month.month, startDay);
-    final end = DateTime(month.year, month.month + 1, startDay);
+    final start = Cal.dayOf(month, startDay);
+    final end = Cal.dayOf(Cal.addMonths(month, 1), startDay);
     return !date.isBefore(start) && date.isBefore(end);
   }
 
@@ -213,19 +214,17 @@ class Insights {
 
   /// Day-by-day spending for [month] against the month before.
   PaceSummary pace(DateTime month) {
-    final start = DateTime(month.year, month.month, startDay);
-    final end = DateTime(month.year, month.month + 1, startDay);
-    final previous = DateTime(month.year, month.month - 1);
+    final start = Cal.dayOf(month, startDay);
+    final end = Cal.dayOf(Cal.addMonths(month, 1), startDay);
+    final previous = Cal.addMonths(month, -1);
     final days = end.difference(start).inDays;
-    final lastDays = start
-        .difference(DateTime(previous.year, previous.month, startDay))
-        .inDays;
+    final lastDays = start.difference(Cal.dayOf(previous, startDay)).inDays;
     final current = _inMonth(now, month);
     final through = current
         ? now.difference(start).inDays + 1
         : (start.isAfter(now) ? 0 : days);
     List<double> cumulative(DateTime m, int length) {
-      final from = DateTime(m.year, m.month, startDay);
+      final from = Cal.dayOf(m, startDay);
       final daily = List<double>.filled(length, 0);
       for (final e in entries) {
         if (_isOpening(e) ||
@@ -286,9 +285,7 @@ class Insights {
   /// Spending in [category] for the six months ending with [month], oldest
   /// first.
   List<(DateTime, double)> categoryMonths(String category, DateTime month) {
-    final months = [
-      for (var i = 5; i >= 0; i--) DateTime(month.year, month.month - i),
-    ];
+    final months = [for (var i = 5; i >= 0; i--) Cal.addMonths(month, -i)];
     return [
       for (final m in months)
         (
@@ -308,14 +305,17 @@ class Insights {
 
   MonthSummary month(DateTime month) {
     final byDay = <int, List<LedgerTransaction>>{};
+    final anchor = Cal.month(month);
     var inflow = 0.0, outflow = 0.0, income = 0.0;
     for (final entry in entries) {
       final date = entry.occurredAt;
-      if (date.year != month.year || date.month != month.month) continue;
+      // The grid is the calendar month, not the money month, so days are
+      // numbered the way the running calendar numbers them.
+      if (Cal.month(date) != anchor) continue;
       // A value update is a market move, not activity: Insights ignores it
       // everywhere, including the calendar.
       if (entry.valueUpdate) continue;
-      (byDay[date.day] ??= []).add(entry);
+      (byDay[Cal.dayNumber(date)] ??= []).add(entry);
       // Net flow keeps opening balances (they move the balance) but not
       // transfers, which only shift money between the user's accounts.
       if (entry.isMoneyMoved) continue;
@@ -329,13 +329,7 @@ class Insights {
     for (final list in byDay.values) {
       list.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
     }
-    return MonthSummary(
-      DateTime(month.year, month.month),
-      byDay,
-      inflow,
-      outflow,
-      income,
-    );
+    return MonthSummary(anchor, byDay, inflow, outflow, income);
   }
 
   List<TrendBucket> _buckets(TrendRange range) {
@@ -369,28 +363,26 @@ class Insights {
         return [
           for (var i = 2; i >= 0; i--)
             TrendBucket(
-              DateFormat('MMM').format(DateTime(now.year, now.month - i)),
-              DateTime(now.year, now.month - i),
-              DateTime(now.year, now.month - i + 1),
+              DateFormat('MMM').format(Cal.addMonths(Cal.month(now), -i)),
+              Cal.addMonths(Cal.month(now), -i),
+              Cal.addMonths(Cal.month(now), -i + 1),
               BucketKind.month,
-              DateTime(now.year, now.month - i).month,
+              Cal.number(Cal.addMonths(Cal.month(now), -i)),
             ),
         ];
       case TrendRange.year:
-        final quarterStart = DateTime(now.year, ((now.month - 1) ~/ 3) * 3 + 1);
+        final quarterStart = Cal.quarter(now);
         return [
           for (var i = 3; i >= 0; i--)
             () {
-              final start = DateTime(
-                quarterStart.year,
-                quarterStart.month - i * 3,
-              );
+              final start = Cal.addMonths(quarterStart, -i * 3);
+              final number = (Cal.number(start) - 1) ~/ 3 + 1;
               return TrendBucket(
-                'Q${(start.month - 1) ~/ 3 + 1}',
+                'Q$number',
                 start,
-                DateTime(start.year, start.month + 3),
+                Cal.addMonths(start, 3),
                 BucketKind.quarter,
-                (start.month - 1) ~/ 3 + 1,
+                number,
               );
             }(),
         ];

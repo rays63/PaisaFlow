@@ -746,6 +746,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get ledgerRangeMonth => 'यो महिना';
 
   @override
+  String ledgerRangeFiscal(String year) {
+    return 'आ.व. $year';
+  }
+
+  @override
   String get ledgerRangeAll => 'सबै समय';
 
   @override
@@ -1117,7 +1122,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String recapCardBody(String month) {
-    return '$month लाई एउटै पानामा पढ्नुहोस् — कति आयो, कहाँ गयो, र के फरक भयो।';
+    return '$monthलाई एउटै पानामा पढ्नुहोस् — कति आयो, कहाँ गयो, र के फरक भयो।';
   }
 
   @override
@@ -1698,6 +1703,28 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get settingsMonthStartTitle => 'महिना कुन दिनबाट गन्ने…';
+
+  @override
+  String get settingsCalendar => 'पात्रो';
+
+  @override
+  String get settingsCalendarTitle => 'महिना कुन पात्रोमा गन्ने…';
+
+  @override
+  String get settingsCalendarGregorian => 'ग्रेगोरियन';
+
+  @override
+  String get settingsCalendarGregorianNote => 'जनवरीदेखि डिसेम्बर';
+
+  @override
+  String get settingsCalendarBs => 'विक्रम सम्वत्';
+
+  @override
+  String get settingsCalendarBsNote => 'बैशाखदेखि चैत';
+
+  @override
+  String get settingsCalendarHint =>
+      'मिति पढ्ने तरिका मात्र फेरिन्छ। भित्र राखिएको केही बदलिँदैन, ब्याकअप र निर्यात पनि उस्तै रहन्छ।';
 
   @override
   String get settingsDefaultCurrency => 'नयाँ खाताको पूर्वनिर्धारित मुद्रा';

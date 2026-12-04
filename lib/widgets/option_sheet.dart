@@ -7,11 +7,20 @@ import '../l10n/l10n.dart';
 
 /// One choice in an [showOptionSheet].
 class SheetOption<T> {
-  const SheetOption(this.value, this.label, this.icon, {this.more = false});
+  const SheetOption(
+    this.value,
+    this.label,
+    this.icon, {
+    this.subtitle,
+    this.more = false,
+  });
 
   final T value;
   final String label;
   final IconData icon;
+
+  /// A quiet second line under the label.
+  final String? subtitle;
 
   /// Shows a "›": picking it opens a further list (e.g. subcategories).
   final bool more;
@@ -174,6 +183,7 @@ class _OptionSheetState<T> extends State<_OptionSheet<T>> {
                 for (final option in widget.options())
                   _OptionRow(
                     label: option.label,
+                    subtitle: option.subtitle,
                     icon: option.icon,
                     more: option.more,
                     selected: option.value == widget.selected,
@@ -260,10 +270,12 @@ class _OptionRow extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onTap,
+    this.subtitle,
     this.more = false,
   });
 
   final String label;
+  final String? subtitle;
   final IconData icon;
   final bool selected;
   final bool more;
@@ -284,17 +296,34 @@ class _OptionRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             onTap: onTap,
             child: Container(
-              height: 50,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              constraints: const BoxConstraints(minHeight: 50),
+              padding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: subtitle == null ? 0 : 8,
+              ),
               child: Row(
                 children: [
                   Icon(icon, size: 18, color: fg),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      label,
-                      style: pfText(15.5, weight: w800, color: fg),
-                      overflow: TextOverflow.ellipsis,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: pfText(15.5, weight: w800, color: fg),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle!,
+                            style: pfText(12.5, weight: w700, color: c.mute),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   if (selected) Icon(LucideIcons.check, size: 19, color: fg),

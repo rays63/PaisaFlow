@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
 import '../../core/app_info.dart';
+import '../../core/calendar.dart';
 import '../../data/app_store.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
@@ -144,6 +145,38 @@ class SettingsScreen extends StatelessWidget {
                       if (picked != null) {
                         await store.setDefaultCurrency(picked);
                       }
+                    },
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
+                    icon: LucideIcons.calendarDays,
+                    label: l.settingsCalendar,
+                    value: store.calendar == AppCalendar.bikramSambat
+                        ? l.settingsCalendarBs
+                        : l.settingsCalendarGregorian,
+                    chevron: false,
+                    onTap: () async {
+                      final picked = await showOptionSheet<AppCalendar>(
+                        context,
+                        title: l.settingsCalendarTitle,
+                        message: l.settingsCalendarHint,
+                        selected: store.calendar,
+                        options: () => [
+                          SheetOption(
+                            AppCalendar.gregorian,
+                            l.settingsCalendarGregorian,
+                            LucideIcons.calendarDays,
+                            subtitle: l.settingsCalendarGregorianNote,
+                          ),
+                          SheetOption(
+                            AppCalendar.bikramSambat,
+                            l.settingsCalendarBs,
+                            LucideIcons.calendarDays,
+                            subtitle: l.settingsCalendarBsNote,
+                          ),
+                        ],
+                      );
+                      if (picked != null) await store.setCalendar(picked);
                     },
                   ),
                   const PfDivider(),

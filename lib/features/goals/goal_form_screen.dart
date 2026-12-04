@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/amount_input.dart';
+import '../../core/calendar.dart';
 import '../../data/app_store.dart';
 import '../../data/models.dart';
 import '../../l10n/l10n.dart';
@@ -26,8 +27,11 @@ enum _Deadline {
 
   DateTime? resolve(DateTime now, DateTime? current) => switch (this) {
     _Deadline.keep => current,
-    _Deadline.threeMonths => DateTime(now.year, now.month + 3, now.day),
-    _Deadline.sixMonths => DateTime(now.year, now.month + 6, now.day),
+    _Deadline.threeMonths => Cal.dayOf(
+      Cal.addMonths(now, 3),
+      Cal.dayNumber(now),
+    ),
+    _Deadline.sixMonths => Cal.dayOf(Cal.addMonths(now, 6), Cal.dayNumber(now)),
     _Deadline.year => DateTime(now.year + 1, now.month, now.day),
     _Deadline.none => null,
   };

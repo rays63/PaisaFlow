@@ -1,3 +1,4 @@
+import '../core/calendar.dart';
 import 'dart:math';
 
 import 'models.dart' show Repeat;
@@ -85,13 +86,14 @@ class Plan {
 
   bool get isActive => endedAt == null && !paused;
 
-  /// The day of the month the payment falls on.
-  int get dayOfMonth => startDate.day;
+  /// The day of the month the payment falls on, numbered the way the
+  /// running calendar numbers it.
+  int get dayOfMonth => Cal.dayNumber(startDate);
 
   /// The month after the last instalment, or null when the plan has no end.
   DateTime? get endsOn => months <= 0
       ? null
-      : DateTime(startDate.year, startDate.month + months, startDate.day);
+      : Cal.dayOf(Cal.addMonths(startDate, months), dayOfMonth);
 
   Plan copyWith({
     double? amount,

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
+
+import '../core/format.dart';
 
 import 'app_localizations.dart';
 
@@ -11,16 +12,16 @@ extension L10nContext on BuildContext {
 
 DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// Locale-aware wording for dates and greetings. Dates themselves stay in
-/// the design's format ("Wed, 14 Oct") in both languages; only the words
-/// around them are translated.
+/// Locale-aware wording for dates and greetings. Dates themselves keep the
+/// design's shape ("Wed, 14 Oct") in both languages and both calendars;
+/// only the words around them are translated.
 extension L10nFormat on AppLocalizations {
   /// "Today", "Yesterday", or "Sun, 12 Oct".
   String dayLabel(DateTime date, {DateTime? now}) {
     final diff = _day(now ?? DateTime.now()).difference(_day(date)).inDays;
     if (diff == 0) return today;
     if (diff == 1) return yesterday;
-    return DateFormat('EEE, d MMM').format(date);
+    return dateText('EEE, d MMM', date);
   }
 
   /// "Updated today" style label for a book.
@@ -30,7 +31,7 @@ extension L10nFormat on AppLocalizations {
     if (diff == 1) return updatedYesterday;
     if (diff < 7) return updatedDaysAgo(diff);
     if (diff < 14) return updatedLastWeek;
-    return updatedOn(DateFormat('d MMM').format(date));
+    return updatedOn(dateText('d MMM', date));
   }
 
   String greeting({DateTime? now}) {

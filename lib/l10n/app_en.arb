@@ -621,6 +621,10 @@
   "bookCreate": "Create account",
   "ledgerRangeWeek": "Last 7 days",
   "ledgerRangeMonth": "This month",
+  "ledgerRangeFiscal": "FY {year}",
+  "@ledgerRangeFiscal": {
+    "placeholders": { "year": { "type": "String", "example": "2082/83" } }
+  },
   "ledgerRangeAll": "All time",
   "ledgerDateRange": "Date range",
   "ledgerFilterCategory": "Filter by category",
@@ -1422,6 +1426,13 @@
     }
   },
   "settingsMonthStartTitle": "Count a month from day…",
+  "settingsCalendar": "Calendar",
+  "settingsCalendarTitle": "Count the months in…",
+  "settingsCalendarGregorian": "Gregorian",
+  "settingsCalendarGregorianNote": "January to December",
+  "settingsCalendarBs": "Bikram Sambat",
+  "settingsCalendarBsNote": "Baisakh to Chaitra",
+  "settingsCalendarHint": "Dates are only read differently. Nothing stored changes, and backups and exports stay the same.",
   "settingsDefaultCurrency": "Default currency for new accounts",
   "settingsDefaultCurrencyTitle": "Default currency",
   "settingsExportAll": "Export all data",

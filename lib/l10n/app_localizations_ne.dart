@@ -4548,4 +4548,101 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get settingsColumnMaps => 'स्टेटमेन्टका ढाँचा';
+
+  @override
+  String get subsTitle => 'दोहोरिने कुराहरू';
+
+  @override
+  String subsFoundTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कुरा दोहोरिएका देखिन्छन्',
+      one: '१ कुरा दोहोरिएको देखिन्छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsFoundBody =>
+      'तपाईंले पहिले नै ल्याइसकेको डाटाबाट भेटिएको। तपाईंले नभनेसम्म केही थपिँदैन।';
+
+  @override
+  String get subsNoneTitle => 'दोहोरिने केही भेटिएन';
+
+  @override
+  String get subsNoneBody =>
+      'एउटै ठाउँमा उस्तै रकम नियमित अन्तरमा कम्तीमा तीनपटक गएको भए एपले भेट्छ। केही महिनाको डाटा थपेर फेरि हेर्नुहोस्।';
+
+  @override
+  String get subsEveryWeek => 'हरेक हप्ता';
+
+  @override
+  String get subsEveryMonth => 'हरेक महिना';
+
+  @override
+  String get subsEveryYear => 'हरेक वर्ष';
+
+  @override
+  String subsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पटक',
+      one: 'एकपटक',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subsSince(String times, String date) {
+    return '$date देखि $times';
+  }
+
+  @override
+  String subsNext(String date) {
+    return 'अर्को करिब $date';
+  }
+
+  @override
+  String get subsVaries => 'अलिअलि फरक पर्छ';
+
+  @override
+  String get subsAdd => 'थप्नुहोस्';
+
+  @override
+  String subsAdded(String title) {
+    return '$title दोहोरिनेमा थपियो';
+  }
+
+  @override
+  String get subsNotOne => 'यो सदस्यता होइन';
+
+  @override
+  String get subsDismissed => 'छाडियो';
+
+  @override
+  String subsTotal(String amount, String count) {
+    return '$count मिलेर महिनाको $amount';
+  }
+
+  @override
+  String subsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count वटा',
+      one: '१ वटा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsLook => 'दोहोरिने खोज्नुहोस्';
+
+  @override
+  String get subsRestore => 'हटाएकाहरू फेरि देखाउनुहोस्';
+
+  @override
+  String get subsRestored => 'फेरि देखाइँदै';
 }

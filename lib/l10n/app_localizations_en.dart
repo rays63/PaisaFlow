@@ -4653,4 +4653,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsColumnMaps => 'Statement layouts';
+
+  @override
+  String get subsTitle => 'Things that repeat';
+
+  @override
+  String subsFoundTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things look like they repeat',
+      one: '1 thing looks like it repeats',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsFoundBody =>
+      'Found in what you have already imported. Nothing is added until you say so.';
+
+  @override
+  String get subsNoneTitle => 'Nothing repeating found';
+
+  @override
+  String get subsNoneBody =>
+      'The app looks for the same amount going to the same place at a steady interval, at least three times. Import a few more months and look again.';
+
+  @override
+  String get subsEveryWeek => 'Every week';
+
+  @override
+  String get subsEveryMonth => 'Every month';
+
+  @override
+  String get subsEveryYear => 'Every year';
+
+  @override
+  String subsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subsSince(String times, String date) {
+    return '$times since $date';
+  }
+
+  @override
+  String subsNext(String date) {
+    return 'Next around $date';
+  }
+
+  @override
+  String get subsVaries => 'Varies a little';
+
+  @override
+  String get subsAdd => 'Add it';
+
+  @override
+  String subsAdded(String title) {
+    return '$title added as repeating';
+  }
+
+  @override
+  String get subsNotOne => 'Not a subscription';
+
+  @override
+  String get subsDismissed => 'Left alone';
+
+  @override
+  String subsTotal(String amount, String count) {
+    return '$amount a month across $count';
+  }
+
+  @override
+  String subsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of them',
+      one: '1 of them',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsLook => 'Look for repeats';
+
+  @override
+  String get subsRestore => 'Show the ones I waved away';
+
+  @override
+  String get subsRestored => 'Showing them again';
 }

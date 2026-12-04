@@ -18,6 +18,7 @@ import 'plans.dart';
 import 'recap.dart';
 import 'receipts.dart';
 import 'split.dart';
+import 'subscriptions.dart';
 
 class AppScope extends InheritedNotifier<AppStore> {
   const AppScope({super.key, required AppStore store, required super.child})
@@ -252,6 +253,7 @@ class AppStore extends ChangeNotifier {
         friends.clear();
         loans.clear();
         columnMaps.clear();
+        dismissedSubscriptions.clear();
         groups.clear();
         bills.clear();
         lastSplitBookId = null;
@@ -323,6 +325,11 @@ class AppStore extends ChangeNotifier {
       columnMaps
         ..clear()
         ..addAll(list('columnMaps').map(ColumnMap.fromJson));
+      dismissedSubscriptions
+        ..clear()
+        ..addAll(
+          (data['dismissedSubscriptions'] as List? ?? const []).cast<String>(),
+        );
       lastSplitBookId = data['lastSplitBookId'] as String?;
       templates
         ..clear()
@@ -427,6 +434,7 @@ class AppStore extends ChangeNotifier {
     'bills': bills.map((item) => item.toJson()).toList(),
     'loans': loans.map((item) => item.toJson()).toList(),
     'columnMaps': columnMaps.map((item) => item.toJson()).toList(),
+    'dismissedSubscriptions': dismissedSubscriptions.toList(),
     'lastSplitBookId': lastSplitBookId,
     'lastRecategorise': ?lastRecategorise?.toJson(),
   };
@@ -1713,6 +1721,7 @@ class AppStore extends ChangeNotifier {
     addMissing(bills, other.bills, (b) => b.id);
     addMissing(loans, other.loans, (l) => l.id);
     addMissing(columnMaps, other.columnMaps, (m) => m.id);
+    dismissedSubscriptions.addAll(other.dismissedSubscriptions);
     for (final (into, from) in [
       (categories, other.categories),
       (paymentModes, other.paymentModes),
@@ -2027,6 +2036,10 @@ class AppStore extends ChangeNotifier {
   /// "Ask me later" hides the due popup until the app is opened again.
   bool dueAskedLater = false;
 
+  /// Things the finder suggested and the user said no to, keyed the way
+  /// [subscriptionKey] keys them. Asking twice would be nagging.
+  final Set<String> dismissedSubscriptions = {};
+
   Future<RecurringEntry> addRecurring(RecurringEntry entry) async {
     final saved = RecurringEntry.fromJson({
       ...entry.toJson(),
@@ -2039,6 +2052,57 @@ class AppStore extends ChangeNotifier {
 
   Future<void> deleteRecurring(String id) async {
     recurring.removeWhere((r) => r.id == id);
+    await _commit();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Subscriptions the app noticed
+  // ---------------------------------------------------------------------------
+
+  /// What looks like it repeats but was never written down as repeating.
+  /// Anything already set up, and anything the user has waved away, is
+  /// left out.
+  List<FoundSubscription> foundSubscriptions({DateTime? now}) {
+    final already = {
+      for (final entry in recurring) subscriptionKey(entry.title),
+    };
+    return findSubscriptions(
+      transactions,
+      now: now,
+      ignore: {...already, ...dismissedSubscriptions},
+    );
+  }
+
+  /// Turns one of them into a repeating entry, due the next time it is
+  /// expected. Nothing is posted: a repeat waits to be confirmed.
+  Future<RecurringEntry> adoptSubscription(FoundSubscription found) async {
+    final bookId = bookById(found.bookId) != null
+        ? found.bookId
+        : (booksByRecent.firstOrNull?.id ?? found.bookId);
+    final due = found.nextExpected;
+    return addRecurring(
+      RecurringEntry(
+        id: '',
+        repeat: found.repeat,
+        nextDue: DateTime(due.year, due.month, due.day, 10),
+        title: found.title,
+        type: TransactionType.cashOut,
+        amount: found.amount,
+        category: found.category,
+        paymentMode: found.paymentMode,
+        bookId: bookId,
+        anchorDay: found.repeat == Repeat.weekly ? null : found.anchorDay,
+      ),
+    );
+  }
+
+  Future<void> dismissSubscription(String key) async {
+    dismissedSubscriptions.add(key);
+    await _commit();
+  }
+
+  Future<void> restoreSubscriptions() async {
+    dismissedSubscriptions.clear();
     await _commit();
   }
 

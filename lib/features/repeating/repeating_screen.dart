@@ -9,6 +9,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/category_icons.dart';
 import '../../widgets/pf.dart';
 import '../entries/entry_form_screen.dart';
+import 'found_subscriptions_screen.dart';
 
 /// Settings → Repeating entries: what repeats, when it's next due, and a
 /// way to stop it.
@@ -37,6 +38,58 @@ class RepeatingScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
+            Builder(
+              builder: (context) {
+                final found = store.foundSubscriptions();
+                if (found.isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: PfCard(
+                    padding: const EdgeInsets.all(16),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const FoundSubscriptionsScreen(),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        PfIconTile(
+                          icon: LucideIcons.sparkles,
+                          background: c.blueSoft,
+                          foreground: c.blue,
+                          size: 42,
+                          radius: 14,
+                          iconSize: 19,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l.subsFoundTitle(found.length),
+                                style: pfText(15, weight: w900),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l.subsFoundBody,
+                                style: pfText(
+                                  12.5,
+                                  weight: w600,
+                                  color: c.sub,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(LucideIcons.chevronRight, size: 18, color: c.mute),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
             if (items.isEmpty)
               PfEmptyCard(
                 icon: LucideIcons.repeat,

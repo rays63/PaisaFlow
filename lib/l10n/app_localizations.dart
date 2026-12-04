@@ -7158,6 +7158,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statement layouts'**
   String get settingsColumnMaps;
+
+  /// No description provided for @subsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Things that repeat'**
+  String get subsTitle;
+
+  /// No description provided for @subsFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing looks like it repeats} other{{count} things look like they repeat}}'**
+  String subsFoundTitle(int count);
+
+  /// No description provided for @subsFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in what you have already imported. Nothing is added until you say so.'**
+  String get subsFoundBody;
+
+  /// No description provided for @subsNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing repeating found'**
+  String get subsNoneTitle;
+
+  /// No description provided for @subsNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app looks for the same amount going to the same place at a steady interval, at least three times. Import a few more months and look again.'**
+  String get subsNoneBody;
+
+  /// No description provided for @subsEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get subsEveryWeek;
+
+  /// No description provided for @subsEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get subsEveryMonth;
+
+  /// No description provided for @subsEveryYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get subsEveryYear;
+
+  /// No description provided for @subsSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{once} other{{count} times}}'**
+  String subsSeen(int count);
+
+  /// No description provided for @subsSince.
+  ///
+  /// In en, this message translates to:
+  /// **'{times} since {date}'**
+  String subsSince(String times, String date);
+
+  /// No description provided for @subsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next around {date}'**
+  String subsNext(String date);
+
+  /// No description provided for @subsVaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Varies a little'**
+  String get subsVaries;
+
+  /// No description provided for @subsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it'**
+  String get subsAdd;
+
+  /// No description provided for @subsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} added as repeating'**
+  String subsAdded(String title);
+
+  /// No description provided for @subsNotOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a subscription'**
+  String get subsNotOne;
+
+  /// No description provided for @subsDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Left alone'**
+  String get subsDismissed;
+
+  /// No description provided for @subsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month across {count}'**
+  String subsTotal(String amount, String count);
+
+  /// No description provided for @subsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them} other{{count} of them}}'**
+  String subsCount(int count);
+
+  /// No description provided for @subsLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for repeats'**
+  String get subsLook;
+
+  /// No description provided for @subsRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the ones I waved away'**
+  String get subsRestore;
+
+  /// No description provided for @subsRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing them again'**
+  String get subsRestored;
 }
 
 class _AppLocalizationsDelegate

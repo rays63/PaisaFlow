@@ -1385,11 +1385,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTransfersCounted => 'Counted';
 
   @override
-  String get settingsTransfersTitle => 'Rows filed as Transfer';
+  String get settingsTransfersTitle => 'Rows filed as Transfer or Lending';
 
   @override
   String get settingsTransfersBody =>
-      'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Left out, it is money moved; counted, it is money spent.';
+      'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Lending is the same shape: handing a friend Rs 5,000 empties your pocket but not your books. Left out, both are money moved; counted, both are money spent.';
 
   @override
   String get settingsTransfersOutOption => 'Money moved — leave it out';
@@ -4230,4 +4230,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mmSample => 'A few of them, so you can check they read right:';
+
+  @override
+  String get lending => 'Lending';
+
+  @override
+  String get lendingTitle => 'Lent & borrowed';
+
+  @override
+  String get lendingNoneTitle => 'Nothing out on loan';
+
+  @override
+  String get lendingNoneBody =>
+      'Money you lend a friend, or borrow from one, is not a bill to split — it is yours to get back. Keep it here and the app will remember who, how much, and by when.';
+
+  @override
+  String get lendingNew => 'Lend or borrow';
+
+  @override
+  String get lendingLent => 'I lent';
+
+  @override
+  String get lendingBorrowed => 'I borrowed';
+
+  @override
+  String lendingLentTo(String name) {
+    return 'Lent to $name';
+  }
+
+  @override
+  String lendingBorrowedFrom(String name) {
+    return 'Borrowed from $name';
+  }
+
+  @override
+  String get lendingWho => 'Who';
+
+  @override
+  String get lendingWhoRequired => 'Choose who this is with.';
+
+  @override
+  String get lendingAmount => 'How much';
+
+  @override
+  String get lendingAmountRequired => 'Enter an amount.';
+
+  @override
+  String get lendingWhen => 'When';
+
+  @override
+  String get lendingDue => 'Due back';
+
+  @override
+  String get lendingNoDue => 'No date';
+
+  @override
+  String get lendingClearDue => 'Clear the date';
+
+  @override
+  String get lendingNote => 'What for';
+
+  @override
+  String get lendingNoteHint => 'Hospital bill, scooter repair…';
+
+  @override
+  String get lendingSave => 'Save';
+
+  @override
+  String get lendingSavedToast => 'Saved';
+
+  @override
+  String get lendingOutstanding => 'Still out';
+
+  @override
+  String lendingOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String lendingRepaidSoFar(String amount) {
+    return '$amount back so far';
+  }
+
+  @override
+  String get lendingSettled => 'Settled';
+
+  @override
+  String get lendingWrittenOff => 'Written off';
+
+  @override
+  String lendingOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lendingDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days',
+      one: 'Due tomorrow',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lendingDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get lendingRecordRepayment => 'Record a repayment';
+
+  @override
+  String lendingRepaymentFrom(String name) {
+    return '$name pays you back';
+  }
+
+  @override
+  String lendingRepaymentTo(String name) {
+    return 'You pay $name back';
+  }
+
+  @override
+  String lendingRepayAll(String amount) {
+    return 'All of it · $amount';
+  }
+
+  @override
+  String get lendingRepayments => 'Paid back';
+
+  @override
+  String get lendingRepaymentRemove => 'Take this off the record';
+
+  @override
+  String get lendingRepaymentRemoved => 'Repayment removed';
+
+  @override
+  String get lendingWriteOff => 'Write it off';
+
+  @override
+  String get lendingWriteOffBody =>
+      'It stops counting towards what you are owed, but stays on the record.';
+
+  @override
+  String get lendingWriteOffUndo => 'Put it back';
+
+  @override
+  String get lendingDelete => 'Delete this loan';
+
+  @override
+  String get lendingDeleteBody =>
+      'Entries it put in your accounts stay — that money really did move.';
+
+  @override
+  String get lendingDeleted => 'Loan deleted';
+
+  @override
+  String get lendingEdit => 'Edit';
+
+  @override
+  String get lendingRecordWhere => 'Where did the money come from?';
+
+  @override
+  String get lendingRecordWhereIn => 'Where did the money go?';
+
+  @override
+  String lendingRecordLentMessage(String amount) {
+    return '$amount leaving your account.';
+  }
+
+  @override
+  String lendingRecordBorrowedMessage(String amount) {
+    return '$amount arriving in your account.';
+  }
+
+  @override
+  String get lendingOwedToYou => 'Out on loan';
+
+  @override
+  String get lendingYouOwe => 'You borrowed';
+
+  @override
+  String lendingOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans are overdue',
+      one: '1 loan is overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lendingFromThisLoan => 'From a loan';
+
+  @override
+  String get lendingAddPerson => 'Add someone';
 }

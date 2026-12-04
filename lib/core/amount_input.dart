@@ -92,3 +92,11 @@ enum AmountProblem { empty, invalid, zero, tooLarge }
   }
   return (value: value, problem: null);
 }
+
+/// An amount as it belongs in an input field: grouped digits, decimals
+/// only when there are any. `1250.5` → `1,250.50`, `1250` → `1,250`.
+String plainAmount(double value) => groupDigits(
+  value == value.roundToDouble()
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(2),
+);

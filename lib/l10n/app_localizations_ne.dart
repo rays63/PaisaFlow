@@ -1368,11 +1368,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsTransfersCounted => 'गनिन्छ';
 
   @override
-  String get settingsTransfersTitle => 'Transfer वर्गका प्रविष्टि';
+  String get settingsTransfersTitle => 'Transfer वा Lending वर्गका प्रविष्टि';
 
   @override
   String get settingsTransfersBody =>
-      'स्टेटमेन्टले ट्रान्सफरको एकातर्फ मात्र देखाउँछ, दुवैतर्फ कहिल्यै देखाउँदैन — त्यसैले आफ्नै अर्को खातामा पैसा सार्ने प्रविष्टिलाई जोडा मिलाउनुको सट्टा नाम दिइन्छ। नगनेमा त्यो सारिएको पैसा हो; गनेमा खर्च भएको पैसा हो।';
+      'स्टेटमेन्टले ट्रान्सफरको एकातर्फ मात्र देखाउँछ, दुवैतर्फ कहिल्यै देखाउँदैन — त्यसैले आफ्नै अर्को खातामा पैसा सार्ने प्रविष्टिलाई जोडा मिलाउनुको सट्टा नाम दिइन्छ। नगनेमा त्यो सारिएको पैसा हो; गनेमा खर्च भएको पैसा हो। सापटी पनि उस्तै हो: साथीलाई Rs ५,००० दिँदा खल्ती खाली हुन्छ तर हिसाब होइन।';
 
   @override
   String get settingsTransfersOutOption => 'सारिएको पैसा — नगन्नुहोस्';
@@ -4127,4 +4127,208 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get mmSample => 'यीमध्ये केही, ठीक छन् कि हेर्न:';
+
+  @override
+  String get lending => 'सापटी';
+
+  @override
+  String get lendingTitle => 'दिएको र लिएको';
+
+  @override
+  String get lendingNoneTitle => 'अहिले कुनै सापटी छैन';
+
+  @override
+  String get lendingNoneBody =>
+      'साथीलाई दिएको वा साथीबाट लिएको पैसा बाँडफाँड होइन — त्यो फिर्ता आउने पैसा हो। यहाँ राख्नुभयो भने कसलाई, कति, र कहिलेसम्म भन्ने एपले सम्झिन्छ।';
+
+  @override
+  String get lendingNew => 'सापटी थप्नुहोस्';
+
+  @override
+  String get lendingLent => 'मैले दिएँ';
+
+  @override
+  String get lendingBorrowed => 'मैले लिएँ';
+
+  @override
+  String lendingLentTo(String name) {
+    return '$name · दिएको';
+  }
+
+  @override
+  String lendingBorrowedFrom(String name) {
+    return '$name · लिएको';
+  }
+
+  @override
+  String get lendingWho => 'कोसँग';
+
+  @override
+  String get lendingWhoRequired => 'कोसँग हो छान्नुहोस्।';
+
+  @override
+  String get lendingAmount => 'कति';
+
+  @override
+  String get lendingAmountRequired => 'रकम लेख्नुहोस्।';
+
+  @override
+  String get lendingWhen => 'कहिले';
+
+  @override
+  String get lendingDue => 'फिर्ता गर्ने मिति';
+
+  @override
+  String get lendingNoDue => 'मिति छैन';
+
+  @override
+  String get lendingClearDue => 'मिति हटाउनुहोस्';
+
+  @override
+  String get lendingNote => 'केका लागि';
+
+  @override
+  String get lendingNoteHint => 'अस्पतालको बिल, स्कुटर मर्मत…';
+
+  @override
+  String get lendingSave => 'सुरक्षित गर्नुहोस्';
+
+  @override
+  String get lendingSavedToast => 'सुरक्षित भयो';
+
+  @override
+  String get lendingOutstanding => 'बाँकी';
+
+  @override
+  String lendingOf(String total) {
+    return '$total मध्ये';
+  }
+
+  @override
+  String lendingRepaidSoFar(String amount) {
+    return 'अहिलेसम्म $amount फिर्ता';
+  }
+
+  @override
+  String get lendingSettled => 'चुक्ता';
+
+  @override
+  String get lendingWrittenOff => 'मिनाहा';
+
+  @override
+  String lendingOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन ढिलो',
+      one: '१ दिन ढिलो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lendingDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनमा',
+      one: 'भोलि',
+      zero: 'आज नै',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lendingDueOn(String date) {
+    return '$date सम्म';
+  }
+
+  @override
+  String get lendingRecordRepayment => 'फिर्ता आएको लेख्नुहोस्';
+
+  @override
+  String lendingRepaymentFrom(String name) {
+    return '$name ले तपाईंलाई फिर्ता गर्दै';
+  }
+
+  @override
+  String lendingRepaymentTo(String name) {
+    return '$name लाई तपाईं फिर्ता गर्दै';
+  }
+
+  @override
+  String lendingRepayAll(String amount) {
+    return 'सबै · $amount';
+  }
+
+  @override
+  String get lendingRepayments => 'फिर्ता भएको';
+
+  @override
+  String get lendingRepaymentRemove => 'यो रेकर्डबाट हटाउनुहोस्';
+
+  @override
+  String get lendingRepaymentRemoved => 'फिर्ता हटाइयो';
+
+  @override
+  String get lendingWriteOff => 'मिनाहा गर्नुहोस्';
+
+  @override
+  String get lendingWriteOffBody =>
+      'पाउनुपर्ने रकममा गनिँदैन, तर रेकर्डमा रहिरहन्छ।';
+
+  @override
+  String get lendingWriteOffUndo => 'फेरि जोड्नुहोस्';
+
+  @override
+  String get lendingDelete => 'यो सापटी मेट्नुहोस्';
+
+  @override
+  String get lendingDeleteBody =>
+      'खातामा राखिएका प्रविष्टि रहिरहन्छन् — त्यो पैसा साँच्चै सरेको थियो।';
+
+  @override
+  String get lendingDeleted => 'सापटी मेटियो';
+
+  @override
+  String get lendingEdit => 'सम्पादन';
+
+  @override
+  String get lendingRecordWhere => 'पैसा कुन खाताबाट गयो?';
+
+  @override
+  String get lendingRecordWhereIn => 'पैसा कुन खातामा आयो?';
+
+  @override
+  String lendingRecordLentMessage(String amount) {
+    return '$amount खाताबाट बाहिरिँदै।';
+  }
+
+  @override
+  String lendingRecordBorrowedMessage(String amount) {
+    return '$amount खातामा आउँदै।';
+  }
+
+  @override
+  String get lendingOwedToYou => 'दिएको बाँकी';
+
+  @override
+  String get lendingYouOwe => 'लिएको बाँकी';
+
+  @override
+  String lendingOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सापटी ढिलो भए',
+      one: '१ सापटी ढिलो भयो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lendingFromThisLoan => 'सापटीबाट';
+
+  @override
+  String get lendingAddPerson => 'मान्छे थप्नुहोस्';
 }

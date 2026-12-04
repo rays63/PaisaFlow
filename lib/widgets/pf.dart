@@ -718,6 +718,7 @@ class PfNote extends StatelessWidget {
     required this.text,
     this.title,
     this.green = false,
+    this.alert = false,
   });
 
   final IconData icon;
@@ -725,14 +726,17 @@ class PfNote extends StatelessWidget {
   final String? title;
   final bool green;
 
+  /// Red: something needs attention, not just explaining.
+  final bool alert;
+
   @override
   Widget build(BuildContext context) {
     final c = context.pf;
-    final fg = green ? c.cashIn : c.blue;
+    final fg = alert ? c.cashOut : (green ? c.cashIn : c.blue);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: green ? c.soft : c.blueSoft,
+        color: alert ? c.outSoft : (green ? c.soft : c.blueSoft),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(

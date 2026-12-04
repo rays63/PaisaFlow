@@ -2123,13 +2123,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTransfersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Rows filed as Transfer'**
+  /// **'Rows filed as Transfer or Lending'**
   String get settingsTransfersTitle;
 
   /// No description provided for @settingsTransfersBody.
   ///
   /// In en, this message translates to:
-  /// **'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Left out, it is money moved; counted, it is money spent.'**
+  /// **'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Lending is the same shape: handing a friend Rs 5,000 empties your pocket but not your books. Left out, both are money moved; counted, both are money spent.'**
   String get settingsTransfersBody;
 
   /// No description provided for @settingsTransfersOutOption.
@@ -6486,6 +6486,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A few of them, so you can check they read right:'**
   String get mmSample;
+
+  /// No description provided for @lending.
+  ///
+  /// In en, this message translates to:
+  /// **'Lending'**
+  String get lending;
+
+  /// No description provided for @lendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent & borrowed'**
+  String get lendingTitle;
+
+  /// No description provided for @lendingNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing out on loan'**
+  String get lendingNoneTitle;
+
+  /// No description provided for @lendingNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you lend a friend, or borrow from one, is not a bill to split — it is yours to get back. Keep it here and the app will remember who, how much, and by when.'**
+  String get lendingNoneBody;
+
+  /// No description provided for @lendingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Lend or borrow'**
+  String get lendingNew;
+
+  /// No description provided for @lendingLent.
+  ///
+  /// In en, this message translates to:
+  /// **'I lent'**
+  String get lendingLent;
+
+  /// No description provided for @lendingBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'I borrowed'**
+  String get lendingBorrowed;
+
+  /// No description provided for @lendingLentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent to {name}'**
+  String lendingLentTo(String name);
+
+  /// No description provided for @lendingBorrowedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed from {name}'**
+  String lendingBorrowedFrom(String name);
+
+  /// No description provided for @lendingWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get lendingWho;
+
+  /// No description provided for @lendingWhoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who this is with.'**
+  String get lendingWhoRequired;
+
+  /// No description provided for @lendingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'How much'**
+  String get lendingAmount;
+
+  /// No description provided for @lendingAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount.'**
+  String get lendingAmountRequired;
+
+  /// No description provided for @lendingWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get lendingWhen;
+
+  /// No description provided for @lendingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due back'**
+  String get lendingDue;
+
+  /// No description provided for @lendingNoDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get lendingNoDue;
+
+  /// No description provided for @lendingClearDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the date'**
+  String get lendingClearDue;
+
+  /// No description provided for @lendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What for'**
+  String get lendingNote;
+
+  /// No description provided for @lendingNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital bill, scooter repair…'**
+  String get lendingNoteHint;
+
+  /// No description provided for @lendingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get lendingSave;
+
+  /// No description provided for @lendingSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get lendingSavedToast;
+
+  /// No description provided for @lendingOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Still out'**
+  String get lendingOutstanding;
+
+  /// No description provided for @lendingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String lendingOf(String total);
+
+  /// No description provided for @lendingRepaidSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} back so far'**
+  String lendingRepaidSoFar(String amount);
+
+  /// No description provided for @lendingSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get lendingSettled;
+
+  /// No description provided for @lendingWrittenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off'**
+  String get lendingWrittenOff;
+
+  /// No description provided for @lendingOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day late} other{{days} days late}}'**
+  String lendingOverdue(int days);
+
+  /// No description provided for @lendingDueIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Due today} =1{Due tomorrow} other{Due in {days} days}}'**
+  String lendingDueIn(int days);
+
+  /// No description provided for @lendingDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String lendingDueOn(String date);
+
+  /// No description provided for @lendingRecordRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a repayment'**
+  String get lendingRecordRepayment;
+
+  /// No description provided for @lendingRepaymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} pays you back'**
+  String lendingRepaymentFrom(String name);
+
+  /// No description provided for @lendingRepaymentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {name} back'**
+  String lendingRepaymentTo(String name);
+
+  /// No description provided for @lendingRepayAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All of it · {amount}'**
+  String lendingRepayAll(String amount);
+
+  /// No description provided for @lendingRepayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back'**
+  String get lendingRepayments;
+
+  /// No description provided for @lendingRepaymentRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this off the record'**
+  String get lendingRepaymentRemove;
+
+  /// No description provided for @lendingRepaymentRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Repayment removed'**
+  String get lendingRepaymentRemoved;
+
+  /// No description provided for @lendingWriteOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it off'**
+  String get lendingWriteOff;
+
+  /// No description provided for @lendingWriteOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It stops counting towards what you are owed, but stays on the record.'**
+  String get lendingWriteOffBody;
+
+  /// No description provided for @lendingWriteOffUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it back'**
+  String get lendingWriteOffUndo;
+
+  /// No description provided for @lendingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this loan'**
+  String get lendingDelete;
+
+  /// No description provided for @lendingDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries it put in your accounts stay — that money really did move.'**
+  String get lendingDeleteBody;
+
+  /// No description provided for @lendingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan deleted'**
+  String get lendingDeleted;
+
+  /// No description provided for @lendingEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get lendingEdit;
+
+  /// No description provided for @lendingRecordWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did the money come from?'**
+  String get lendingRecordWhere;
+
+  /// No description provided for @lendingRecordWhereIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did the money go?'**
+  String get lendingRecordWhereIn;
+
+  /// No description provided for @lendingRecordLentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} leaving your account.'**
+  String lendingRecordLentMessage(String amount);
+
+  /// No description provided for @lendingRecordBorrowedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} arriving in your account.'**
+  String lendingRecordBorrowedMessage(String amount);
+
+  /// No description provided for @lendingOwedToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Out on loan'**
+  String get lendingOwedToYou;
+
+  /// No description provided for @lendingYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You borrowed'**
+  String get lendingYouOwe;
+
+  /// No description provided for @lendingOverdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan is overdue} other{{count} loans are overdue}}'**
+  String lendingOverdueCount(int count);
+
+  /// No description provided for @lendingFromThisLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'From a loan'**
+  String get lendingFromThisLoan;
+
+  /// No description provided for @lendingAddPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add someone'**
+  String get lendingAddPerson;
 }
 
 class _AppLocalizationsDelegate

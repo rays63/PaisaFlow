@@ -55,9 +55,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       widget.existing?.type ?? widget.template?.type ?? widget.type;
   late final amount = TextEditingController(
     text: widget.existing != null
-        ? _plain(widget.existing!.amount)
+        ? plainAmount(widget.existing!.amount)
         : widget.template != null
-        ? _plain(widget.template!.amount)
+        ? plainAmount(widget.template!.amount)
         : widget.initialAmount,
   );
   late final title = TextEditingController(
@@ -92,11 +92,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   bool get editing => widget.existing != null;
   bool get isIn => type == TransactionType.cashIn;
 
-  static String _plain(double value) => groupDigits(
-    value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(2),
-  );
 
   static String? _goal(String? id) => id == null || id.isEmpty ? null : id;
 
@@ -121,7 +116,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     setState(() {
       if (store.bookById(template.bookId) != null) bookId = template.bookId;
       type = template.type;
-      amount.text = _plain(template.amount);
+      amount.text = plainAmount(template.amount);
       title.text = template.title;
       category = template.category;
       subcategory = template.subcategory;

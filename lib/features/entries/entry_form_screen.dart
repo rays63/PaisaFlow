@@ -12,6 +12,7 @@ import '../../widgets/category_icons.dart';
 import '../../widgets/entry_kind_toggle.dart';
 import '../../widgets/option_sheet.dart';
 import '../../widgets/discard_guard.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/pf.dart';
 import '../../data/receipts.dart';
 import '../../widgets/receipts.dart';
@@ -201,11 +202,11 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   }
 
   Future<void> _pickWhen() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: when,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+    final date = await pickDate(
+      context,
+      initial: when,
+      first: DateTime(2000),
+      last: DateTime.now().add(const Duration(days: 365)),
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(

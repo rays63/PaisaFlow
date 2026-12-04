@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/account_type.dart';
 import '../../widgets/option_sheet.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/pf.dart';
 
 /// Asks what a deposit actually matured at. The difference from what the
@@ -182,11 +183,11 @@ class _PlanMaturitySheetState extends State<_PlanMaturitySheet> {
                   label: l.entryDateTime,
                   value: dateText('d MMM y', when),
                   onTap: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: when,
-                      firstDate: widget.plan.startDate,
-                      lastDate: DateTime.now(),
+                    final picked = await pickDate(
+                      context,
+                      initial: when,
+                      first: widget.plan.startDate,
+                      last: DateTime.now(),
                     );
                     if (picked != null) setState(() => when = picked);
                   },

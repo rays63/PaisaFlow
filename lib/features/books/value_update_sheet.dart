@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../data/app_store.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/pf.dart';
 
 /// Asks what an investment is worth now. The app records the difference
@@ -41,12 +42,12 @@ class _ValueUpdateSheetState extends State<_ValueUpdateSheet> {
   }
 
   Future<void> _pickDate(AppStore store) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: when,
+    final picked = await pickDate(
+      context,
+      initial: when,
       // Last month's statement figure is a fair thing to enter.
-      firstDate: DateTime(DateTime.now().year - 5),
-      lastDate: DateTime.now(),
+      first: DateTime(DateTime.now().year - 5),
+      last: DateTime.now(),
     );
     if (picked != null) setState(() => when = picked);
   }

@@ -10,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../core/format.dart';
 import 'category_rules.dart' show channelRules, ruleCategories, suggestCategory;
 import 'description_cleaner.dart' show genericImportTitles, merchantCategory;
+import 'lending.dart';
 import 'models.dart';
 import 'money_manager_reader.dart';
 import 'plans.dart';
@@ -78,6 +79,7 @@ class AppStore extends ChangeNotifier {
     'Card',
   ];
 
+  final List<Loan> loans = [];
   final List<LedgerBook> books = [];
   final List<LedgerTransaction> transactions = [];
   final List<SavingsGoal> goals = [];
@@ -243,6 +245,7 @@ class AppStore extends ChangeNotifier {
         goals.clear();
         logs.clear();
         friends.clear();
+        loans.clear();
         groups.clear();
         bills.clear();
         lastSplitBookId = null;
@@ -308,6 +311,9 @@ class AppStore extends ChangeNotifier {
       bills
         ..clear()
         ..addAll(list('bills').map(SplitBill.fromJson));
+      loans
+        ..clear()
+        ..addAll(list('loans').map(Loan.fromJson));
       lastSplitBookId = data['lastSplitBookId'] as String?;
       templates
         ..clear()
@@ -410,6 +416,7 @@ class AppStore extends ChangeNotifier {
     'friends': friends.map((item) => item.toJson()).toList(),
     'groups': groups.map((item) => item.toJson()).toList(),
     'bills': bills.map((item) => item.toJson()).toList(),
+    'loans': loans.map((item) => item.toJson()).toList(),
     'lastSplitBookId': lastSplitBookId,
     'lastRecategorise': ?lastRecategorise?.toJson(),
   };
@@ -1694,6 +1701,7 @@ class AppStore extends ChangeNotifier {
     addMissing(friends, other.friends, (f) => f.id);
     addMissing(groups, other.groups, (g) => g.id);
     addMissing(bills, other.bills, (b) => b.id);
+    addMissing(loans, other.loans, (l) => l.id);
     for (final (into, from) in [
       (categories, other.categories),
       (paymentModes, other.paymentModes),
@@ -2470,9 +2478,12 @@ class AppStore extends ChangeNotifier {
     return candidates.firstOrNull?.id;
   }
 
-  /// Friend id → net amount they owe you across groups and bills in the
-  /// home currency (negative when you owe them). Other currencies are never
-  /// mixed into these totals.
+  /// Friend id → net amount they owe you across groups, bills and loans in
+  /// the home currency (negative when you owe them). Other currencies are
+  /// never mixed into these totals.
+  ///
+  /// A split bill and a loan are different things but the same person, so
+  /// "Sita owes you Rs 2,100" is one number however it came about.
   Map<String, double> get friendBalances {
     final totals = <String, double>{};
     for (final balances in [
@@ -2480,6 +2491,7 @@ class AppStore extends ChangeNotifier {
         if (group.currency == defaultCurrency) group.balances,
       for (final bill in bills)
         if (bill.currency == defaultCurrency) bill.balances,
+      loanBalances,
     ]) {
       for (final e in balances.entries) {
         totals[e.key] = (totals[e.key] ?? 0) + e.value;
@@ -2704,7 +2716,10 @@ class AppStore extends ChangeNotifier {
             g.expenses.any((e) => e.transactionId == entryId) ||
             g.settlements.any((s) => s.transactionId == entryId),
       ) ||
-      bills.any((b) => b.settlements.any((s) => s.transactionId == entryId));
+      bills.any((b) => b.settlements.any((s) => s.transactionId == entryId)) ||
+      // A loan is already about who owes whom; splitting it would count
+      // the same money twice.
+      loanForEntry(entryId) != null;
 
   /// Records a settle-up, plus a cash entry in [bookId] unless it is null
   /// (settled without recording it in a book).
@@ -2748,6 +2763,8 @@ class AppStore extends ChangeNotifier {
     required String log,
     required String logCode,
     List<String> logArgs = const [],
+    DateTime? on,
+    String notes = '',
   }) {
     final now = DateTime.now();
     final entry = LedgerTransaction(
@@ -2756,12 +2773,12 @@ class AppStore extends ChangeNotifier {
       title: title,
       amount: amount,
       type: type,
-      occurredAt: now,
+      occurredAt: on ?? now,
       createdAt: now,
       updatedAt: now,
       category: category,
       paymentMode: 'Cash',
-      notes: '',
+      notes: notes,
       goalId: null,
       runningBalance: 0,
       externalReference: '',
@@ -2779,6 +2796,210 @@ class AppStore extends ChangeNotifier {
     if (bookId != null) lastSplitBookId = bookId;
     _recalculateAll();
     await _commit();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lending
+  // ---------------------------------------------------------------------------
+
+  Loan? loanById(String id) => loans.where((l) => l.id == id).firstOrNull;
+
+  /// Friend id → what open loans mean between you, in the home currency.
+  Map<String, double> get loanBalances {
+    final totals = <String, double>{};
+    for (final loan in loans) {
+      if (loan.currency != defaultCurrency || loan.settled) continue;
+      totals[loan.friendId] = (totals[loan.friendId] ?? 0) + loan.balance;
+    }
+    return totals;
+  }
+
+  LendingSummary lending({DateTime? now}) =>
+      summariseLoans(loans, defaultCurrency, now: now);
+
+  /// Open loans, the ones needing attention first: overdue, then dated,
+  /// then the rest. Settled ones come last, newest first.
+  List<Loan> get loansByUrgency {
+    final today = DateTime.now();
+    final open = loans.where((l) => !l.settled).toList();
+    final done = loans.where((l) => l.settled).toList()
+      ..sort((a, b) => b.at.compareTo(a.at));
+    open.sort((a, b) {
+      final left = a.daysLeft(today), right = b.daysLeft(today);
+      if (left != null && right != null) return left.compareTo(right);
+      if (left != null) return -1;
+      if (right != null) return 1;
+      return b.at.compareTo(a.at);
+    });
+    return [...open, ...done];
+  }
+
+  List<Loan> loansWith(String friendId) =>
+      loansByUrgency.where((l) => l.friendId == friendId).toList();
+
+  /// Saves a loan. On a new one, [recordInBookId] also posts the money
+  /// leaving (or arriving in) that account; editing never touches the
+  /// entry, because the money already moved.
+  Future<Loan> saveLoan({
+    String? id,
+    required String friendId,
+    required LoanDirection direction,
+    required double amount,
+    required DateTime at,
+    DateTime? dueOn,
+    bool clearDueOn = false,
+    String note = '',
+    String? recordInBookId,
+  }) async {
+    amount = roundMoney(amount);
+    final index = id == null ? -1 : loans.indexWhere((l) => l.id == id);
+    if (index != -1) {
+      loans[index] = loans[index].copyWith(
+        friendId: friendId,
+        direction: direction,
+        amount: amount,
+        at: at,
+        dueOn: dueOn,
+        clearDueOn: clearDueOn,
+        note: note.trim(),
+      );
+      await _afterSplitChange();
+      return loans[index];
+    }
+    final friend = friendById(friendId)?.name ?? 'friend';
+    final lent = direction == LoanDirection.lent;
+    final entryId = recordInBookId == null
+        ? null
+        : _postLendingEntry(
+            bookId: recordInBookId,
+            lent: lent,
+            amount: amount,
+            title: lent ? 'Lent · $friend' : 'Borrowed · $friend',
+            on: at,
+            notes: note.trim(),
+            logCode: lent ? 'loanLent' : 'loanBorrowed',
+            log: lent ? 'Lent to $friend' : 'Borrowed from $friend',
+            args: [friend],
+          );
+    final loan = Loan(
+      id: newId('loan'),
+      friendId: friendId,
+      direction: direction,
+      amount: amount,
+      currency: defaultCurrency,
+      at: at,
+      dueOn: clearDueOn ? null : dueOn,
+      note: note.trim(),
+      transactionId: entryId,
+    );
+    loans.insert(0, loan);
+    await _afterSplitChange(bookId: recordInBookId);
+    return loan;
+  }
+
+  /// Records money paid back. [amount] is capped at what is still out, so
+  /// a loan can be cleared but never run backwards.
+  Future<LoanPayment?> addLoanPayment({
+    required String loanId,
+    required double amount,
+    String? recordInBookId,
+    DateTime? at,
+  }) async {
+    final index = loans.indexWhere((l) => l.id == loanId);
+    if (index == -1) return null;
+    final loan = loans[index];
+    final paid = roundMoney(amount).clamp(0.0, loan.outstanding);
+    if (paid < .005) return null;
+    final friend = friendById(loan.friendId)?.name ?? 'friend';
+    final on = at ?? DateTime.now();
+    // Money comes back in on a loan you gave, and goes out on one you took.
+    final entryId = recordInBookId == null
+        ? null
+        : _postLendingEntry(
+            bookId: recordInBookId,
+            lent: !loan.isLent,
+            amount: paid,
+            title: loan.isLent ? 'Repaid · $friend' : 'Repaid to $friend',
+            on: on,
+            logCode: 'loanRepaid',
+            log: loan.isLent ? '$friend paid back' : 'Paid $friend back',
+            args: [friend],
+          );
+    final payment = LoanPayment(
+      id: newId('repay'),
+      amount: paid,
+      at: on,
+      transactionId: entryId,
+    );
+    loans[index] = loan.copyWith(payments: [...loan.payments, payment]);
+    await _afterSplitChange(bookId: recordInBookId);
+    return payment;
+  }
+
+  /// Takes a repayment back off the record. Any ledger entry it posted
+  /// stays: that money really did move.
+  Future<void> removeLoanPayment(String loanId, String paymentId) async {
+    final index = loans.indexWhere((l) => l.id == loanId);
+    if (index == -1) return;
+    final loan = loans[index];
+    loans[index] = loan.copyWith(
+      payments: loan.payments.where((p) => p.id != paymentId).toList(),
+    );
+    await _afterSplitChange();
+  }
+
+  /// Closes a loan that is never coming back, or reopens one.
+  Future<void> writeOffLoan(String loanId, {bool undo = false}) async {
+    final index = loans.indexWhere((l) => l.id == loanId);
+    if (index == -1) return;
+    loans[index] = loans[index].copyWith(
+      writtenOffAt: undo ? null : DateTime.now(),
+      clearWriteOff: undo,
+    );
+    await _afterSplitChange();
+  }
+
+  /// Forgets the loan. Entries it posted stay in the ledger, because the
+  /// cash did leave the account.
+  Future<void> deleteLoan(String id) async {
+    loans.removeWhere((l) => l.id == id);
+    await _afterSplitChange();
+  }
+
+  /// The loan an entry belongs to, so the ledger can say where it came
+  /// from and refuse to split it.
+  Loan? loanForEntry(String entryId) => loans
+      .where(
+        (l) =>
+            l.transactionId == entryId ||
+            l.payments.any((p) => p.transactionId == entryId),
+      )
+      .firstOrNull;
+
+  String _postLendingEntry({
+    required String bookId,
+    required bool lent,
+    required double amount,
+    required String title,
+    required DateTime on,
+    required String log,
+    required String logCode,
+    List<String> args = const [],
+    String notes = '',
+  }) {
+    if (!categories.contains(lendingCategory)) categories.add(lendingCategory);
+    return _postSplitEntry(
+      bookId: bookId,
+      type: lent ? TransactionType.cashOut : TransactionType.cashIn,
+      amount: amount,
+      title: title,
+      category: lendingCategory,
+      on: on,
+      notes: notes,
+      log: log,
+      logCode: logCode,
+      logArgs: args,
+    );
   }
 
   // ---------------------------------------------------------------------------

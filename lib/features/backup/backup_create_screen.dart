@@ -197,7 +197,7 @@ class _BackupCreateScreenState extends State<BackupCreateScreen> {
                         ),
                         if (photoCount > 0)
                           Text(
-                            l.backupPhotos(photoCount, _size(photoBytes)),
+                            l.backupPhotos(photoCount, byteSize(photoBytes)),
                             style: pfText(12.5, weight: w800, color: c.gold),
                           ),
                       ],
@@ -375,17 +375,4 @@ class _Warning extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A byte count as people read it: "1.4 MB".
-String _size(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  const units = ['KB', 'MB', 'GB'];
-  var value = bytes / 1024;
-  var unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return '${value.toStringAsFixed(value >= 10 ? 0 : 1)} ${units[unit]}';
 }

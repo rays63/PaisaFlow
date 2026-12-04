@@ -4434,4 +4434,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lendingAddPerson => 'Add someone';
+
+  @override
+  String get moveTitle => 'Move to a new phone';
+
+  @override
+  String get moveBody =>
+      'Everything goes straight from one phone to the other over your own Wi-Fi — entries, accounts, budgets, photos of bills. Nothing passes through us, because there is no us to pass through.';
+
+  @override
+  String get moveSend => 'Send to a new phone';
+
+  @override
+  String get moveReceive => 'Receive from your old phone';
+
+  @override
+  String get moveSendTitle => 'On your new phone, scan this';
+
+  @override
+  String get moveSendWaiting => 'Waiting for your new phone…';
+
+  @override
+  String get moveSendSameWifi => 'Both phones need to be on the same Wi-Fi.';
+
+  @override
+  String get moveSendPreparing => 'Packing everything up…';
+
+  @override
+  String moveSendSize(String size) {
+    return '$size to send';
+  }
+
+  @override
+  String get moveSendDone => 'Sent';
+
+  @override
+  String get moveSendDoneBody =>
+      'Your new phone has everything. Keep this phone\'s copy until you have checked it over there.';
+
+  @override
+  String get moveSendAddress => 'Address';
+
+  @override
+  String get moveNoNetworkTitle => 'No Wi-Fi to send over';
+
+  @override
+  String get moveNoNetworkBody =>
+      'This phone isn\'t on a network the other one could reach. Join a Wi-Fi network — or turn on a hotspot and connect the new phone to it — and try again.';
+
+  @override
+  String get moveReceiveTitle => 'Scan your old phone';
+
+  @override
+  String get moveReceiveBody =>
+      'Open Settings → Backup & restore → Send to a new phone over there, and point this camera at the code.';
+
+  @override
+  String get moveReceiveDownloading => 'Getting your data…';
+
+  @override
+  String get moveNotAHandoffTitle => 'That isn\'t the right code';
+
+  @override
+  String get moveNotAHandoffBody =>
+      'Scan the code Paisa Flow shows on your old phone, not a payment QR.';
+
+  @override
+  String get moveUnreachableTitle => 'Couldn\'t reach the other phone';
+
+  @override
+  String get moveUnreachableBody =>
+      'Check both phones are on the same Wi-Fi and the code is still on screen, then scan again.';
+
+  @override
+  String get moveRefusedTitle => 'The other phone didn\'t send it';
+
+  @override
+  String get moveRefusedBody =>
+      'The code may have been used already. Start again on your old phone for a fresh one.';
+
+  @override
+  String get moveTryAgain => 'Scan again';
+
+  @override
+  String get moveCameraNeeded =>
+      'Paisa Flow needs the camera to read the code.';
 }

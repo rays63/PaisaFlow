@@ -53,8 +53,17 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Moving your data to a new phone: the two phones talk directly
+		     over the local Wi-Fi. There is no server of ours to reach. -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Paisa Flow uses the local Wi-Fi to move your data straight to your new phone, without it passing through anyone else.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Paisa Flow uses the camera so you can photograph a bill or receipt and keep it with the entry.</string>
+	<string>Paisa Flow uses the camera so you can photograph a bill and keep it with the entry, and to scan the code shown by your old phone when you move your data across.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Paisa Flow needs your photos so you can attach a receipt you have already taken to an entry.</string>
 	<key>NSFaceIDUsageDescription</key>

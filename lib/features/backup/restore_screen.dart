@@ -20,10 +20,19 @@ enum _Stage { reading, password, preview, confirm, progress, done, error }
 /// Merge or Replace, then restore. Nothing changes until the last step, and
 /// every error says so.
 class RestoreScreen extends StatefulWidget {
-  const RestoreScreen({super.key, required this.bytes, required this.fileName});
+  const RestoreScreen({
+    super.key,
+    required this.bytes,
+    required this.fileName,
+    this.password,
+  });
 
   final Uint8List bytes;
   final String fileName;
+
+  /// Already known, so the user isn't asked for it: a file handed over
+  /// from another phone is sealed with the key that came in the QR.
+  final String? password;
 
   @override
   State<RestoreScreen> createState() => _RestoreScreenState();
@@ -62,6 +71,10 @@ class _RestoreScreenState extends State<RestoreScreen> {
       return;
     }
     if (info!.protected) {
+      if (widget.password != null) {
+        await _open(withPassword: widget.password);
+        return;
+      }
       setState(() => stage = _Stage.password);
     } else {
       await _open();

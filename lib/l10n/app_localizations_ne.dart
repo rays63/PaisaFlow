@@ -4331,4 +4331,88 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get lendingAddPerson => 'मान्छे थप्नुहोस्';
+
+  @override
+  String get moveTitle => 'नयाँ फोनमा सार्नुहोस्';
+
+  @override
+  String get moveBody =>
+      'सबै कुरा आफ्नै Wi-Fi बाट सिधै एउटा फोनबाट अर्कोमा जान्छ — प्रविष्टि, खाता, बजेट, बिलका फोटो। बीचमा हामी कहीँ पर्दैनौं, किनभने पर्ने ठाउँ नै छैन।';
+
+  @override
+  String get moveSend => 'नयाँ फोनमा पठाउनुहोस्';
+
+  @override
+  String get moveReceive => 'पुरानो फोनबाट लिनुहोस्';
+
+  @override
+  String get moveSendTitle => 'नयाँ फोनमा यो स्क्यान गर्नुहोस्';
+
+  @override
+  String get moveSendWaiting => 'नयाँ फोनको पर्खाइमा…';
+
+  @override
+  String get moveSendSameWifi => 'दुवै फोन एउटै Wi-Fi मा हुनुपर्छ।';
+
+  @override
+  String get moveSendPreparing => 'सबै कुरा तयार पार्दै…';
+
+  @override
+  String moveSendSize(String size) {
+    return 'पठाउन $size';
+  }
+
+  @override
+  String get moveSendDone => 'पठाइयो';
+
+  @override
+  String get moveSendDoneBody =>
+      'नयाँ फोनमा सबै पुग्यो। त्यहाँ जाँचिसक्नुभएपछि मात्र यो फोनको प्रति हटाउनुहोस्।';
+
+  @override
+  String get moveSendAddress => 'ठेगाना';
+
+  @override
+  String get moveNoNetworkTitle => 'पठाउने Wi-Fi छैन';
+
+  @override
+  String get moveNoNetworkBody =>
+      'यो फोन अर्को फोनले भेट्न सक्ने नेटवर्कमा छैन। Wi-Fi मा जोडिनुहोस् — वा हटस्पट खोलेर नयाँ फोन त्यसमा जोड्नुहोस् — अनि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get moveReceiveTitle => 'पुरानो फोन स्क्यान गर्नुहोस्';
+
+  @override
+  String get moveReceiveBody =>
+      'त्यहाँ सेटिङ → ब्याकअप र रिस्टोर → नयाँ फोनमा पठाउनुहोस् खोल्नुहोस्, अनि यो क्यामेरा कोडमा सोझ्याउनुहोस्।';
+
+  @override
+  String get moveReceiveDownloading => 'तपाईंको डाटा ल्याउँदै…';
+
+  @override
+  String get moveNotAHandoffTitle => 'यो सही कोड होइन';
+
+  @override
+  String get moveNotAHandoffBody =>
+      'पुरानो फोनमा Paisa Flow ले देखाएको कोड स्क्यान गर्नुहोस्, भुक्तानीको QR होइन।';
+
+  @override
+  String get moveUnreachableTitle => 'अर्को फोनसम्म पुग्न सकिएन';
+
+  @override
+  String get moveUnreachableBody =>
+      'दुवै फोन एउटै Wi-Fi मा छन् र कोड अझै स्क्रिनमा छ भनी हेर्नुहोस्, अनि फेरि स्क्यान गर्नुहोस्।';
+
+  @override
+  String get moveRefusedTitle => 'अर्को फोनले पठाएन';
+
+  @override
+  String get moveRefusedBody =>
+      'कोड पहिले नै प्रयोग भइसकेको हुन सक्छ। पुरानो फोनमा फेरि सुरु गरेर नयाँ कोड लिनुहोस्।';
+
+  @override
+  String get moveTryAgain => 'फेरि स्क्यान गर्नुहोस्';
+
+  @override
+  String get moveCameraNeeded => 'कोड पढ्न Paisa Flow लाई क्यामेरा चाहिन्छ।';
 }

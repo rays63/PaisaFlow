@@ -6798,6 +6798,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add someone'**
   String get lendingAddPerson;
+
+  /// No description provided for @moveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a new phone'**
+  String get moveTitle;
+
+  /// No description provided for @moveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything goes straight from one phone to the other over your own Wi-Fi — entries, accounts, budgets, photos of bills. Nothing passes through us, because there is no us to pass through.'**
+  String get moveBody;
+
+  /// No description provided for @moveSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to a new phone'**
+  String get moveSend;
+
+  /// No description provided for @moveReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive from your old phone'**
+  String get moveReceive;
+
+  /// No description provided for @moveSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On your new phone, scan this'**
+  String get moveSendTitle;
+
+  /// No description provided for @moveSendWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your new phone…'**
+  String get moveSendWaiting;
+
+  /// No description provided for @moveSendSameWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Both phones need to be on the same Wi-Fi.'**
+  String get moveSendSameWifi;
+
+  /// No description provided for @moveSendPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing everything up…'**
+  String get moveSendPreparing;
+
+  /// No description provided for @moveSendSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} to send'**
+  String moveSendSize(String size);
+
+  /// No description provided for @moveSendDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get moveSendDone;
+
+  /// No description provided for @moveSendDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new phone has everything. Keep this phone\'s copy until you have checked it over there.'**
+  String get moveSendDoneBody;
+
+  /// No description provided for @moveSendAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get moveSendAddress;
+
+  /// No description provided for @moveNoNetworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Wi-Fi to send over'**
+  String get moveNoNetworkTitle;
+
+  /// No description provided for @moveNoNetworkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone isn\'t on a network the other one could reach. Join a Wi-Fi network — or turn on a hotspot and connect the new phone to it — and try again.'**
+  String get moveNoNetworkBody;
+
+  /// No description provided for @moveReceiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your old phone'**
+  String get moveReceiveTitle;
+
+  /// No description provided for @moveReceiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings → Backup & restore → Send to a new phone over there, and point this camera at the code.'**
+  String get moveReceiveBody;
+
+  /// No description provided for @moveReceiveDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your data…'**
+  String get moveReceiveDownloading;
+
+  /// No description provided for @moveNotAHandoffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t the right code'**
+  String get moveNotAHandoffTitle;
+
+  /// No description provided for @moveNotAHandoffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the code Paisa Flow shows on your old phone, not a payment QR.'**
+  String get moveNotAHandoffBody;
+
+  /// No description provided for @moveUnreachableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the other phone'**
+  String get moveUnreachableTitle;
+
+  /// No description provided for @moveUnreachableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check both phones are on the same Wi-Fi and the code is still on screen, then scan again.'**
+  String get moveUnreachableBody;
+
+  /// No description provided for @moveRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone didn\'t send it'**
+  String get moveRefusedTitle;
+
+  /// No description provided for @moveRefusedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The code may have been used already. Start again on your old phone for a fresh one.'**
+  String get moveRefusedBody;
+
+  /// No description provided for @moveTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get moveTryAgain;
+
+  /// No description provided for @moveCameraNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Paisa Flow needs the camera to read the code.'**
+  String get moveCameraNeeded;
 }
 
 class _AppLocalizationsDelegate

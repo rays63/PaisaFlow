@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../core/format.dart';
+import 'column_map.dart';
 import 'category_rules.dart' show channelRules, ruleCategories, suggestCategory;
 import 'description_cleaner.dart' show genericImportTitles, merchantCategory;
 import 'lending.dart';
@@ -80,6 +81,10 @@ class AppStore extends ChangeNotifier {
   ];
 
   final List<Loan> loans = [];
+
+  /// Column mappings the user has taught the importer, for banks it does
+  /// not recognise on its own.
+  final List<ColumnMap> columnMaps = [];
   final List<LedgerBook> books = [];
   final List<LedgerTransaction> transactions = [];
   final List<SavingsGoal> goals = [];
@@ -246,6 +251,7 @@ class AppStore extends ChangeNotifier {
         logs.clear();
         friends.clear();
         loans.clear();
+        columnMaps.clear();
         groups.clear();
         bills.clear();
         lastSplitBookId = null;
@@ -314,6 +320,9 @@ class AppStore extends ChangeNotifier {
       loans
         ..clear()
         ..addAll(list('loans').map(Loan.fromJson));
+      columnMaps
+        ..clear()
+        ..addAll(list('columnMaps').map(ColumnMap.fromJson));
       lastSplitBookId = data['lastSplitBookId'] as String?;
       templates
         ..clear()
@@ -417,6 +426,7 @@ class AppStore extends ChangeNotifier {
     'groups': groups.map((item) => item.toJson()).toList(),
     'bills': bills.map((item) => item.toJson()).toList(),
     'loans': loans.map((item) => item.toJson()).toList(),
+    'columnMaps': columnMaps.map((item) => item.toJson()).toList(),
     'lastSplitBookId': lastSplitBookId,
     'lastRecategorise': ?lastRecategorise?.toJson(),
   };
@@ -1702,6 +1712,7 @@ class AppStore extends ChangeNotifier {
     addMissing(groups, other.groups, (g) => g.id);
     addMissing(bills, other.bills, (b) => b.id);
     addMissing(loans, other.loans, (l) => l.id);
+    addMissing(columnMaps, other.columnMaps, (m) => m.id);
     for (final (into, from) in [
       (categories, other.categories),
       (paymentModes, other.paymentModes),
@@ -3000,6 +3011,62 @@ class AppStore extends ChangeNotifier {
       logCode: logCode,
       logArgs: args,
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Column mappings
+  // ---------------------------------------------------------------------------
+
+  /// A mapping already taught for a file with this heading row, if any.
+  ColumnMap? columnMapFor(String signature) => signature.isEmpty
+      ? null
+      : columnMaps.where((m) => m.signature == signature).firstOrNull;
+
+  /// The mapping that fits [rows], if the user has taught one. Each
+  /// mapping is checked against the row it says its headings are on, so a
+  /// bank that prints two title lines one month and three the next is
+  /// still only recognised when the headings really match.
+  ColumnMap? columnMapFit(List<List<String>> rows) {
+    for (final map in columnMaps) {
+      if (map.headerRow < 0 || map.headerRow >= rows.length) continue;
+      if (signatureOf(rows, map.headerRow) == map.signature) return map;
+    }
+    return null;
+  }
+
+  /// Saves a mapping, replacing one with the same id or the same heading
+  /// row — a bank has one layout, not a growing pile of them.
+  Future<ColumnMap> saveColumnMap(ColumnMap map) async {
+    final named = map.name.trim().isEmpty
+        ? map.copyWith(name: 'My bank')
+        : map.copyWith(name: map.name.trim());
+    final stored = named.id.isEmpty
+        ? ColumnMap(
+            id: newId('colmap'),
+            name: named.name,
+            signature: named.signature,
+            headerRow: named.headerRow,
+            date: named.date,
+            description: named.description,
+            debit: named.debit,
+            credit: named.credit,
+            amount: named.amount,
+            outIsNegative: named.outIsNegative,
+            balance: named.balance,
+            reference: named.reference,
+          )
+        : named;
+    columnMaps.removeWhere(
+      (m) => m.id == stored.id || m.signature == stored.signature,
+    );
+    columnMaps.insert(0, stored);
+    await _commit();
+    return stored;
+  }
+
+  Future<void> deleteColumnMap(String id) async {
+    columnMaps.removeWhere((m) => m.id == id);
+    await _commit();
   }
 
   // ---------------------------------------------------------------------------

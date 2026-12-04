@@ -4415,4 +4415,137 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get moveCameraNeeded => 'कोड पढ्न Paisa Flow लाई क्यामेरा चाहिन्छ।';
+
+  @override
+  String get mapTitle => 'कुन स्तम्भ के हो';
+
+  @override
+  String get mapIntro =>
+      'यो ढाँचा Paisa Flow लाई अहिलेसम्म थाहा छैन। मिति, विवरण र रकम कहाँ छ देखाइदिनुहोस् — अबदेखि यसले चिन्नेछ।';
+
+  @override
+  String get mapOffer => 'स्तम्भ आफैं मिलाउनुहोस्';
+
+  @override
+  String mapOfferBody(String file) {
+    return '$file मा चिन्न सकिने केही भेटिएन। यदि यो तालिका हो भने, कुन स्तम्भमा के छ भनी एकपटक भन्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String mapColumn(int number) {
+    return 'स्तम्भ $number';
+  }
+
+  @override
+  String get mapRoleDate => 'मिति';
+
+  @override
+  String get mapRoleDescription => 'विवरण';
+
+  @override
+  String get mapRoleDebit => 'गएको पैसा';
+
+  @override
+  String get mapRoleCredit => 'आएको पैसा';
+
+  @override
+  String get mapRoleAmount => 'रकम (एउटै स्तम्भ)';
+
+  @override
+  String get mapRoleBalance => 'मौज्दात';
+
+  @override
+  String get mapRoleReference => 'सन्दर्भ';
+
+  @override
+  String get mapRoleIgnore => 'प्रयोग नगरिने';
+
+  @override
+  String get mapPickRole => 'यो स्तम्भमा छ…';
+
+  @override
+  String get mapHeadings => 'शीर्षक रहेको पंक्ति';
+
+  @override
+  String mapHeadingsRow(int number) {
+    return 'पंक्ति $number';
+  }
+
+  @override
+  String get mapNoHeadings => 'शीर्षक छैन';
+
+  @override
+  String get mapHeadingsPick => 'शीर्षक कहाँ छ';
+
+  @override
+  String get mapSignTitle => 'त्यो एउटै स्तम्भमा';
+
+  @override
+  String get mapSignMinusOut => 'माइनस भनेको गएको पैसा';
+
+  @override
+  String get mapSignPlusOut => 'प्लस भनेको गएको पैसा';
+
+  @override
+  String get mapName => 'यो ढाँचाको नाम';
+
+  @override
+  String get mapNameHint => 'माछापुच्छ्रे, पसलको खाता…';
+
+  @override
+  String mapPreview(int kept) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kept,
+      locale: localeName,
+      other: '$kept पंक्ति पढियो',
+      one: '१ पंक्ति पढियो',
+      zero: 'अहिलेसम्म केही पढिएन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mapSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ', $count हरफ छुट्यो',
+      one: ', १ हरफ छुट्यो',
+      zero: '',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapNeedDate => 'मिति कुन स्तम्भमा छ भन्नुहोस्।';
+
+  @override
+  String get mapNeedAmount => 'रकम कुन स्तम्भमा छ भन्नुहोस्।';
+
+  @override
+  String get mapNothingRead =>
+      'त्यसबाट कुनै पंक्ति आएन। मितिको स्तम्भ र शीर्षक कहाँ छ भनी हेर्नुहोस्।';
+
+  @override
+  String get mapUse => 'यसरी फाइल पढ्नुहोस्';
+
+  @override
+  String mapSaved(String name) {
+    return '$name नाममा सुरक्षित भयो';
+  }
+
+  @override
+  String get mapKnownTitle => 'तपाईंले सिकाएका ढाँचा';
+
+  @override
+  String get mapKnownBody => 'यीमध्ये कुनैसँग शीर्षक मिल्ने फाइल नसोधी पढिन्छ।';
+
+  @override
+  String get mapForget => 'यो ढाँचा बिर्सनुहोस्';
+
+  @override
+  String get mapNotATable => 'त्यो फाइल एपले पढ्न सक्ने तालिका होइन।';
+
+  @override
+  String get settingsColumnMaps => 'स्टेटमेन्टका ढाँचा';
 }

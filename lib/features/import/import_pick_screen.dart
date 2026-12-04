@@ -7,9 +7,11 @@ import '../../data/import_parser.dart';
 import '../../data/models.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/option_sheet.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/store_sheets.dart';
 import 'import_preview_screen.dart';
+import 'map_columns_screen.dart';
 
 /// Choose a PDF bank statement or XLS wallet export to import into a book.
 class ImportPickScreen extends StatefulWidget {
@@ -76,8 +78,14 @@ class _ImportPickScreenState extends State<ImportPickScreen> {
           continue;
         }
         try {
-          final statement = await _read(file.name, bytes, pdf: pdf);
+          var statement = await _read(file.name, bytes, pdf: pdf);
           if (!mounted) return;
+          // A spreadsheet nothing recognised: a layout the user has
+          // already taught may know it, and if not they can teach it now.
+          if (!pdf && (statement?.rows.isEmpty ?? false)) {
+            statement = await _withColumnMap(file.name, bytes) ?? statement;
+            if (!mounted) return;
+          }
           if (statement == null) {
             problems.add(l.importPasswordSkipped(file.name));
           } else if (statement.rows.isEmpty) {
@@ -113,6 +121,49 @@ class _ImportPickScreenState extends State<ImportPickScreen> {
     } finally {
       if (mounted) setState(() => loading = false);
     }
+  }
+
+  /// Reads a spreadsheet the parser made nothing of, using a layout the
+  /// user has taught before — or, failing that, asking them to teach one.
+  /// Null when the file isn't a table or they back out.
+  Future<ParsedStatement?> _withColumnMap(
+    String fileName,
+    List<int> bytes,
+  ) async {
+    final rows = ImportParser.readTable(bytes);
+    if (rows == null || rows.length < 2) return null;
+    final store = AppScope.read(context);
+    final known = store.columnMapFit(rows);
+    if (known != null) {
+      final statement = ImportParser.readMapped(
+        fileName: fileName,
+        bookId: bookId,
+        rows: rows,
+        map: known,
+      );
+      if (statement.rows.isNotEmpty) return statement;
+    }
+    if (!mounted) return null;
+    final l = context.l10n;
+    final teach = await showOptionSheet<bool>(
+      context,
+      title: l.mapOffer,
+      message: l.mapOfferBody(fileName),
+      selected: null,
+      options: () => [
+        SheetOption(true, l.mapOffer, LucideIcons.tableProperties),
+      ],
+    );
+    if (teach != true || !mounted) return null;
+    setState(() => loading = false);
+    final statement = await Navigator.of(context).push<ParsedStatement>(
+      MaterialPageRoute(
+        builder: (_) =>
+            MapColumnsScreen(bookId: bookId, fileName: fileName, rows: rows),
+      ),
+    );
+    if (mounted) setState(() => loading = true);
+    return statement;
   }
 
   /// Reads one statement, asking for its password while it is locked.

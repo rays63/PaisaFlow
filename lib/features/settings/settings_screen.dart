@@ -12,6 +12,7 @@ import '../../widgets/option_sheet.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/store_sheets.dart';
 import '../backup/backup_screen.dart';
+import '../import/column_maps_screen.dart';
 import '../import/money_manager_screen.dart';
 import '../import/recategorise_screen.dart';
 import '../budgets/budgets_screen.dart';
@@ -146,6 +147,17 @@ class SettingsScreen extends StatelessWidget {
                         await store.setDefaultCurrency(picked);
                       }
                     },
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
+                    icon: LucideIcons.tableProperties,
+                    label: l.settingsColumnMaps,
+                    value: l.settingsItemCount(store.columnMaps.length),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ColumnMapsScreen(),
+                      ),
+                    ),
                   ),
                   const PfDivider(),
                   _SettingsRow(

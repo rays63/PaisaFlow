@@ -9,6 +9,7 @@ import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import '../core/amount_input.dart' show maxAmount;
 import 'app_store.dart';
 import 'category_rules.dart';
+import 'column_map.dart';
 import 'csv.dart';
 import 'description_cleaner.dart';
 import 'legacy_xls_reader.dart';
@@ -154,6 +155,35 @@ class ImportParser {
   }
 
   /// Reads an XLS/XLSX/CSV statement without comparing it to a book.
+  /// The file as a plain grid of cells, however it was encoded. Null when
+  /// it isn't a table at all. This is what the "map the columns yourself"
+  /// screen shows.
+  static List<List<String>>? readTable(List<int> bytes) {
+    try {
+      final rows = _grid(bytes);
+      return rows.isEmpty ? null : rows;
+    } catch (_) {
+      try {
+        final rows = _delimitedRows(utf8.decode(bytes, allowMalformed: true));
+        return rows.isEmpty ? null : rows;
+      } catch (_) {
+        return null;
+      }
+    }
+  }
+
+  static List<List<String>> _grid(List<int> bytes) {
+    if (LegacyXlsReader.isLegacyXls(bytes)) {
+      return LegacyXlsReader.read(bytes).expand((sheet) => sheet).toList();
+    }
+    final workbook = SpreadsheetDecoder.decodeBytes(bytes);
+    return [
+      for (final table in workbook.tables.values)
+        for (final row in table.rows)
+          row.map((cell) => cell?.toString().trim() ?? '').toList(),
+    ];
+  }
+
   static ParsedStatement readXls({
     required String fileName,
     required String bookId,
@@ -162,16 +192,7 @@ class ImportParser {
     final label = fileName.toLowerCase().endsWith('.csv') ? 'CSV' : 'XLS';
     List<List<String>> rows;
     try {
-      if (LegacyXlsReader.isLegacyXls(bytes)) {
-        rows = LegacyXlsReader.read(bytes).expand((sheet) => sheet).toList();
-      } else {
-        final workbook = SpreadsheetDecoder.decodeBytes(bytes);
-        rows = [
-          for (final table in workbook.tables.values)
-            for (final row in table.rows)
-              row.map((cell) => cell?.toString().trim() ?? '').toList(),
-        ];
-      }
+      rows = _grid(bytes);
     } catch (_) {
       final text = utf8.decode(bytes, allowMalformed: true);
       rows = _delimitedRows(text);
@@ -784,6 +805,207 @@ class ImportParser {
       );
     }
     return (parsed, ignored);
+  }
+
+  /// A first guess at what the columns of [rows] hold, for the mapping
+  /// screen to open on. The user confirms or corrects it.
+  ///
+  /// Most of the work is already done by the heading detector; this adds
+  /// the case it deliberately refuses — a single signed amount column —
+  /// and falls back to looking at the data when there are no headings.
+  static ColumnMap suggestMap(List<List<String>> rows, {String name = ''}) {
+    final found = _findHeader(rows);
+    if (found != null) {
+      return ColumnMap(
+        id: '',
+        name: name,
+        signature: signatureOf(rows, found.row),
+        headerRow: found.row,
+        date: found.date,
+        description: found.description,
+        debit: found.debit,
+        credit: found.credit,
+        balance: found.balance,
+        reference: found.reference,
+      );
+    }
+    final headingRow = _guessHeadingRow(rows);
+    var map = ColumnMap(
+      id: '',
+      name: name,
+      signature: signatureOf(rows, headingRow),
+      headerRow: headingRow,
+      date: -1,
+    );
+    // Headings first, where there are any.
+    if (headingRow >= 0) {
+      final cells = rows[headingRow];
+      for (var column = 0; column < cells.length; column++) {
+        final word = cells[column].toLowerCase().replaceAll(
+          RegExp(r'[^a-z]'),
+          '',
+        );
+        if (word.isEmpty) continue;
+        final role = word.contains('date')
+            ? ColumnRole.date
+            : RegExp(
+                'description|particular|narration|remark|detail|purpose',
+              ).hasMatch(word)
+            ? ColumnRole.description
+            : word.startsWith('amount') || word.startsWith('amt')
+            ? ColumnRole.amount
+            : word.startsWith('balance')
+            ? ColumnRole.balance
+            : word.startsWith('ref') || word.contains('cheque')
+            ? ColumnRole.reference
+            : ColumnRole.ignore;
+        if (role != ColumnRole.ignore && map.columnFor(role) == null) {
+          map = map.assign(role, column);
+        }
+      }
+    }
+    // Then the data, for whatever is still unclaimed.
+    final data = rows.skip(map.firstDataRow).take(25).toList();
+    final width = data.fold<int>(
+      0,
+      (w, row) => row.length > w ? row.length : w,
+    );
+    if (map.date < 0) {
+      for (var column = 0; column < width; column++) {
+        if (_looksLike(data, column, (cell) => _parseDate(cell) != null)) {
+          map = map.assign(ColumnRole.date, column);
+          break;
+        }
+      }
+    }
+    if (map.amount == null && map.debit == null && map.credit == null) {
+      for (var column = 0; column < width; column++) {
+        if (column == map.date) continue;
+        if (_looksLike(data, column, (cell) => _parseAmount(cell) != null)) {
+          map = map.assign(ColumnRole.amount, column);
+          break;
+        }
+      }
+    }
+    if (map.description == null) {
+      for (var column = 0; column < width; column++) {
+        if (map.roleOf(column) != ColumnRole.ignore) continue;
+        if (_looksLike(
+          data,
+          column,
+          (cell) => cell.length > 3 && _parseAmount(cell) == null,
+        )) {
+          map = map.assign(ColumnRole.description, column);
+          break;
+        }
+      }
+    }
+    return map;
+  }
+
+  /// Most of a column's filled cells pass [test].
+  static bool _looksLike(
+    List<List<String>> data,
+    int column,
+    bool Function(String cell) test,
+  ) {
+    var filled = 0, passed = 0;
+    for (final row in data) {
+      if (column >= row.length) continue;
+      final cell = row[column].trim();
+      if (cell.isEmpty) continue;
+      filled++;
+      if (test(cell)) passed++;
+    }
+    return filled >= 2 && passed >= (filled * 0.6).ceil();
+  }
+
+  /// The row the headings are on when the usual detector found nothing:
+  /// the last row before the data starts that has no amounts in it, or -1
+  /// when the file dives straight into data.
+  static int _guessHeadingRow(List<List<String>> rows) {
+    for (var index = 0; index < rows.length && index < 10; index++) {
+      final cells = rows[index].where((c) => c.trim().isNotEmpty).toList();
+      if (cells.length < 2) continue;
+      final numbers = cells.where((c) => _parseAmount(c) != null).length;
+      final dates = cells.where((c) => _parseDate(c) != null).length;
+      if (numbers == 0 && dates == 0) return index;
+      return -1;
+    }
+    return -1;
+  }
+
+  /// Reads a table the user has told us the shape of.
+  static ParsedStatement readMapped({
+    required String fileName,
+    required String bookId,
+    required List<List<String>> rows,
+    required ColumnMap map,
+    String? source,
+  }) {
+    final label = fileName.toLowerCase().endsWith('.csv') ? 'CSV' : 'XLS';
+    final name = (source ?? map.name).trim();
+    final from = name.isEmpty ? label : name;
+    final parsed = <LedgerTransaction>[];
+    final ignored = <String>[];
+
+    String cell(List<String> cells, int? index) =>
+        index == null || index < 0 || index >= cells.length
+        ? ''
+        : cells[index].trim();
+
+    var sequence = 0;
+    for (final cells in rows.skip(map.firstDataRow)) {
+      if (cells.every((value) => value.trim().isEmpty)) continue;
+      final raw = cell(cells, map.date);
+      final date = _parseDate(raw) ?? _excelDate(raw);
+      double out = 0, into = 0;
+      if (map.amount != null) {
+        final value = _parseAmount(cell(cells, map.amount));
+        if (value != null && value != 0) {
+          // One column, told apart by the sign — whichever way round this
+          // bank writes it.
+          final isOut = map.outIsNegative ? value < 0 : value > 0;
+          if (isOut) {
+            out = value.abs();
+          } else {
+            into = value.abs();
+          }
+        }
+      } else {
+        out = _parseAmount(cell(cells, map.debit))?.abs() ?? 0;
+        into = _parseAmount(cell(cells, map.credit))?.abs() ?? 0;
+      }
+      if (date == null || (out == 0 && into == 0)) {
+        ignored.add(cells.join(' | '));
+        continue;
+      }
+      final title = cell(cells, map.description);
+      parsed.add(
+        _transaction(
+          bookId: bookId,
+          title: title.isEmpty ? 'Imported transaction' : title,
+          amount: out > 0 ? out : into,
+          type: out > 0 ? TransactionType.cashOut : TransactionType.cashIn,
+          date: date,
+          source: from,
+          sequence: ++sequence,
+          reference: cell(cells, map.reference),
+          balance: _parseAmount(cell(cells, map.balance)),
+        ),
+      );
+    }
+    final withSource = _withSource(parsed, name.isEmpty ? null : name);
+    final (opening, closing) = statementBalances(withSource);
+    return ParsedStatement(
+      fileName: fileName,
+      format: label,
+      rows: withSource,
+      ignored: ignored,
+      source: name.isEmpty ? null : name,
+      openingBalance: opening,
+      closingBalance: closing,
+    );
   }
 
   static _TableHeader? _findHeader(List<List<String>> rows) {

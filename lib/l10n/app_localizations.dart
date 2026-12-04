@@ -6948,6 +6948,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paisa Flow needs the camera to read the code.'**
   String get moveCameraNeeded;
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which column is which'**
+  String get mapTitle;
+
+  /// No description provided for @mapIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Paisa Flow doesn\'t know this layout yet. Point at the date, the description and the money, and it will know it from now on.'**
+  String get mapIntro;
+
+  /// No description provided for @mapOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Map the columns yourself'**
+  String get mapOffer;
+
+  /// No description provided for @mapOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recognisable in {file}. If it is a table, you can tell the app what its columns hold — once.'**
+  String mapOfferBody(String file);
+
+  /// No description provided for @mapColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {number}'**
+  String mapColumn(int number);
+
+  /// No description provided for @mapRoleDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get mapRoleDate;
+
+  /// No description provided for @mapRoleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get mapRoleDescription;
+
+  /// No description provided for @mapRoleDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get mapRoleDebit;
+
+  /// No description provided for @mapRoleCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get mapRoleCredit;
+
+  /// No description provided for @mapRoleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (one column)'**
+  String get mapRoleAmount;
+
+  /// No description provided for @mapRoleBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get mapRoleBalance;
+
+  /// No description provided for @mapRoleReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get mapRoleReference;
+
+  /// No description provided for @mapRoleIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used'**
+  String get mapRoleIgnore;
+
+  /// No description provided for @mapPickRole.
+  ///
+  /// In en, this message translates to:
+  /// **'This column holds…'**
+  String get mapPickRole;
+
+  /// No description provided for @mapHeadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Headings are on'**
+  String get mapHeadings;
+
+  /// No description provided for @mapHeadingsRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {number}'**
+  String mapHeadingsRow(int number);
+
+  /// No description provided for @mapNoHeadings.
+  ///
+  /// In en, this message translates to:
+  /// **'No headings'**
+  String get mapNoHeadings;
+
+  /// No description provided for @mapHeadingsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the headings are'**
+  String get mapHeadingsPick;
+
+  /// No description provided for @mapSignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In that one column'**
+  String get mapSignTitle;
+
+  /// No description provided for @mapSignMinusOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Minus means money out'**
+  String get mapSignMinusOut;
+
+  /// No description provided for @mapSignPlusOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus means money out'**
+  String get mapSignPlusOut;
+
+  /// No description provided for @mapName.
+  ///
+  /// In en, this message translates to:
+  /// **'Call this layout'**
+  String get mapName;
+
+  /// No description provided for @mapNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Machhapuchchhre, shop ledger…'**
+  String get mapNameHint;
+
+  /// No description provided for @mapPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{kept, plural, =0{Nothing read yet} =1{1 row read} other{{kept} rows read}}'**
+  String mapPreview(int kept);
+
+  /// No description provided for @mapSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{} =1{, 1 line skipped} other{, {count} lines skipped}}'**
+  String mapSkipped(int count);
+
+  /// No description provided for @mapNeedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Say which column holds the date.'**
+  String get mapNeedDate;
+
+  /// No description provided for @mapNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Say which column holds the money.'**
+  String get mapNeedAmount;
+
+  /// No description provided for @mapNothingRead.
+  ///
+  /// In en, this message translates to:
+  /// **'No rows came out of that. Check the date column and where the headings are.'**
+  String get mapNothingRead;
+
+  /// No description provided for @mapUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the file this way'**
+  String get mapUse;
+
+  /// No description provided for @mapSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as {name}'**
+  String mapSaved(String name);
+
+  /// No description provided for @mapKnownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Layouts you have taught'**
+  String get mapKnownTitle;
+
+  /// No description provided for @mapKnownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A file whose headings match one of these is read without asking.'**
+  String get mapKnownBody;
+
+  /// No description provided for @mapForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this layout'**
+  String get mapForget;
+
+  /// No description provided for @mapNotATable.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a table the app can read.'**
+  String get mapNotATable;
+
+  /// No description provided for @settingsColumnMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement layouts'**
+  String get settingsColumnMaps;
 }
 
 class _AppLocalizationsDelegate

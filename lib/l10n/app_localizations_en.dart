@@ -4519,4 +4519,138 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moveCameraNeeded =>
       'Paisa Flow needs the camera to read the code.';
+
+  @override
+  String get mapTitle => 'Which column is which';
+
+  @override
+  String get mapIntro =>
+      'Paisa Flow doesn\'t know this layout yet. Point at the date, the description and the money, and it will know it from now on.';
+
+  @override
+  String get mapOffer => 'Map the columns yourself';
+
+  @override
+  String mapOfferBody(String file) {
+    return 'Nothing recognisable in $file. If it is a table, you can tell the app what its columns hold — once.';
+  }
+
+  @override
+  String mapColumn(int number) {
+    return 'Column $number';
+  }
+
+  @override
+  String get mapRoleDate => 'Date';
+
+  @override
+  String get mapRoleDescription => 'Description';
+
+  @override
+  String get mapRoleDebit => 'Money out';
+
+  @override
+  String get mapRoleCredit => 'Money in';
+
+  @override
+  String get mapRoleAmount => 'Amount (one column)';
+
+  @override
+  String get mapRoleBalance => 'Balance';
+
+  @override
+  String get mapRoleReference => 'Reference';
+
+  @override
+  String get mapRoleIgnore => 'Not used';
+
+  @override
+  String get mapPickRole => 'This column holds…';
+
+  @override
+  String get mapHeadings => 'Headings are on';
+
+  @override
+  String mapHeadingsRow(int number) {
+    return 'Row $number';
+  }
+
+  @override
+  String get mapNoHeadings => 'No headings';
+
+  @override
+  String get mapHeadingsPick => 'Where the headings are';
+
+  @override
+  String get mapSignTitle => 'In that one column';
+
+  @override
+  String get mapSignMinusOut => 'Minus means money out';
+
+  @override
+  String get mapSignPlusOut => 'Plus means money out';
+
+  @override
+  String get mapName => 'Call this layout';
+
+  @override
+  String get mapNameHint => 'Machhapuchchhre, shop ledger…';
+
+  @override
+  String mapPreview(int kept) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kept,
+      locale: localeName,
+      other: '$kept rows read',
+      one: '1 row read',
+      zero: 'Nothing read yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mapSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ', $count lines skipped',
+      one: ', 1 line skipped',
+      zero: '',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapNeedDate => 'Say which column holds the date.';
+
+  @override
+  String get mapNeedAmount => 'Say which column holds the money.';
+
+  @override
+  String get mapNothingRead =>
+      'No rows came out of that. Check the date column and where the headings are.';
+
+  @override
+  String get mapUse => 'Read the file this way';
+
+  @override
+  String mapSaved(String name) {
+    return 'Saved as $name';
+  }
+
+  @override
+  String get mapKnownTitle => 'Layouts you have taught';
+
+  @override
+  String get mapKnownBody =>
+      'A file whose headings match one of these is read without asking.';
+
+  @override
+  String get mapForget => 'Forget this layout';
+
+  @override
+  String get mapNotATable => 'That file isn\'t a table the app can read.';
+
+  @override
+  String get settingsColumnMaps => 'Statement layouts';
 }

@@ -1196,5 +1196,18 @@
   "subsCount": "{count, plural, =1{१ वटा} other{{count} वटा}}",
   "subsLook": "दोहोरिने खोज्नुहोस्",
   "subsRestore": "हटाएकाहरू फेरि देखाउनुहोस्",
-  "subsRestored": "फेरि देखाइँदै"
+  "subsRestored": "फेरि देखाइँदै",
+  "safeTitle": "खर्च गर्न मिल्ने",
+  "safePerDay": "दिनको {amount}",
+  "safeDaysLeft": "{days, plural, =1{महिनाको अन्तिम दिनका लागि} other{बाँकी {days} दिनका लागि}}",
+  "safeShortTitle": "{amount} ले पुग्दैन",
+  "safeShortBody": "महिना सकिनुअघि तिर्नुपर्ने रकम हातमा भएकोभन्दा बढी छ।",
+  "safeWorkingTitle": "यो कसरी निस्क्यो",
+  "safeInAccounts": "खर्च गर्ने खातामा",
+  "safeSpokenFor": "पहिले नै छुट्याइएको",
+  "safeFree": "महिना नसकिँदासम्म खुला",
+  "safeOverDays": "{days, plural, =1{१ दिनमा} other{{days} दिनमा}}",
+  "safeNothingOwed": "महिना सकिनुअघि तिर्नुपर्ने केही छैन।",
+  "safeSoFar": "अहिलेसम्म तपाईंले दिनको {amount} खर्च गर्दै आउनुभएको छ।",
+  "safeNote": "बचत, लगानी, कार्ड र ऋण गनिएका छैनन् — यो साँच्चै खर्च गर्न मिल्ने पैसा मात्र हो। वर्गका बजेट अलग्गै गनिन्छन्।"
 }

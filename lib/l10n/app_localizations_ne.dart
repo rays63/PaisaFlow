@@ -4645,4 +4645,67 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get subsRestored => 'फेरि देखाइँदै';
+
+  @override
+  String get safeTitle => 'खर्च गर्न मिल्ने';
+
+  @override
+  String safePerDay(String amount) {
+    return 'दिनको $amount';
+  }
+
+  @override
+  String safeDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'बाँकी $days दिनका लागि',
+      one: 'महिनाको अन्तिम दिनका लागि',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String safeShortTitle(String amount) {
+    return '$amount ले पुग्दैन';
+  }
+
+  @override
+  String get safeShortBody =>
+      'महिना सकिनुअघि तिर्नुपर्ने रकम हातमा भएकोभन्दा बढी छ।';
+
+  @override
+  String get safeWorkingTitle => 'यो कसरी निस्क्यो';
+
+  @override
+  String get safeInAccounts => 'खर्च गर्ने खातामा';
+
+  @override
+  String get safeSpokenFor => 'पहिले नै छुट्याइएको';
+
+  @override
+  String get safeFree => 'महिना नसकिँदासम्म खुला';
+
+  @override
+  String safeOverDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनमा',
+      one: '१ दिनमा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safeNothingOwed => 'महिना सकिनुअघि तिर्नुपर्ने केही छैन।';
+
+  @override
+  String safeSoFar(String amount) {
+    return 'अहिलेसम्म तपाईंले दिनको $amount खर्च गर्दै आउनुभएको छ।';
+  }
+
+  @override
+  String get safeNote =>
+      'बचत, लगानी, कार्ड र ऋण गनिएका छैनन् — यो साँच्चै खर्च गर्न मिल्ने पैसा मात्र हो। वर्गका बजेट अलग्गै गनिन्छन्।';
 }

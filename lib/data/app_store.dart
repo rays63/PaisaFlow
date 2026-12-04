@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../core/format.dart';
+import 'allowance.dart';
 import 'column_map.dart';
 import 'category_rules.dart' show channelRules, ruleCategories, suggestCategory;
 import 'description_cleaner.dart' show genericImportTitles, merchantCategory;
@@ -1952,6 +1953,35 @@ class AppStore extends ChangeNotifier {
               .fold(0.0, (sum, entry) => sum + entry.amount),
         ),
     ];
+  }
+
+  /// What is free to spend between now and the end of the money month:
+  /// the spending accounts, less what is already promised, over the days
+  /// that are left.
+  Allowance allowance({DateTime? now}) {
+    final today = now ?? DateTime.now();
+    final month = periodAnchor(today);
+    final (from, until) = periodOf(month);
+    final spendable = [
+      for (final book in books)
+        if (book.currency == defaultCurrency && isSpendable(book)) book,
+    ];
+    final owed = <AllowanceLine>[];
+    for (final item in recapCommitments(month)) {
+      final left = item.due - item.paid;
+      if (left > .005) owed.add(AllowanceLine(item.title, -left));
+    }
+    return workOutAllowance(
+      currency: defaultCurrency,
+      from: from,
+      until: until,
+      today: today,
+      balances: [for (final book in spendable) balanceFor(book.id)],
+      stillOwed: owed,
+      entries: transactions.where(
+        (entry) => bookById(entry.bookId)?.currency == defaultCurrency,
+      ),
+    );
   }
 
   Future<void> setRecapNotice(bool on) async {

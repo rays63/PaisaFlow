@@ -4750,4 +4750,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subsRestored => 'Showing them again';
+
+  @override
+  String get safeTitle => 'Safe to spend';
+
+  @override
+  String safePerDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String safeDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'for the $days days left',
+      one: 'for the last day of the month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String safeShortTitle(String amount) {
+    return 'Short by $amount';
+  }
+
+  @override
+  String get safeShortBody =>
+      'More is owed before the month is out than there is to pay it with.';
+
+  @override
+  String get safeWorkingTitle => 'How that was worked out';
+
+  @override
+  String get safeInAccounts => 'In your spending accounts';
+
+  @override
+  String get safeSpokenFor => 'Already spoken for';
+
+  @override
+  String get safeFree => 'Free until the month is out';
+
+  @override
+  String safeOverDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Over $_temp0';
+  }
+
+  @override
+  String get safeNothingOwed => 'Nothing owed before the month is out.';
+
+  @override
+  String safeSoFar(String amount) {
+    return 'You have been spending $amount a day so far.';
+  }
+
+  @override
+  String get safeNote =>
+      'Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately.';
 }

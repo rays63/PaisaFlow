@@ -7284,6 +7284,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Showing them again'**
   String get subsRestored;
+
+  /// No description provided for @safeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend'**
+  String get safeTitle;
+
+  /// No description provided for @safePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a day'**
+  String safePerDay(String amount);
+
+  /// No description provided for @safeDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{for the last day of the month} other{for the {days} days left}}'**
+  String safeDaysLeft(int days);
+
+  /// No description provided for @safeShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short by {amount}'**
+  String safeShortTitle(String amount);
+
+  /// No description provided for @safeShortBody.
+  ///
+  /// In en, this message translates to:
+  /// **'More is owed before the month is out than there is to pay it with.'**
+  String get safeShortBody;
+
+  /// No description provided for @safeWorkingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How that was worked out'**
+  String get safeWorkingTitle;
+
+  /// No description provided for @safeInAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'In your spending accounts'**
+  String get safeInAccounts;
+
+  /// No description provided for @safeSpokenFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Already spoken for'**
+  String get safeSpokenFor;
+
+  /// No description provided for @safeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until the month is out'**
+  String get safeFree;
+
+  /// No description provided for @safeOverDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {days, plural, =1{1 day} other{{days} days}}'**
+  String safeOverDays(int days);
+
+  /// No description provided for @safeNothingOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing owed before the month is out.'**
+  String get safeNothingOwed;
+
+  /// No description provided for @safeSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been spending {amount} a day so far.'**
+  String safeSoFar(String amount);
+
+  /// No description provided for @safeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately.'**
+  String get safeNote;
 }
 
 class _AppLocalizationsDelegate

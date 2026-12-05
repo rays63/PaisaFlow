@@ -31,6 +31,7 @@ class EntryFormScreen extends StatefulWidget {
     this.initialNotes = '',
     this.initialWhen,
     this.template,
+    this.openCamera = false,
   });
 
   final String bookId;
@@ -39,6 +40,10 @@ class EntryFormScreen extends StatefulWidget {
 
   /// Starts the form filled from a template.
   final EntryTemplate? template;
+
+  /// Opens the camera as soon as the form appears, for the "Scan a bill"
+  /// shortcut under the app icon.
+  final bool openCamera;
 
   /// Carried over when switching here from the transfer form.
   final String initialAmount;
@@ -91,7 +96,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 
   bool get editing => widget.existing != null;
   bool get isIn => type == TransactionType.cashIn;
-
 
   static String? _goal(String? id) => id == null || id.isEmpty ? null : id;
 
@@ -611,6 +615,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 8),
               ReceiptStrip(
                 photos: photos,
+                openCameraAtOnce: widget.openCamera,
                 onChanged: (value) => setState(() => photos = value),
               ),
               const SizedBox(height: 16),

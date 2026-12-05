@@ -33,6 +33,8 @@ dependencies:
   nepali_utils: ^3.0.8
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.5.0
+  quick_actions: ^1.1.1
+  home_widget: ^0.10.0
 
 dev_dependencies:
   flutter_test:

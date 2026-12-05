@@ -4708,4 +4708,13 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get safeNote =>
       'बचत, लगानी, कार्ड र ऋण गनिएका छैनन् — यो साँच्चै खर्च गर्न मिल्ने पैसा मात्र हो। वर्गका बजेट अलग्गै गनिन्छन्।';
+
+  @override
+  String get quickScanBill => 'बिल खिच्नुहोस्';
+
+  @override
+  String get widgetSpentToday => 'आज खर्च';
+
+  @override
+  String get widgetSafeShort => 'बचेको छैन';
 }

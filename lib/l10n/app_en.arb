@@ -3491,5 +3491,8 @@
   "safeNothingOwed": "Nothing owed before the month is out.",
   "safeSoFar": "You have been spending {amount} a day so far.",
   "@safeSoFar": {"placeholders": {"amount": {"type": "String", "example": "Rs 1,120"}}},
-  "safeNote": "Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately."
+  "safeNote": "Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately.",
+  "quickScanBill": "Scan a bill",
+  "widgetSpentToday": "Spent today",
+  "widgetSafeShort": "Nothing spare"
 }

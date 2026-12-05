@@ -7362,6 +7362,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately.'**
   String get safeNote;
+
+  /// No description provided for @quickScanBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a bill'**
+  String get quickScanBill;
+
+  /// No description provided for @widgetSpentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent today'**
+  String get widgetSpentToday;
+
+  /// No description provided for @widgetSafeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spare'**
+  String get widgetSafeShort;
 }
 
 class _AppLocalizationsDelegate

@@ -4813,4 +4813,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get safeNote =>
       'Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately.';
+
+  @override
+  String get quickScanBill => 'Scan a bill';
+
+  @override
+  String get widgetSpentToday => 'Spent today';
+
+  @override
+  String get widgetSafeShort => 'Nothing spare';
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget follows the phone's theme, not the app's own setting:
+     a widget sits on the launcher, and should look like it belongs. -->
+<resources>
+    <color name="widget_bg">#FF111A16</color>
+    <color name="widget_ink">#FFF2F6F4</color>
+    <color name="widget_sub">#FF9BAAA3</color>
+    <color name="widget_out">#FFFF6B6B</color>
+</resources>

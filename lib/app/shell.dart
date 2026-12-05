@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/quick_actions.dart';
 import '../core/reminder.dart';
+import '../core/widget_feed.dart';
 import '../data/app_store.dart';
 import '../data/models.dart';
 import '../features/books/books_screen.dart';
@@ -47,11 +49,80 @@ class _AppShellState extends State<AppShell> {
       // A photo added to a form that was then abandoned belongs to
       // nobody. Clearing up at launch is safe: no form is open yet.
       store.sweepPhotos();
+      // Worded for the current language, so switching language rewrites
+      // what the long-press menu says.
+      setUpQuickActions(
+        cashOut: l.cashOut,
+        cashIn: l.cashIn,
+        scanBill: l.quickScanBill,
+      );
+      _takeQuickAction();
+      _feedWidget();
+      watchHomeWidget();
+      _takeWidgetAction();
     });
+    pendingQuickAction.addListener(_takeQuickAction);
+    pendingWidgetAction.addListener(_takeWidgetAction);
+  }
+
+  /// Held so [dispose] can let go of the listener without reaching
+  /// through a context that is already on its way out.
+  AppStore? _store;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final store = AppScope.read(context);
+    if (identical(store, _store)) return;
+    _store?.removeListener(_feedWidget);
+    _store = store..addListener(_feedWidget);
+  }
+
+  /// Keeps the home-screen widget in step with the ledger.
+  void _feedWidget() {
+    if (!mounted) return;
+    final l = context.l10n;
+    feedHomeWidget(
+      AppScope.read(context),
+      todayLabel: l.widgetSpentToday,
+      safeLabel: l.safeTitle,
+      addLabel: l.cashOut,
+      shortLabel: l.widgetSafeShort,
+    );
+  }
+
+  /// Acts on the widget being tapped.
+  void _takeWidgetAction() {
+    final action = pendingWidgetAction.value;
+    if (action == null || !mounted) return;
+    pendingWidgetAction.value = null;
+    tab.value = ShellTab.home;
+    if (action == 'cash-out') {
+      openNewEntry(context, type: TransactionType.cashOut);
+    }
+  }
+
+  /// Acts on a shortcut the launcher handed us, once the shell is up.
+  void _takeQuickAction() {
+    final action = pendingQuickAction.value;
+    if (action == null || !mounted) return;
+    pendingQuickAction.value = null;
+    tab.value = ShellTab.home;
+    switch (action) {
+      case QuickAct.cashIn:
+        openNewEntry(context, type: TransactionType.cashIn);
+      case QuickAct.cashOut:
+        openNewEntry(context, type: TransactionType.cashOut);
+      case QuickAct.scanBill:
+        openNewEntry(context, type: TransactionType.cashOut, openCamera: true);
+    }
   }
 
   @override
   void dispose() {
+    pendingQuickAction.removeListener(_takeQuickAction);
+    pendingWidgetAction.removeListener(_takeWidgetAction);
+    _store?.removeListener(_feedWidget);
     tab.dispose();
     super.dispose();
   }

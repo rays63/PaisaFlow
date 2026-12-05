@@ -21,14 +21,17 @@ import '../budgets/budgets_screen.dart';
 import '../plans/plan_edit_screen.dart' show planKindLabel;
 import 'category_detail_screen.dart';
 import 'charts.dart';
+import 'range_sheet.dart';
 import 'insights_layout_screen.dart';
 import 'recap_screen.dart';
 
-String _rangeLabel(AppLocalizations l, TrendRange range) => switch (range) {
+/// Null is the range the user picked themselves.
+String _rangeLabel(AppLocalizations l, TrendRange? range) => switch (range) {
   TrendRange.week => l.insightsRange7d,
   TrendRange.month => l.insightsRange30d,
   TrendRange.quarter => l.insightsRange3m,
   TrendRange.year => l.insightsRange1y,
+  null => l.insightsRangeCustom,
 };
 
 /// Month view (net flow, calendar, day activity) plus trends and spending
@@ -51,7 +54,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   DateTime _thisMonth() => AppScope.read(context).periodAnchor(DateTime.now());
   late DateTime selected = DateUtils.dateOnly(DateTime.now());
-  TrendRange range = TrendRange.month;
+
+  /// Null means [customRange] is what the trend is read over.
+  TrendRange? range = TrendRange.month;
+  DateSpan? customRange;
   _Chart chart = _Chart.flow;
   bool chartsAsList = false;
   bool boxesAsList = false;
@@ -61,6 +67,23 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final now = DateTime.now();
     selected = month == _thisMonth() ? DateUtils.dateOnly(now) : month;
   });
+
+  /// Opens the date-span sheet. Backing out of it with no range already
+  /// chosen leaves the preset that was showing.
+  Future<void> _pickRange() async {
+    final picked = await showRangeSheet(context, current: customRange);
+    if (picked == null || !mounted) {
+      if (customRange == null && mounted) setState(() => range ??= _lastPreset);
+      return;
+    }
+    setState(() {
+      customRange = picked;
+      range = null;
+    });
+  }
+
+  /// What to fall back to when a custom range is abandoned.
+  static const _lastPreset = TrendRange.month;
 
   void _today() => setState(() {
     month = _thisMonth();
@@ -91,7 +114,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
         .toList();
     final insights = Insights(entries, startDay: store.monthStartDay);
     final summary = insights.month(month);
-    final trend = insights.trend(range);
+    final span = customRange;
+    final trend = range != null || span == null
+        ? insights.trend(range ?? TrendRange.month)
+        : insights.trendBetween(span.from, span.to);
     final flow = insights.flow(month);
     final dayEntries =
         selected.year == month.year && selected.month == month.month
@@ -1160,12 +1186,26 @@ class _InsightsScreenState extends State<InsightsScreen> {
       child: Text(l.insightsTrends, style: pfText(18, weight: w900)),
     ),
     const SizedBox(height: 16),
-    PfSegment<TrendRange>(
+    PfSegment<TrendRange?>(
       value: range,
       height: 36,
-      onChanged: (value) => setState(() => range = value),
-      items: [for (final r in TrendRange.values) (r, _rangeLabel(l, r), null)],
+      fontSize: 12.5,
+      onChanged: (value) {
+        if (value == null) {
+          _pickRange();
+        } else {
+          setState(() => range = value);
+        }
+      },
+      items: [
+        for (final r in TrendRange.values) (r, _rangeLabel(l, r), null),
+        (null, _rangeLabel(l, null), null),
+      ],
     ),
+    if (range == null && customRange != null) ...[
+      const SizedBox(height: 10),
+      _CustomRangeLine(span: customRange!, onTap: _pickRange),
+    ],
     const SizedBox(height: 16),
     Row(
       children: [
@@ -1783,6 +1823,49 @@ class _ByMode extends StatelessWidget {
   }
 }
 
+/// "5 Nov – 5 Dec 2026 · 31 days", under the segment, with a tap to
+/// change it.
+class _CustomRangeLine extends StatelessWidget {
+  const _CustomRangeLine({required this.span, required this.onTap});
+
+  final DateSpan span;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pf;
+    final sameYear = span.from.year == span.to.year;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: Row(
+          children: [
+            Icon(LucideIcons.calendarRange, size: 15, color: c.sub),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${l.insightsRangeShown(dateText(sameYear ? 'd MMM' : 'd MMM y', span.from), dateText('d MMM y', span.to))}'
+                ' · ${l.insightsRangeDays(span.to.difference(span.from).inDays + 1)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: pfText(12.5, weight: w800, color: c.sub),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              l.insightsRangeChange,
+              style: pfText(12.5, weight: w800, color: c.cashIn),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Chart axis label in the current language.
 String _bucketLabel(AppLocalizations l, TrendBucket bucket) =>
     switch (bucket.kind) {
@@ -1791,6 +1874,8 @@ String _bucketLabel(AppLocalizations l, TrendBucket bucket) =>
       // Month names follow the app's date format (English), like dates.
       BucketKind.month => bucket.label,
       BucketKind.quarter => l.insightsQuarterBucket(bucket.ordinal),
+      // A range the user chose: the bucket already says where it starts.
+      BucketKind.span => bucket.label,
     };
 
 /// Placeholder group names from the data layer, translated for display.

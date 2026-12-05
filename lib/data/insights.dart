@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:intl/intl.dart';
 
 import '../core/calendar.dart';
+import '../core/format.dart' show dateText;
 import 'models.dart';
 import 'report.dart' show uncategorised;
 
@@ -16,7 +17,17 @@ enum TrendRange {
   final String label;
 }
 
-enum BucketKind { day, week, month, quarter }
+enum BucketKind {
+  day,
+  week,
+  month,
+  quarter,
+
+  /// A slice of a range the user chose themselves. Its label is already
+  /// written out (a date), because nothing about "17 Mangsir to 4 Poush"
+  /// can be said with an ordinal.
+  span,
+}
 
 class TrendBucket {
   TrendBucket(this.label, this.start, this.end, this.kind, this.ordinal);
@@ -332,6 +343,78 @@ class Insights {
     return MonthSummary(anchor, byDay, inflow, outflow, income);
   }
 
+  /// The most bars the chart can show and still be read: each one is an
+  /// equal share of the width, so past this they are stripes.
+  static const _maxBars = 8;
+
+  /// Buckets covering [from] to [until], both days included.
+  ///
+  /// The unit is chosen from the length of the span — days for a week,
+  /// weeks for a couple of months, then months and quarters — and if that
+  /// still comes to more bars than the chart can hold, the span is cut
+  /// into equal pieces instead.
+  List<TrendBucket> _bucketsBetween(DateTime from, DateTime until) {
+    var start = DateTime(from.year, from.month, from.day);
+    var end = DateTime(until.year, until.month, until.day + 1);
+    if (!end.isAfter(start)) {
+      end = DateTime(start.year, start.month, start.day + 1);
+    }
+    final days = end.difference(start).inDays;
+
+    DateTime step(DateTime at, int unit) => switch (unit) {
+      0 => DateTime(at.year, at.month, at.day + 1),
+      1 => DateTime(at.year, at.month, at.day + 7),
+      2 => Cal.addMonths(at, 1),
+      _ => Cal.addMonths(at, 3),
+    };
+    final unit = days <= 8
+        ? 0
+        : days <= 56
+        ? 1
+        : days <= 220
+        ? 2
+        : 3;
+    // Months and quarters start where the span does, not on the 1st: the
+    // user asked for these dates, not for whole months.
+    final edges = <DateTime>[start];
+    var at = start;
+    while (at.isBefore(end) && edges.length <= _maxBars) {
+      at = step(at, unit);
+      edges.add(at.isAfter(end) ? end : at);
+    }
+    // Too many even at the coarsest unit: equal pieces of the span.
+    if (edges.last.isBefore(end)) {
+      final each = (days / _maxBars).ceil();
+      edges
+        ..clear()
+        ..add(start);
+      at = start;
+      while (at.isBefore(end)) {
+        at = DateTime(at.year, at.month, at.day + each);
+        edges.add(at.isAfter(end) ? end : at);
+      }
+    }
+    return [
+      for (var i = 0; i < edges.length - 1; i++)
+        TrendBucket(
+          _spanLabel(edges[i], unit),
+          edges[i],
+          edges[i + 1],
+          BucketKind.span,
+          i + 1,
+        ),
+    ];
+  }
+
+  /// What a custom bucket says under its bar: short enough to fit, long
+  /// enough to place.
+  static String _spanLabel(DateTime start, int unit) => switch (unit) {
+    0 => dateText('d', start),
+    1 => dateText('d MMM', start),
+    2 => dateText('MMM', start),
+    _ => dateText('MMM yy', start),
+  };
+
   List<TrendBucket> _buckets(TrendRange range) {
     // Calendar arithmetic (not Duration) so daylight-saving days stay whole.
     DateTime day(int offset) => DateTime(now.year, now.month, now.day + offset);
@@ -389,8 +472,15 @@ class Insights {
     }
   }
 
-  TrendSummary trend(TrendRange range) {
-    final buckets = _buckets(range);
+  TrendSummary trend(TrendRange range) => _summarise(_buckets(range));
+
+  /// The same figures over a span the user picked, [from] and [until]
+  /// inclusive. The bars are grouped by day, week, month or quarter —
+  /// whichever keeps the chart to a readable handful.
+  TrendSummary trendBetween(DateTime from, DateTime until) =>
+      _summarise(_bucketsBetween(from, until));
+
+  TrendSummary _summarise(List<TrendBucket> buckets) {
     final first = buckets.first.start;
     final last = buckets.last.end;
     var income = 0.0, spending = 0.0;

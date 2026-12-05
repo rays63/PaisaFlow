@@ -4822,4 +4822,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetSafeShort => 'Nothing spare';
+
+  @override
+  String get insightsRangeCustom => 'Custom';
+
+  @override
+  String get insightsRangePick => 'Pick the dates';
+
+  @override
+  String get insightsRangeFrom => 'From';
+
+  @override
+  String get insightsRangeTo => 'To';
+
+  @override
+  String insightsRangeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsRangeUse => 'Show this range';
+
+  @override
+  String get insightsRangeBackwards =>
+      'The second date has to come after the first.';
+
+  @override
+  String insightsRangeShown(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get insightsRangeChange => 'Change the dates';
+
+  @override
+  String get goalDeadlinePick => 'Pick a date';
 }

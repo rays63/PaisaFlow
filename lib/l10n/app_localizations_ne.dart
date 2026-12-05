@@ -4717,4 +4717,44 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get widgetSafeShort => 'बचेको छैन';
+
+  @override
+  String get insightsRangeCustom => 'आफ्नै';
+
+  @override
+  String get insightsRangePick => 'मिति छान्नुहोस्';
+
+  @override
+  String get insightsRangeFrom => 'देखि';
+
+  @override
+  String get insightsRangeTo => 'सम्म';
+
+  @override
+  String insightsRangeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन',
+      one: '१ दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsRangeUse => 'यो अवधि देखाउनुहोस्';
+
+  @override
+  String get insightsRangeBackwards => 'दोस्रो मिति पहिलोभन्दा पछिको हुनुपर्छ।';
+
+  @override
+  String insightsRangeShown(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get insightsRangeChange => 'मिति बदल्नुहोस्';
+
+  @override
+  String get goalDeadlinePick => 'मिति छान्नुहोस्';
 }

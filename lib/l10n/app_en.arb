@@ -3494,5 +3494,17 @@
   "safeNote": "Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately.",
   "quickScanBill": "Scan a bill",
   "widgetSpentToday": "Spent today",
-  "widgetSafeShort": "Nothing spare"
+  "widgetSafeShort": "Nothing spare",
+  "insightsRangeCustom": "Custom",
+  "insightsRangePick": "Pick the dates",
+  "insightsRangeFrom": "From",
+  "insightsRangeTo": "To",
+  "insightsRangeDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@insightsRangeDays": {"placeholders": {"days": {"type": "int"}}},
+  "insightsRangeUse": "Show this range",
+  "insightsRangeBackwards": "The second date has to come after the first.",
+  "insightsRangeShown": "{from} – {to}",
+  "@insightsRangeShown": {"placeholders": {"from": {"type": "String", "example": "5 Nov"}, "to": {"type": "String", "example": "5 Dec 2026"}}},
+  "insightsRangeChange": "Change the dates",
+  "goalDeadlinePick": "Pick a date"
 }

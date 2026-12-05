@@ -7380,6 +7380,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing spare'**
   String get widgetSafeShort;
+
+  /// No description provided for @insightsRangeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get insightsRangeCustom;
+
+  /// No description provided for @insightsRangePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the dates'**
+  String get insightsRangePick;
+
+  /// No description provided for @insightsRangeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get insightsRangeFrom;
+
+  /// No description provided for @insightsRangeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get insightsRangeTo;
+
+  /// No description provided for @insightsRangeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String insightsRangeDays(int days);
+
+  /// No description provided for @insightsRangeUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this range'**
+  String get insightsRangeUse;
+
+  /// No description provided for @insightsRangeBackwards.
+  ///
+  /// In en, this message translates to:
+  /// **'The second date has to come after the first.'**
+  String get insightsRangeBackwards;
+
+  /// No description provided for @insightsRangeShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String insightsRangeShown(String from, String to);
+
+  /// No description provided for @insightsRangeChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the dates'**
+  String get insightsRangeChange;
+
+  /// No description provided for @goalDeadlinePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get goalDeadlinePick;
 }
 
 class _AppLocalizationsDelegate

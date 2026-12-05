@@ -1212,5 +1212,15 @@
   "safeNote": "बचत, लगानी, कार्ड र ऋण गनिएका छैनन् — यो साँच्चै खर्च गर्न मिल्ने पैसा मात्र हो। वर्गका बजेट अलग्गै गनिन्छन्।",
   "quickScanBill": "बिल खिच्नुहोस्",
   "widgetSpentToday": "आज खर्च",
-  "widgetSafeShort": "बचेको छैन"
+  "widgetSafeShort": "बचेको छैन",
+  "insightsRangeCustom": "आफ्नै",
+  "insightsRangePick": "मिति छान्नुहोस्",
+  "insightsRangeFrom": "देखि",
+  "insightsRangeTo": "सम्म",
+  "insightsRangeDays": "{days, plural, =1{१ दिन} other{{days} दिन}}",
+  "insightsRangeUse": "यो अवधि देखाउनुहोस्",
+  "insightsRangeBackwards": "दोस्रो मिति पहिलोभन्दा पछिको हुनुपर्छ।",
+  "insightsRangeShown": "{from} – {to}",
+  "insightsRangeChange": "मिति बदल्नुहोस्",
+  "goalDeadlinePick": "मिति छान्नुहोस्"
 }

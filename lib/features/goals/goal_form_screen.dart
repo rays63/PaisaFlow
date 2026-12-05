@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/amount_input.dart';
-import '../../core/calendar.dart';
+import '../../core/format.dart';
 import '../../data/app_store.dart';
 import '../../data/models.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/pf.dart';
 import 'goals_screen.dart';
 
@@ -15,6 +16,9 @@ enum _Deadline {
   threeMonths,
   sixMonths,
   year,
+
+  /// A date the user chose themselves, held in [_GoalFormScreenState].
+  pick,
   none;
 
   String label(AppLocalizations l) => switch (this) {
@@ -22,19 +26,25 @@ enum _Deadline {
     _Deadline.threeMonths => l.goalDeadlineMonths(3),
     _Deadline.sixMonths => l.goalDeadlineMonths(6),
     _Deadline.year => l.goalDeadlineOneYear,
+    _Deadline.pick => l.goalDeadlinePick,
     _Deadline.none => l.goalNoDeadline,
   };
 
-  DateTime? resolve(DateTime now, DateTime? current) => switch (this) {
-    _Deadline.keep => current,
-    _Deadline.threeMonths => Cal.dayOf(
-      Cal.addMonths(now, 3),
-      Cal.dayNumber(now),
-    ),
-    _Deadline.sixMonths => Cal.dayOf(Cal.addMonths(now, 6), Cal.dayNumber(now)),
-    _Deadline.year => DateTime(now.year + 1, now.month, now.day),
-    _Deadline.none => null,
-  };
+  DateTime? resolve(DateTime now, DateTime? current, DateTime? picked) =>
+      switch (this) {
+        _Deadline.keep => current,
+        _Deadline.threeMonths => Cal.dayOf(
+          Cal.addMonths(now, 3),
+          Cal.dayNumber(now),
+        ),
+        _Deadline.sixMonths => Cal.dayOf(
+          Cal.addMonths(now, 6),
+          Cal.dayNumber(now),
+        ),
+        _Deadline.year => DateTime(now.year + 1, now.month, now.day),
+        _Deadline.pick => picked ?? current,
+        _Deadline.none => null,
+      };
 }
 
 /// Create a goal, or edit / delete an existing one.
@@ -57,6 +67,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   late _Deadline deadline = widget.goal == null
       ? _Deadline.sixMonths
       : (widget.goal!.deadline == null ? _Deadline.none : _Deadline.keep);
+
+  /// The day picked from the calendar, once one has been.
+  DateTime? picked;
   String? error;
   bool saving = false;
 
@@ -89,7 +102,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       name: name.text,
       targetAmount: amount,
       manualSaved: goal?.manualSaved ?? 0,
-      deadline: deadline.resolve(DateTime.now(), goal?.deadline),
+      deadline: deadline.resolve(DateTime.now(), goal?.deadline, picked),
     );
     if (!mounted) return;
     showPfToast(
@@ -97,6 +110,24 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       editing ? l.goalUpdated : l.goalCreated(name.text.trim()),
     );
     Navigator.pop(context);
+  }
+
+  /// Picks the day the goal is for. Backing out leaves the choice as it
+  /// was, rather than selecting an empty "pick a date".
+  Future<void> _pickDeadline() async {
+    final now = DateTime.now();
+    final day = await pickDate(
+      context,
+      initial: picked ?? widget.goal?.deadline ?? Cal.addMonths(now, 6),
+      first: DateTime(now.year, now.month, now.day + 1),
+      last: DateTime(now.year + 20),
+    );
+    if (day == null || !mounted) return;
+    setState(() {
+      picked = day;
+      deadline = _Deadline.pick;
+      error = null;
+    });
   }
 
   Future<void> _delete() async {
@@ -142,11 +173,16 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       _Deadline.threeMonths,
       _Deadline.sixMonths,
       _Deadline.year,
+      _Deadline.pick,
       _Deadline.none,
     ];
-    String label(_Deadline value) => value == _Deadline.keep
-        ? deadlineLabel(l, widget.goal!.deadline)
-        : value.label(l);
+    String label(_Deadline value) => switch (value) {
+      _Deadline.keep => deadlineLabel(l, widget.goal!.deadline),
+      // Once a day is picked the chip becomes that day, so the choice is
+      // readable without opening the calendar again.
+      _Deadline.pick when picked != null => dateText('d MMM y', picked!),
+      _ => value.label(l),
+    };
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -220,7 +256,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   PfChoiceChip(
                     label: label(value),
                     selected: deadline == value,
-                    onTap: () => setState(() => deadline = value),
+                    onTap: value == _Deadline.pick
+                        ? _pickDeadline
+                        : () => setState(() => deadline = value),
                   ),
               ],
             ),

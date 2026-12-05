@@ -2032,9 +2032,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a 10-digit mobile number starting with 9';
 
   @override
-  String get goalDeadlineOneYear => '1 year';
-
-  @override
   String get reportFieldsHint =>
       'Fields apply to the All entries report; summaries list totals.';
 
@@ -4827,40 +4824,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsRangeCustom => 'Custom';
 
   @override
-  String get insightsRangePick => 'Pick the dates';
-
-  @override
-  String get insightsRangeFrom => 'From';
-
-  @override
-  String get insightsRangeTo => 'To';
-
-  @override
-  String insightsRangeDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days',
-      one: '1 day',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get insightsRangeUse => 'Show this range';
-
-  @override
-  String get insightsRangeBackwards =>
-      'The second date has to come after the first.';
-
-  @override
   String insightsRangeShown(String from, String to) {
     return '$from – $to';
   }
 
   @override
-  String get insightsRangeChange => 'Change the dates';
+  String get goalDeadlinePick => 'Pick a date';
 
   @override
-  String get goalDeadlinePick => 'Pick a date';
+  String get insightsMonthsBack => 'Last few months';
+
+  @override
+  String get insightsMonthsUnit => 'months';
+
+  @override
+  String get insightsMonthsFewer => 'Fewer months';
+
+  @override
+  String get insightsMonthsMore => 'More months';
+
+  @override
+  String get goalDeadlineIn => 'In';
 }

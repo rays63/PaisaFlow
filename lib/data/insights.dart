@@ -347,57 +347,78 @@ class Insights {
   /// equal share of the width, so past this they are stripes.
   static const _maxBars = 8;
 
+  /// Ways of cutting a span up, coarsening as they go. The first one that
+  /// fits inside [_maxBars] wins, so the bars always line up with
+  /// something real — whole days, whole weeks, whole months — rather than
+  /// an arbitrary slice that gets labelled as if it were a month.
+  static const _steps = <(int, int)>[
+    // (0 days / 1 weeks / 2 months, how many of them per bar)
+    (0, 1),
+    (0, 2),
+    (1, 1),
+    (1, 2),
+    (2, 1),
+    (2, 2),
+    (2, 3),
+    (2, 6),
+    (2, 12),
+  ];
+
+  static DateTime _advance(DateTime at, int unit, int every) => switch (unit) {
+    0 => DateTime(at.year, at.month, at.day + every),
+    1 => DateTime(at.year, at.month, at.day + 7 * every),
+    _ => Cal.addMonths(at, every),
+  };
+
   /// Buckets covering [from] to [until], both days included.
-  ///
-  /// The unit is chosen from the length of the span — days for a week,
-  /// weeks for a couple of months, then months and quarters — and if that
-  /// still comes to more bars than the chart can hold, the span is cut
-  /// into equal pieces instead.
   List<TrendBucket> _bucketsBetween(DateTime from, DateTime until) {
-    var start = DateTime(from.year, from.month, from.day);
+    final start = DateTime(from.year, from.month, from.day);
     var end = DateTime(until.year, until.month, until.day + 1);
     if (!end.isAfter(start)) {
       end = DateTime(start.year, start.month, start.day + 1);
     }
-    final days = end.difference(start).inDays;
 
-    DateTime step(DateTime at, int unit) => switch (unit) {
-      0 => DateTime(at.year, at.month, at.day + 1),
-      1 => DateTime(at.year, at.month, at.day + 7),
-      2 => Cal.addMonths(at, 1),
-      _ => Cal.addMonths(at, 3),
-    };
-    final unit = days <= 8
-        ? 0
-        : days <= 56
-        ? 1
-        : days <= 220
-        ? 2
-        : 3;
-    // Months and quarters start where the span does, not on the 1st: the
-    // user asked for these dates, not for whole months.
-    final edges = <DateTime>[start];
-    var at = start;
-    while (at.isBefore(end) && edges.length <= _maxBars) {
-      at = step(at, unit);
-      edges.add(at.isAfter(end) ? end : at);
-    }
-    // Too many even at the coarsest unit: equal pieces of the span.
-    if (edges.last.isBefore(end)) {
-      final each = (days / _maxBars).ceil();
-      edges
-        ..clear()
-        ..add(start);
-      at = start;
+    List<DateTime>? edgesFor(int unit, int every) {
+      final edges = <DateTime>[start];
+      var at = start;
       while (at.isBefore(end)) {
-        at = DateTime(at.year, at.month, at.day + each);
+        if (edges.length > _maxBars) return null;
+        at = _advance(at, unit, every);
         edges.add(at.isAfter(end) ? end : at);
       }
+      return edges;
     }
+
+    var unit = 2;
+    var every = 12;
+    List<DateTime>? edges;
+    for (final (tryUnit, tryEvery) in _steps) {
+      edges = edgesFor(tryUnit, tryEvery);
+      if (edges != null) {
+        unit = tryUnit;
+        every = tryEvery;
+        break;
+      }
+    }
+    // Longer than eight years: whole years, as many as it takes.
+    if (edges == null) {
+      final years = (end.difference(start).inDays / 365).ceil();
+      every = 12 * (years / _maxBars).ceil();
+      edges = edgesFor(2, every) ?? [start, end];
+    }
+
+    final last = DateTime(end.year, end.month, end.day - 1);
+    final crossesYears = start.year != last.year;
+    // A handful of days inside one month: the month is said once, above
+    // the chart, so every bar need not repeat it.
+    final bareDays =
+        unit == 0 && start.year == last.year && start.month == last.month;
     return [
       for (var i = 0; i < edges.length - 1; i++)
         TrendBucket(
-          _spanLabel(edges[i], unit),
+          bareDays
+              ? dateText('d', edges[i])
+              : _spanLabel(edges[i], unit, crossesYears),
           edges[i],
           edges[i + 1],
           BucketKind.span,
@@ -406,14 +427,15 @@ class Insights {
     ];
   }
 
-  /// What a custom bucket says under its bar: short enough to fit, long
-  /// enough to place.
-  static String _spanLabel(DateTime start, int unit) => switch (unit) {
-    0 => dateText('d', start),
-    1 => dateText('d MMM', start),
-    2 => dateText('MMM', start),
-    _ => dateText('MMM yy', start),
-  };
+  /// What a bucket says under its bar: short enough to fit, and never
+  /// promising more than the bar actually covers.
+  /// Month names carry no year: at eight bars there is no room for one,
+  /// and the line above the chart already says which years these are.
+  static String _spanLabel(DateTime start, int unit, bool crossesYears) =>
+      switch (unit) {
+        0 || 1 => dateText(crossesYears ? 'd MMM yy' : 'd MMM', start),
+        _ => dateText('MMM', start),
+      };
 
   List<TrendBucket> _buckets(TrendRange range) {
     // Calendar arithmetic (not Duration) so daylight-saving days stay whole.
@@ -474,11 +496,43 @@ class Insights {
 
   TrendSummary trend(TrendRange range) => _summarise(_buckets(range));
 
-  /// The same figures over a span the user picked, [from] and [until]
-  /// inclusive. The bars are grouped by day, week, month or quarter —
-  /// whichever keeps the chart to a readable handful.
+  /// The same figures over a span, [from] and [until] inclusive. The bars
+  /// are grouped by day, week, month or quarter — whichever keeps the
+  /// chart to a readable handful.
   TrendSummary trendBetween(DateTime from, DateTime until) =>
       _summarise(_bucketsBetween(from, until));
+
+  /// The last [months] months, this one included: "the last 9 months"
+  /// ends today and starts at the beginning of the month eight back.
+  ///
+  /// Asked in months, answered in months: the bars are whole months, or
+  /// pairs and quarters of them once there are more than the chart can
+  /// show. Never fortnights, however neatly those would fit.
+  TrendSummary trendMonths(int months) =>
+      _summarise(_monthBuckets(months < 1 ? 1 : months));
+
+  List<TrendBucket> _monthBuckets(int months) {
+    final every = (months / _maxBars).ceil();
+    final first = Cal.addMonths(Cal.month(now), -(months - 1));
+    final end = DateTime(now.year, now.month, now.day + 1);
+    final edges = <DateTime>[first];
+    var at = first;
+    while (at.isBefore(end)) {
+      at = Cal.addMonths(at, every);
+      edges.add(at.isAfter(end) ? end : at);
+    }
+    final crossesYears = Cal.year(first) != Cal.year(now);
+    return [
+      for (var i = 0; i < edges.length - 1; i++)
+        TrendBucket(
+          _spanLabel(edges[i], 2, crossesYears),
+          edges[i],
+          edges[i + 1],
+          BucketKind.span,
+          i + 1,
+        ),
+    ];
+  }
 
   TrendSummary _summarise(List<TrendBucket> buckets) {
     final first = buckets.first.start;

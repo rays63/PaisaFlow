@@ -505,7 +505,6 @@
   "insightsByMode": "भुक्तानी माध्यमअनुसार",
   "splashSubtitle": "तपाईंको पैसा, तपाईंको हिसाब।",
   "profilePhoneRule": "9 बाट सुरु हुने 10 अङ्कको मोबाइल नम्बर लेख्नुहोस्",
-  "goalDeadlineOneYear": "1 वर्ष",
   "reportFieldsHint": "यी विवरण “सबै प्रविष्टि” रिपोर्टमा मात्र लागू हुन्छन्; सारांशमा जम्मा रकम देखिन्छ।",
   "insightsRange7d": "7 दिन",
   "insightsRange30d": "30 दिन",
@@ -1214,13 +1213,11 @@
   "widgetSpentToday": "आज खर्च",
   "widgetSafeShort": "बचेको छैन",
   "insightsRangeCustom": "आफ्नै",
-  "insightsRangePick": "मिति छान्नुहोस्",
-  "insightsRangeFrom": "देखि",
-  "insightsRangeTo": "सम्म",
-  "insightsRangeDays": "{days, plural, =1{१ दिन} other{{days} दिन}}",
-  "insightsRangeUse": "यो अवधि देखाउनुहोस्",
-  "insightsRangeBackwards": "दोस्रो मिति पहिलोभन्दा पछिको हुनुपर्छ।",
   "insightsRangeShown": "{from} – {to}",
-  "insightsRangeChange": "मिति बदल्नुहोस्",
-  "goalDeadlinePick": "मिति छान्नुहोस्"
+  "goalDeadlinePick": "मिति छान्नुहोस्",
+  "insightsMonthsBack": "पछिल्ला केही महिना",
+  "insightsMonthsUnit": "महिना",
+  "insightsMonthsFewer": "कम महिना",
+  "insightsMonthsMore": "बढी महिना",
+  "goalDeadlineIn": "यति समयपछि"
 }

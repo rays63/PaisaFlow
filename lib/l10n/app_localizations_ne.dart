@@ -2008,9 +2008,6 @@ class AppLocalizationsNe extends AppLocalizations {
       '9 बाट सुरु हुने 10 अङ्कको मोबाइल नम्बर लेख्नुहोस्';
 
   @override
-  String get goalDeadlineOneYear => '1 वर्ष';
-
-  @override
   String get reportFieldsHint =>
       'यी विवरण “सबै प्रविष्टि” रिपोर्टमा मात्र लागू हुन्छन्; सारांशमा जम्मा रकम देखिन्छ।';
 
@@ -4722,39 +4719,25 @@ class AppLocalizationsNe extends AppLocalizations {
   String get insightsRangeCustom => 'आफ्नै';
 
   @override
-  String get insightsRangePick => 'मिति छान्नुहोस्';
-
-  @override
-  String get insightsRangeFrom => 'देखि';
-
-  @override
-  String get insightsRangeTo => 'सम्म';
-
-  @override
-  String insightsRangeDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days दिन',
-      one: '१ दिन',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get insightsRangeUse => 'यो अवधि देखाउनुहोस्';
-
-  @override
-  String get insightsRangeBackwards => 'दोस्रो मिति पहिलोभन्दा पछिको हुनुपर्छ।';
-
-  @override
   String insightsRangeShown(String from, String to) {
     return '$from – $to';
   }
 
   @override
-  String get insightsRangeChange => 'मिति बदल्नुहोस्';
+  String get goalDeadlinePick => 'मिति छान्नुहोस्';
 
   @override
-  String get goalDeadlinePick => 'मिति छान्नुहोस्';
+  String get insightsMonthsBack => 'पछिल्ला केही महिना';
+
+  @override
+  String get insightsMonthsUnit => 'महिना';
+
+  @override
+  String get insightsMonthsFewer => 'कम महिना';
+
+  @override
+  String get insightsMonthsMore => 'बढी महिना';
+
+  @override
+  String get goalDeadlineIn => 'यति समयपछि';
 }

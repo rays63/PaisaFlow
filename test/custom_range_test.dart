@@ -155,6 +155,76 @@ void main() {
       expect(trend.spending, 500);
     });
 
+    test('a number of months back ends today and starts whole', () {
+      final insights = Insights(const [], now: DateTime(2026, 12, 5, 16));
+      final trend = insights.trendMonths(6);
+      expect(trend.buckets.first.start, DateTime(2026, 7, 1));
+      expect(trend.buckets.last.end, DateTime(2026, 12, 6));
+      expect(trend.buckets.map((b) => b.label), [
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ]);
+    });
+
+    test('one month back is this month so far', () {
+      final trend = Insights([
+        _row(450, DateTime(2026, 12, 3)),
+        _row(900, DateTime(2026, 11, 28)),
+      ], now: DateTime(2026, 12, 5)).trendMonths(1);
+      expect(trend.buckets.first.start, DateTime(2026, 12, 1));
+      expect(trend.spending, 450, reason: 'November is a month back');
+    });
+
+    test('eight months is still a bar a month', () {
+      final trend = Insights(
+        const [],
+        now: DateTime(2026, 12, 5),
+      ).trendMonths(8);
+      expect(trend.buckets, hasLength(8));
+      expect(trend.buckets.first.label, 'May');
+    });
+
+    test('a long count stays inside what the chart can draw', () {
+      for (final months in [9, 12, 24, 60]) {
+        final trend = Insights(
+          const [],
+          now: DateTime(2026, 12, 5),
+        ).trendMonths(months);
+        expect(
+          trend.buckets.length,
+          lessThanOrEqualTo(8),
+          reason: '$months months',
+        );
+        expect(trend.buckets.last.end, DateTime(2026, 12, 6));
+      }
+    });
+
+    test('zero or less is read as this month', () {
+      final trend = Insights(
+        const [],
+        now: DateTime(2026, 12, 5),
+      ).trendMonths(0);
+      expect(trend.buckets.first.start, DateTime(2026, 12, 1));
+    });
+
+    test('months follow the calendar on screen', () {
+      appCalendar = AppCalendar.bikramSambat;
+      final trend = Insights(
+        const [],
+        now: DateTime(2026, 12, 5),
+      ).trendMonths(3);
+      // 5 December 2026 is 19 Mangsir 2083; three months back is Asoj.
+      expect(trend.buckets.map((b) => b.label), [
+        'Ashwin',
+        'Kartik',
+        'Mangsir',
+      ]);
+    });
+
     test('labels follow the calendar on screen', () {
       appCalendar = AppCalendar.bikramSambat;
       final trend = Insights(

@@ -14,15 +14,15 @@ const _lang = String.fromEnvironment('LANG', defaultValue: 'en');
 const _ne = _lang == 'ne';
 const _trends = _ne ? 'प्रवृत्ति' : 'Trends';
 const _custom = _ne ? 'आफ्नै' : 'Custom';
-const _from = _ne ? 'देखि' : 'From';
-const _use = _ne ? 'यो अवधि देखाउनुहोस्' : 'Show this range';
+const _monthsBack = _ne ? 'पछिल्ला केही महिना' : 'Last few months';
 const _goals = _ne ? 'लक्ष्यहरू' : 'Goals';
 const _newGoal = _ne ? 'नयाँ लक्ष्य' : 'New goal';
 const _pickDate = _ne ? 'मिति छान्नुहोस्' : 'Pick a date';
+const _monthsUnit = _ne ? 'महिना' : 'months';
+const _done = _ne ? 'भयो' : 'Done';
 // Material's own picker is fully localised: Devanagari digits, and its
 // own word for OK.
 const _ok = _ne ? 'ठिक छ' : 'OK';
-const _day3 = _ne ? '३' : '3';
 const _day20 = _ne ? '२०' : '20';
 
 var _next = 0;
@@ -123,17 +123,30 @@ void main() {
     await tap(find.text(_custom));
     await shot('range_sheet');
 
-    // In Gregorian this is Material's own picker, so it is driven the way
-    // Material's picker is driven: pick a day, then OK.
-    await tap(find.text(_from));
-    await shot('from_picker');
-    await tester.tap(find.text(_day3).first);
+    // Six months to start with; wind it out to nine with the plus.
+    expect(find.text(_monthsBack), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byIcon(LucideIcons.plus).first);
+      await tester.pumpAndSettle();
+    }
+    await shot('trend_nine_months');
+    // And in with the minus.
+    for (var i = 0; i < 6; i++) {
+      await tester.tap(find.byIcon(LucideIcons.minus).first);
+      await tester.pumpAndSettle();
+    }
+    await shot('trend_three_months');
+    // The number itself takes a typed value, for a jump a stepper can't
+    // make in a reasonable number of taps.
+    // The stepper's own number. In Nepali the 3M preset reads "3 महिना"
+    // as well, and it sits above this in the tree.
+    await tester.tap(find.text('3 $_monthsUnit').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(_ok));
+    await tester.enterText(find.byType(TextField).first, '24');
     await tester.pumpAndSettle();
-    await shot('range_chosen');
-    await tap(find.text(_use));
-    await shot('trend_custom');
+    await tester.tap(find.text(_done));
+    await tester.pumpAndSettle();
+    await shot('trend_typed');
 
     // Then a goal with a day of its own.
     await tester.tap(find.byIcon(LucideIcons.house).last);
@@ -141,6 +154,12 @@ void main() {
     await tap(find.text(_goals));
     await tap(find.text(_newGoal));
     await shot('goal_form');
+    // The same stepper sets how far out the goal is.
+    for (var i = 0; i < 6; i++) {
+      await tester.tap(find.byIcon(LucideIcons.plus).first);
+      await tester.pumpAndSettle();
+    }
+    await shot('goal_months');
     await tap(find.text(_pickDate));
     await shot('goal_picker');
     await tester.tap(find.text(_day20).first);

@@ -3133,12 +3133,6 @@ abstract class AppLocalizations {
   /// **'Enter a 10-digit mobile number starting with 9'**
   String get profilePhoneRule;
 
-  /// No description provided for @goalDeadlineOneYear.
-  ///
-  /// In en, this message translates to:
-  /// **'1 year'**
-  String get goalDeadlineOneYear;
-
   /// No description provided for @reportFieldsHint.
   ///
   /// In en, this message translates to:
@@ -7387,59 +7381,47 @@ abstract class AppLocalizations {
   /// **'Custom'**
   String get insightsRangeCustom;
 
-  /// No description provided for @insightsRangePick.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick the dates'**
-  String get insightsRangePick;
-
-  /// No description provided for @insightsRangeFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'From'**
-  String get insightsRangeFrom;
-
-  /// No description provided for @insightsRangeTo.
-  ///
-  /// In en, this message translates to:
-  /// **'To'**
-  String get insightsRangeTo;
-
-  /// No description provided for @insightsRangeDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =1{1 day} other{{days} days}}'**
-  String insightsRangeDays(int days);
-
-  /// No description provided for @insightsRangeUse.
-  ///
-  /// In en, this message translates to:
-  /// **'Show this range'**
-  String get insightsRangeUse;
-
-  /// No description provided for @insightsRangeBackwards.
-  ///
-  /// In en, this message translates to:
-  /// **'The second date has to come after the first.'**
-  String get insightsRangeBackwards;
-
   /// No description provided for @insightsRangeShown.
   ///
   /// In en, this message translates to:
   /// **'{from} – {to}'**
   String insightsRangeShown(String from, String to);
 
-  /// No description provided for @insightsRangeChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change the dates'**
-  String get insightsRangeChange;
-
   /// No description provided for @goalDeadlinePick.
   ///
   /// In en, this message translates to:
   /// **'Pick a date'**
   String get goalDeadlinePick;
+
+  /// No description provided for @insightsMonthsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Last few months'**
+  String get insightsMonthsBack;
+
+  /// No description provided for @insightsMonthsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get insightsMonthsUnit;
+
+  /// No description provided for @insightsMonthsFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer months'**
+  String get insightsMonthsFewer;
+
+  /// No description provided for @insightsMonthsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More months'**
+  String get insightsMonthsMore;
+
+  /// No description provided for @goalDeadlineIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get goalDeadlineIn;
 }
 
 class _AppLocalizationsDelegate

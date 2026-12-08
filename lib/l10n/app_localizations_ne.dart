@@ -2018,7 +2018,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get insightsRange30d => '30 दिन';
 
   @override
-  String get insightsRange3m => '3 महिना';
+  String get insightsRangeQuarter => '90 दिन';
 
   @override
   String get insightsRange1y => '1 वर्ष';

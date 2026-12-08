@@ -508,7 +508,7 @@
   "reportFieldsHint": "यी विवरण “सबै प्रविष्टि” रिपोर्टमा मात्र लागू हुन्छन्; सारांशमा जम्मा रकम देखिन्छ।",
   "insightsRange7d": "7 दिन",
   "insightsRange30d": "30 दिन",
-  "insightsRange3m": "3 महिना",
+  "insightsRangeQuarter": "90 दिन",
   "insightsRange1y": "1 वर्ष",
   "historyAmount": "रकम {from} → {to}",
   "historyTitle": "शीर्षक “{title}” मा बदलियो",

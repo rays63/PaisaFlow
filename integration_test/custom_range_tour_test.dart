@@ -138,9 +138,9 @@ void main() {
     await shot('trend_three_months');
     // The number itself takes a typed value, for a jump a stepper can't
     // make in a reasonable number of taps.
-    // The stepper's own number. In Nepali the 3M preset reads "3 महिना"
-    // as well, and it sits above this in the tree.
-    await tester.tap(find.text('3 $_monthsUnit').last);
+    // The stepper's own number. "Last few months" holds the word too, so
+    // this has to be the whole label and not a fragment of it.
+    await tester.tap(find.text('3 $_monthsUnit'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '24');
     await tester.pumpAndSettle();

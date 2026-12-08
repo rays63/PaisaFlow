@@ -28,7 +28,7 @@ import 'recap_screen.dart';
 String _rangeLabel(AppLocalizations l, TrendRange? range) => switch (range) {
   TrendRange.week => l.insightsRange7d,
   TrendRange.month => l.insightsRange30d,
-  TrendRange.quarter => l.insightsRange3m,
+  TrendRange.quarter => l.insightsRangeQuarter,
   TrendRange.year => l.insightsRange1y,
   null => l.insightsRangeCustom,
 };

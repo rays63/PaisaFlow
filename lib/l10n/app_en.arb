@@ -1627,7 +1627,7 @@
   "reportFieldsHint": "Fields apply to the All entries report; summaries list totals.",
   "insightsRange7d": "7D",
   "insightsRange30d": "30D",
-  "insightsRange3m": "3M",
+  "insightsRangeQuarter": "3M",
   "insightsRange1y": "1Y",
   "historyAmount": "Amount {from} → {to}",
   "@historyAmount": {

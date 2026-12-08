@@ -2042,7 +2042,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsRange30d => '30D';
 
   @override
-  String get insightsRange3m => '3M';
+  String get insightsRangeQuarter => '3M';
 
   @override
   String get insightsRange1y => '1Y';

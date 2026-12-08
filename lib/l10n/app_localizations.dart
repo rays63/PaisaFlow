@@ -3151,11 +3151,11 @@ abstract class AppLocalizations {
   /// **'30D'**
   String get insightsRange30d;
 
-  /// No description provided for @insightsRange3m.
+  /// No description provided for @insightsRangeQuarter.
   ///
   /// In en, this message translates to:
   /// **'3M'**
-  String get insightsRange3m;
+  String get insightsRangeQuarter;
 
   /// No description provided for @insightsRange1y.
   ///

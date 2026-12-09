@@ -22,6 +22,7 @@ import '../plans/plan_edit_screen.dart' show planKindLabel;
 import 'category_detail_screen.dart';
 import 'charts.dart';
 import 'insights_layout_screen.dart';
+import 'recap_screen.dart';
 
 String _rangeLabel(AppLocalizations l, TrendRange range) => switch (range) {
   TrendRange.week => l.insightsRange7d,
@@ -171,6 +172,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           const SizedBox(height: 16),
           ...switch (id) {
             'charts' => _chartsCard(scope, c, l),
+            'recap' => [_recapCard(c, l)],
             'boxes' => [_boxesCard(scope, c, l)],
             'commit' => [_commitmentsCard(scope, c, l)],
             'places' => [_placesCard(scope, c, l)],
@@ -211,7 +213,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  l.insightsTransfersNote,
+                  '${l.insightsTransfersNote} '
+                  '${store.transfersAsSpending ? l.insightsTransfersNoteCounted : l.insightsTransfersNoteCategory}',
                   style: pfText(12.5, weight: w700, color: c.blue),
                 ),
               ),
@@ -223,6 +226,52 @@ class _InsightsScreenState extends State<InsightsScreen> {
       ],
     );
   }
+
+  Future<void> _openRecap() => Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => RecapScreen(month: month, bookId: bookId),
+    ),
+  );
+
+  /// The way into the month's recap, for whichever month is shown.
+  Widget _recapCard(PfColors c, AppLocalizations l) => PfCard(
+    padding: EdgeInsets.zero,
+    child: InkWell(
+      onTap: _openRecap,
+      borderRadius: BorderRadius.circular(22),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 15, 14, 15),
+        child: Row(
+          children: [
+            PfIconTile(
+              icon: LucideIcons.bookOpen,
+              background: c.soft,
+              foreground: c.cashIn,
+              size: 40,
+              radius: 14,
+              iconSize: 19,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.recapOpen, style: pfText(16, weight: w900)),
+                  const SizedBox(height: 2),
+                  Text(
+                    l.recapCardBody(dateText('MMMM', month)),
+                    style: pfText(13, weight: w700, color: c.sub, height: 1.3),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(LucideIcons.chevronRight, size: 18, color: c.mute),
+          ],
+        ),
+      ),
+    ),
+  );
 
   Future<void> _openBudgets(String scope) => Navigator.of(
     context,
@@ -265,6 +314,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 },
               ),
             ),
+          ),
+          IconButton(
+            tooltip: l.recapOpen,
+            onPressed: _openRecap,
+            icon: Icon(LucideIcons.bookOpen, size: 19, color: c.ink),
           ),
           TextButton(
             onPressed: _today,

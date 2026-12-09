@@ -12,6 +12,7 @@ import '../../widgets/pf.dart';
 import '../../widgets/store_sheets.dart';
 import '../backup/backup_screen.dart';
 import '../import/money_manager_screen.dart';
+import '../import/recategorise_screen.dart';
 import '../budgets/budgets_screen.dart';
 import '../lock/app_lock_screen.dart';
 import '../onboarding/profile_screen.dart';
@@ -200,12 +201,43 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const PfDivider(),
                   _SettingsRow(
+                    icon: LucideIcons.wandSparkles,
+                    label: l.recatTitle,
+                    value: store.unnamedImports == 0
+                        ? l.recatNothingPending
+                        : l.recatPending(store.unnamedImports),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const RecategoriseScreen(),
+                      ),
+                    ),
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
                     icon: LucideIcons.scanFace,
                     label: l.settingsAppLock,
                     value: store.appLockEnabled ? l.settingsOn : l.settingsOff,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const AppLockScreen()),
                     ),
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
+                    icon: LucideIcons.arrowLeftRight,
+                    label: l.settingsTransfers,
+                    value: store.transfersAsSpending
+                        ? l.settingsTransfersCounted
+                        : l.settingsTransfersLeftOut,
+                    chevron: false,
+                    onTap: () => _editTransfers(context, store),
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
+                    icon: LucideIcons.bookOpen,
+                    label: l.settingsRecapNotice,
+                    value: store.recapNotice ? l.settingsOn : l.settingsOff,
+                    chevron: false,
+                    onTap: () => _toggleRecapNotice(context, store),
                   ),
                   const PfDivider(),
                   _SettingsRow(
@@ -290,6 +322,49 @@ String _timeLabel(BuildContext context, int minutes) =>
 
 /// Turns the daily reminder on (asking for permission and a time), changes
 /// its time, or turns it off.
+/// Turns the first-of-the-month recap notification on or off. Turning it
+/// on asks the phone first, the way the daily reminder does.
+/// Whether a row the importer filed as Transfer is money moved or money
+/// spent. The sheet says what the choice means, because the figures it
+/// changes are the ones on the front page.
+Future<void> _editTransfers(BuildContext context, AppStore store) async {
+  final l = context.l10n;
+  final picked = await showOptionSheet<bool>(
+    context,
+    title: l.settingsTransfersTitle,
+    message: l.settingsTransfersBody,
+    selected: store.transfersAsSpending,
+    options: () => [
+      SheetOption(
+        false,
+        l.settingsTransfersOutOption,
+        LucideIcons.arrowLeftRight,
+      ),
+      SheetOption(true, l.settingsTransfersInOption, LucideIcons.arrowUpRight),
+    ],
+  );
+  if (picked == null || picked == store.transfersAsSpending) return;
+  await store.setTransfersAsSpending(picked);
+}
+
+Future<void> _toggleRecapNotice(BuildContext context, AppStore store) async {
+  final l = context.l10n;
+  final on = !store.recapNotice;
+  if (on && !await Reminder.requestPermission()) {
+    if (context.mounted) showPfToast(context, l.reminderNoPermission);
+    return;
+  }
+  await store.setRecapNotice(on);
+  await Reminder.syncRecap(
+    on,
+    title: l.recapNoticeTitle,
+    body: l.recapNoticeBody,
+  );
+  if (context.mounted) {
+    showPfToast(context, on ? l.settingsRecapNoticeBody : l.reminderOffToast);
+  }
+}
+
 Future<void> _editReminder(BuildContext context, AppStore store) async {
   final l = context.l10n;
   final current = store.reminderMinutes;

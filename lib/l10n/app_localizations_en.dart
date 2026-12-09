@@ -1006,6 +1006,401 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recatTitle => 'Re-categorise imports';
+
+  @override
+  String get recatBody =>
+      'Entries imported before the app learned these names still read “Imported”. This reads each one again through the rules it has now — the shop on a QR payment, the remark typed on a transfer, what the money was for. Nothing changes until you say so.';
+
+  @override
+  String recatPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries unnamed',
+      one: '1 entry unnamed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatNothingPending => 'All named';
+
+  @override
+  String recatWillMove(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries get a category',
+      one: '1 entry gets a category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatStaysImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stay “Imported” — nothing in them names a category',
+      one: '1 stays “Imported” — nothing in it names a category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatWhereTheyGo => 'Where they go';
+
+  @override
+  String get recatSample => 'A few of them';
+
+  @override
+  String recatSampleMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more',
+      one: 'and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Re-categorise $count entries',
+      one: 'Re-categorise 1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recatDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries re-categorised',
+      one: '1 entry re-categorised',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatNoneTitle => 'Nothing to re-categorise';
+
+  @override
+  String get recatNoneBody =>
+      'Every imported entry either has a category already or says nothing a rule can read. Import a statement and this does the rest.';
+
+  @override
+  String get recatLastRun => 'Last run';
+
+  @override
+  String recatLastRunCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries moved',
+      one: '1 entry moved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recatUndo => 'Undo it';
+
+  @override
+  String recatUndone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries put back',
+      one: '1 entry put back',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapTitle => 'The month in review';
+
+  @override
+  String get recapOpen => 'Month in review';
+
+  @override
+  String recapCardBody(String month) {
+    return 'Read $month back as a page: what came in, where it went, and anything out of the ordinary.';
+  }
+
+  @override
+  String get recapEmptyTitle => 'Nothing to review yet';
+
+  @override
+  String recapEmptyBody(String month) {
+    return 'No entries in $month. Record a few, or import a statement, and the recap writes itself.';
+  }
+
+  @override
+  String recapHeadline(String income, String spending) {
+    return '$income came in, $spending went out.';
+  }
+
+  @override
+  String recapHeadlineOutOnly(String spending) {
+    return '$spending went out, and nothing came in.';
+  }
+
+  @override
+  String recapKept(String amount, String percent) {
+    return '$amount stayed — $percent% of what came in.';
+  }
+
+  @override
+  String recapOverspent(String amount) {
+    return '$amount more went out than came in.';
+  }
+
+  @override
+  String recapVsLastMore(String amount, String month) {
+    return '$amount more than $month.';
+  }
+
+  @override
+  String recapVsLastLess(String amount, String month) {
+    return '$amount less than $month.';
+  }
+
+  @override
+  String recapVsLastSame(String month) {
+    return 'About the same as $month.';
+  }
+
+  @override
+  String get recapVsLastNone => 'Nothing before this month to compare with.';
+
+  @override
+  String recapEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapQuietDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days without spending',
+      one: '1 day without spending',
+      zero: 'Money went out every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapWhereLabel => 'Where it went';
+
+  @override
+  String recapMoverUp(String amount) {
+    return '$amount more';
+  }
+
+  @override
+  String recapMoverDown(String amount) {
+    return '$amount less';
+  }
+
+  @override
+  String get recapMoverNew => 'new this month';
+
+  @override
+  String get recapMoverSame => 'about the same';
+
+  @override
+  String get recapPlacesLabel => 'Paid most';
+
+  @override
+  String recapPlaceTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapPlaceNew => 'New';
+
+  @override
+  String get recapDaysLabel => 'The days it went';
+
+  @override
+  String get recapNoticedLabel => 'Worth a look';
+
+  @override
+  String recapNoteBudget(String category, String spent, String limit) {
+    return '$category went past its budget: $spent against $limit.';
+  }
+
+  @override
+  String recapNoteBudgetAll(String spent, String limit) {
+    return 'The month went past its budget: $spent against $limit.';
+  }
+
+  @override
+  String recapNoteSpike(String category, String amount, String usual) {
+    return '$category took $amount, against about $usual in the months before.';
+  }
+
+  @override
+  String recapNoteQuiet(String category, String usual) {
+    return 'Nothing on $category this month, after about $usual a month.';
+  }
+
+  @override
+  String recapNoteNewPlace(String name, String amount) {
+    return '$name is new — $amount this month.';
+  }
+
+  @override
+  String recapNoteNewPlaceTimes(String name, int count, String amount) {
+    return '$name is new — $count times, $amount in all.';
+  }
+
+  @override
+  String recapNoteBiggest(String title, String amount, String percent) {
+    return 'The largest single entry was $title, $amount — $percent% of the month.';
+  }
+
+  @override
+  String get recapCommitLabel => 'Spoken for';
+
+  @override
+  String recapCommitPaid(String paid, String due) {
+    return '$paid of the $due committed each month went out.';
+  }
+
+  @override
+  String get recapCommitAllMet => 'Everything due was paid.';
+
+  @override
+  String get recapCommitStillRunning =>
+      'The month is still going, so nothing is late yet.';
+
+  @override
+  String get recapCommitMissedLabel => 'Not seen this month';
+
+  @override
+  String get recapCommitNone => 'No plans or repeating entries this month.';
+
+  @override
+  String get recapShareImage => 'Share as image';
+
+  @override
+  String get recapSharePdf => 'Share as PDF';
+
+  @override
+  String get recapSharing => 'Preparing…';
+
+  @override
+  String recapShareFailed(String error) {
+    return 'Couldn’t share the recap: $error';
+  }
+
+  @override
+  String get settingsRecapNotice => 'Monthly recap';
+
+  @override
+  String get settingsRecapNoticeBody =>
+      'A notification on the first of the month with the one you just finished.';
+
+  @override
+  String get recapNoticeTitle => 'Your month in review';
+
+  @override
+  String get recapNoticeBody =>
+      'Last month in one screen: what came in, where it went, and anything out of the ordinary.';
+
+  @override
+  String get receiptsLabel => 'Receipts';
+
+  @override
+  String get receiptAdd => 'Add a photo';
+
+  @override
+  String get receiptCamera => 'Take a photo';
+
+  @override
+  String get receiptGallery => 'Choose from gallery';
+
+  @override
+  String get receiptRemove => 'Remove this photo';
+
+  @override
+  String receiptFailed(String error) {
+    return 'Couldn’t add the photo: $error';
+  }
+
+  @override
+  String receiptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupPhotos(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos · $size',
+      one: '1 photo · $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsTransfers => 'Count transfers as spending';
+
+  @override
+  String get settingsTransfersLeftOut => 'Left out';
+
+  @override
+  String get settingsTransfersCounted => 'Counted';
+
+  @override
+  String get settingsTransfersTitle => 'Rows filed as Transfer';
+
+  @override
+  String get settingsTransfersBody =>
+      'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Left out, it is money moved; counted, it is money spent.';
+
+  @override
+  String get settingsTransfersOutOption => 'Money moved — leave it out';
+
+  @override
+  String get settingsTransfersInOption => 'Money spent — count it';
+
+  @override
+  String get insightsTransfersNoteCategory =>
+      'Entries filed as Transfer are left out too.';
+
+  @override
+  String get insightsTransfersNoteCounted =>
+      'Entries filed as Transfer are counted as spending.';
+
+  @override
   String get importReviewTitle => 'Review import';
 
   @override

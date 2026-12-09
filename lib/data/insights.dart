@@ -318,7 +318,7 @@ class Insights {
       (byDay[date.day] ??= []).add(entry);
       // Net flow keeps opening balances (they move the balance) but not
       // transfers, which only shift money between the user's accounts.
-      if (entry.isTransferLeg) continue;
+      if (entry.isMoneyMoved) continue;
       if (entry.type == TransactionType.cashIn) {
         inflow += entry.amount;
         if (!entry.isOpeningBalance) income += entry.amount;

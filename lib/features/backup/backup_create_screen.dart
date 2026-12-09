@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/app_info.dart';
 import '../../data/app_store.dart';
 import '../../data/backup.dart';
+import '../../data/receipts.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/pf.dart';
@@ -27,6 +28,27 @@ class _BackupCreateScreenState extends State<BackupCreateScreen> {
   bool show = false;
   bool busy = false;
   String? error;
+
+  /// What the receipt photos will add to the file. Measured once the
+  /// screen opens, so the size shown is the size saved.
+  int photoCount = 0;
+  int photoBytes = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final names = AppScope.read(context).claimedPhotos;
+      final bytes = await Receipts.bytesUsed(names);
+      if (mounted) {
+        setState(() {
+          photoCount = names.length;
+          photoBytes = bytes;
+        });
+      }
+    });
+  }
 
   late final fileName =
       'Paisa Flow ${dateText('yyyy-MM-dd', DateTime.now())}.pfbak';
@@ -57,7 +79,11 @@ class _BackupCreateScreenState extends State<BackupCreateScreen> {
     final store = AppScope.read(context);
     try {
       final bytes = await BackupCodec.encode(
-        store.snapshot(),
+        {
+          ...store.snapshot(),
+          // The photos travel with the entries that point at them.
+          'receipts': await Receipts.readAll(store.claimedPhotos),
+        },
         password: protect ? password.text : null,
         appVersion: appVersion,
       );
@@ -170,6 +196,11 @@ class _BackupCreateScreenState extends State<BackupCreateScreen> {
                           ].join(' · '),
                           style: pfText(12.5, weight: w700, color: c.sub),
                         ),
+                        if (photoCount > 0)
+                          Text(
+                            l.backupPhotos(photoCount, _size(photoBytes)),
+                            style: pfText(12.5, weight: w800, color: c.gold),
+                          ),
                       ],
                     ),
                   ),
@@ -345,4 +376,17 @@ class _Warning extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A byte count as people read it: "1.4 MB".
+String _size(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  const units = ['KB', 'MB', 'GB'];
+  var value = bytes / 1024;
+  var unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return '${value.toStringAsFixed(value >= 10 ? 0 : 1)} ${units[unit]}';
 }

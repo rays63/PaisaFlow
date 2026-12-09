@@ -9,11 +9,13 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../core/format.dart';
-import 'category_rules.dart' show ruleCategories;
-import 'description_cleaner.dart' show genericImportTitles;
+import 'category_rules.dart' show channelRules, ruleCategories, suggestCategory;
+import 'description_cleaner.dart' show genericImportTitles, merchantCategory;
 import 'models.dart';
 import 'money_manager_reader.dart';
 import 'plans.dart';
+import 'recap.dart';
+import 'receipts.dart';
 import 'split.dart';
 
 class AppScope extends InheritedNotifier<AppStore> {
@@ -124,10 +126,26 @@ class AppStore extends ChangeNotifier {
   /// Daily reminder time as minutes past midnight; null means off.
   int? reminderMinutes;
 
+  /// Whether the first of the month brings a notification with the month
+  /// just gone. Off until the user asks for it.
+  bool recapNotice = false;
+
+  /// Whether rows filed under "Transfer" count as money spent. They are
+  /// left out by default: a statement shows one side of a transfer, so
+  /// the importer names those rows rather than pairing them, and counting
+  /// them would read money that only moved as money gone.
+  /// See [transfersCountAsSpending], which is what the rest of the app
+  /// reads; this field is only where the answer is kept.
+  bool transfersAsSpending = false;
+
   /// Categories the user taught by correcting an imported entry, keyed by
   /// its cleaned title in lowercase; later imports of the same title start
   /// with that category.
   final Map<String, String> learnedCategories = {};
+
+  /// The last run of [applyRecategorise], so it can be undone in one tap.
+  /// Null once undone, or when nothing has been re-categorised yet.
+  RecategoriseRun? lastRecategorise;
 
   /// Monthly spending limits.
   final List<Budget> budgets = [];
@@ -221,6 +239,9 @@ class AppStore extends ChangeNotifier {
         _seed();
       }
     }
+    // Set here rather than in _decode, so reading a backup into a scratch
+    // store can't change how this phone reads its own entries.
+    transfersCountAsSpending = transfersAsSpending;
     _recalculateAll();
     isLoaded = true;
     await settlePlans();
@@ -309,6 +330,12 @@ class AppStore extends ChangeNotifier {
         28,
       );
       reminderMinutes = (data['reminderMinutes'] as num?)?.toInt();
+      recapNotice = data['recapNotice'] as bool? ?? false;
+      transfersAsSpending = data['transfersAsSpending'] as bool? ?? false;
+      lastRecategorise = switch (data['lastRecategorise']) {
+        final Map run => RecategoriseRun.fromJson(run.cast<String, Object?>()),
+        _ => null,
+      };
       onboarded = data['onboarded'] as bool? ?? true;
       if (books.isEmpty) _seed();
     }
@@ -363,6 +390,8 @@ class AppStore extends ChangeNotifier {
     'learnedCategories': learnedCategories,
     'monthStartDay': monthStartDay,
     'reminderMinutes': ?reminderMinutes,
+    'recapNotice': recapNotice,
+    'transfersAsSpending': transfersAsSpending,
     'budgets': budgets.map((item) => item.toJson()).toList(),
     'plans': plans.map((item) => item.toJson()).toList(),
     'profile': profile.toJson(),
@@ -372,6 +401,7 @@ class AppStore extends ChangeNotifier {
     'groups': groups.map((item) => item.toJson()).toList(),
     'bills': bills.map((item) => item.toJson()).toList(),
     'lastSplitBookId': lastSplitBookId,
+    'lastRecategorise': ?lastRecategorise?.toJson(),
   };
 
   Future<void> _commit() async {
@@ -1353,6 +1383,7 @@ class AppStore extends ChangeNotifier {
   /// Insights cards in the default order.
   static const insightsCards = [
     'charts',
+    'recap',
     'boxes',
     'commit',
     'places',
@@ -1582,10 +1613,20 @@ class AppStore extends ChangeNotifier {
     return days >= 30 ? days : null;
   }
 
+  /// Photos the backup carried, as file name → base64. Only ever set on a
+  /// scratch store read by [readBackupData]; the app's own photos live in
+  /// the receipts folder, not in what it saves to the phone.
+  Map<String, String> restoredPhotos = const {};
+
   /// Reads backup [data] into a scratch store so a bad file can't leave this
   /// one half-restored. Throws if the data can't be read.
-  static AppStore readBackupData(Map<String, Object?> data) =>
-      AppStore().._decode(jsonEncode(data));
+  static AppStore readBackupData(Map<String, Object?> data) => AppStore()
+    .._decode(jsonEncode(data))
+    ..restoredPhotos = {
+      for (final MapEntry(:key, :value)
+          in (data['receipts'] as Map? ?? const {}).entries)
+        '$key': '$value',
+    };
 
   /// What [other] would add to this phone when merged.
   ({int entries, int alreadyHere}) mergePreview(AppStore other) {
@@ -1598,8 +1639,11 @@ class AppStore extends ChangeNotifier {
   Future<void> restoreReplace(AppStore other) async {
     _decode(jsonEncode(other.snapshot()));
     onboarded = true;
+    // Replacing takes the file's answer on this too.
+    transfersCountAsSpending = transfersAsSpending;
     _recalculateAll();
     await _commit();
+    await Receipts.writeAll(other.restoredPhotos);
   }
 
   /// Adds what [other] has that this phone doesn't (matched by id); nothing
@@ -1642,6 +1686,8 @@ class AppStore extends ChangeNotifier {
     }
     _recalculateAll();
     await _commit();
+    // Merging keeps what is here, so only the file's photos are added.
+    await Receipts.writeAll(other.restoredPhotos);
     return transactions.length - before;
   }
 
@@ -1770,6 +1816,107 @@ class AppStore extends ChangeNotifier {
               e.occurredAt.isBefore(end),
         )
         .fold(0.0, (s, e) => s + e.amount);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Receipt photos
+  // ---------------------------------------------------------------------------
+
+  /// Every photo any entry still claims.
+  Set<String> get claimedPhotos => {
+    for (final entry in transactions) ...entry.photos,
+  };
+
+  /// Throws away photos in the folder that no entry claims any more.
+  Future<int> sweepPhotos() => Receipts.sweep(claimedPhotos);
+
+  // ---------------------------------------------------------------------------
+  // The month in review
+  // ---------------------------------------------------------------------------
+
+  /// The accounts a recap covers when none are named: every account in the
+  /// home currency, the way Insights opens.
+  Set<String> get homeCurrencyBooks => {
+    for (final book in books)
+      if (book.currency == defaultCurrency) book.id,
+  };
+
+  /// [month] read back: the figures, the movers, the places, the days, the
+  /// few unusual things, and how the month's commitments went.
+  ///
+  /// [scope] is the accounts to count, defaulting to the home currency's.
+  /// Every entry of those accounts is handed to [buildRecap], earlier
+  /// months included, because the recap is mostly a comparison.
+  MonthRecap monthRecap(DateTime month, {Set<String>? scope, DateTime? now}) {
+    final ids = scope ?? homeCurrencyBooks;
+    // One named account has its own currency and its own budgets; every
+    // other case is the home currency's, as Insights opens.
+    final only = scope != null && scope.length == 1 ? scope.first : null;
+    final currency = only == null
+        ? defaultCurrency
+        : bookById(only)?.currency ?? defaultCurrency;
+    final budgetScope = only == null ? 'currency:$currency' : 'account:$only';
+    return buildRecap(
+      entries: [
+        for (final entry in transactions)
+          if (ids.contains(entry.bookId)) entry,
+      ],
+      month: month,
+      currency: currency,
+      startDay: monthStartDay,
+      now: now,
+      budgets: [
+        for (final budget in budgetsFor(budgetScope))
+          RecapBudget(category: budget.category, amount: budget.amount),
+      ],
+      commitments: recapCommitments(month, scope: ids),
+    );
+  }
+
+  /// What the month owed and what turned up, one line per plan or repeat.
+  ///
+  /// A plan's payment is money arriving in the plan's account that month,
+  /// so a payment made by hand counts like a confirmed repeating one, the
+  /// way [planProgress] already counts it. A plain repeat is matched by
+  /// its own title in its own account.
+  List<RecapCommitment> recapCommitments(DateTime month, {Set<String>? scope}) {
+    final (start, end) = periodOf(month);
+    bool inMonth(LedgerTransaction entry) =>
+        !entry.occurredAt.isBefore(start) && entry.occurredAt.isBefore(end);
+    return [
+      for (final item in commitments(scope: scope).items)
+        RecapCommitment(
+          title: item.plan != null
+              ? (bookById(item.bookId ?? '')?.name ?? item.title)
+              : item.title,
+          due: item.monthly,
+          paid: transactions
+              .where(
+                (entry) =>
+                    entry.bookId == item.bookId &&
+                    !entry.valueUpdate &&
+                    !entry.isOpeningBalance &&
+                    inMonth(entry) &&
+                    (item.plan != null
+                        ? entry.type == TransactionType.cashIn
+                        : entry.title.trim().toLowerCase() ==
+                              item.title.trim().toLowerCase()),
+              )
+              .fold(0.0, (sum, entry) => sum + entry.amount),
+        ),
+    ];
+  }
+
+  Future<void> setRecapNotice(bool on) async {
+    recapNotice = on;
+    await _commit();
+  }
+
+  /// Counts rows filed under "Transfer" as spending again, or stops.
+  Future<void> setTransfersAsSpending(bool on) async {
+    transfersAsSpending = on;
+    transfersCountAsSpending = on;
+    await _commit();
   }
 
   Future<void> setReminderMinutes(int? minutes) async {
@@ -2229,6 +2376,8 @@ class AppStore extends ChangeNotifier {
     _touchBook(transaction.bookId);
     _recalculateAll();
     await _commit();
+    // The entry is gone, so its photos are nobody's.
+    if (transaction.photos.isNotEmpty) await sweepPhotos();
   }
 
   // ---------------------------------------------------------------------------
@@ -3003,6 +3152,142 @@ class AppStore extends ChangeNotifier {
     _recalculateAll();
     await persist();
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Re-categorising what was imported earlier
+  // ---------------------------------------------------------------------------
+
+  /// An entry a re-categorise pass may touch: one that came off a statement
+  /// or a file, still reads "Imported", and is money the user spent or
+  /// received rather than a transfer leg or a value update.
+  bool _isUnnamedImport(LedgerTransaction entry) =>
+      entry.importSource.isNotEmpty &&
+      !entry.isTransferLeg &&
+      !entry.valueUpdate &&
+      entry.category == 'Imported';
+
+  /// Imported entries no category has been read off yet.
+  int get unnamedImports => transactions.where(_isUnnamedImport).length;
+
+  /// Reads an already-imported entry's own words through today's rules, in
+  /// the order an import uses: what the user taught this title, then what
+  /// the money was for, then who it was paid to, then how it moved. The
+  /// bank's own wording is kept in the notes when the title was cleaned up,
+  /// so both are read, as they were on the way in.
+  String? _categoryFor(LedgerTransaction entry) {
+    final learned = learnedCategories[entry.title.toLowerCase().trim()];
+    if (learned != null && learned != 'Imported') return learned;
+    final raw = entry.notes.trim();
+    final text = raw.isEmpty ? entry.title : '$raw ${entry.title}';
+    return suggestCategory(text, entry.type) ??
+        merchantCategory(entry.title) ??
+        suggestCategory(text, entry.type, rules: channelRules);
+  }
+
+  /// What re-reading every imported entry would do, without touching
+  /// anything. Entries the user has already categorised are never in it:
+  /// only ones still reading "Imported" are read again, so a correction
+  /// stays a correction.
+  RecategorisePlan planRecategorise() {
+    final changes = <RecategoriseChange>[];
+    var unnamed = 0;
+    for (final entry in transactions) {
+      if (!_isUnnamedImport(entry)) continue;
+      final category = _categoryFor(entry);
+      if (category == null || category == 'Imported') {
+        unnamed++;
+        continue;
+      }
+      changes.add(RecategoriseChange(entry: entry, category: category));
+    }
+    changes.sort((a, b) => b.entry.occurredAt.compareTo(a.entry.occurredAt));
+    return RecategorisePlan(changes: changes, unnamed: unnamed);
+  }
+
+  /// Saves [plan]. Each entry it moves gets a line in its own history, and
+  /// the run is remembered so [undoRecategorise] can put it back.
+  ///
+  /// Categories join the picker on the same terms as an import's: one a
+  /// keyword rule names is the app's own word and is kept, while a shop
+  /// only guessed at off a statement has to turn up three times first.
+  Future<int> applyRecategorise(RecategorisePlan plan) async {
+    if (plan.changes.isEmpty) return 0;
+    final shopCount = <String, int>{};
+    for (final change in plan.changes) {
+      shopCount.update(change.category, (n) => n + 1, ifAbsent: () => 1);
+    }
+    final moved = <String, String>{};
+    final added = <String>[];
+    final now = DateTime.now();
+    for (final change in plan.changes) {
+      final index = transactions.indexWhere((t) => t.id == change.entry.id);
+      // The plan was made a moment ago; skip anything that moved since.
+      if (index == -1 || !_isUnnamedImport(transactions[index])) continue;
+      transactions[index] = transactions[index].copyWith(
+        category: change.category,
+        updatedAt: now,
+      );
+      moved[change.entry.id] = change.category;
+      _addLog(
+        change.entry.id,
+        'updated',
+        'Category Imported → ${change.category}',
+        code: 'category',
+        args: ['Imported', change.category],
+      );
+      _touchBook(transactions[index].bookId);
+      if (!categories.contains(change.category) &&
+          (ruleCategories.contains(change.category) ||
+              shopCount[change.category]! >= 3)) {
+        categories.add(change.category);
+        added.add(change.category);
+      }
+    }
+    if (moved.isEmpty) return 0;
+    lastRecategorise = RecategoriseRun(
+      at: now,
+      moved: moved,
+      addedCategories: added,
+    );
+    await persist();
+    notifyListeners();
+    return moved.length;
+  }
+
+  /// Puts the last run back: every entry it moved reads "Imported" again,
+  /// and the categories it added leave the picker if nothing else uses
+  /// them. An entry the user has categorised since is left as it is.
+  Future<int> undoRecategorise() async {
+    final run = lastRecategorise;
+    if (run == null) return 0;
+    final now = DateTime.now();
+    var put = 0;
+    for (final MapEntry(key: id, value: category) in run.moved.entries) {
+      final index = transactions.indexWhere((t) => t.id == id);
+      if (index == -1 || transactions[index].category != category) continue;
+      transactions[index] = transactions[index].copyWith(
+        category: 'Imported',
+        updatedAt: now,
+      );
+      _addLog(
+        id,
+        'updated',
+        'Category $category → Imported',
+        code: 'category',
+        args: [category, 'Imported'],
+      );
+      _touchBook(transactions[index].bookId);
+      put++;
+    }
+    for (final category in run.addedCategories) {
+      if (transactions.any((entry) => entry.category == category)) continue;
+      categories.remove(category);
+    }
+    lastRecategorise = null;
+    await persist();
+    notifyListeners();
+    return put;
   }
 
   LedgerTransaction _asTransferLeg(

@@ -53,6 +53,10 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Paisa Flow uses the camera so you can photograph a bill or receipt and keep it with the entry.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Paisa Flow needs your photos so you can attach a receipt you have already taken to an entry.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock Paisa Flow.</string>
 	<key>UISupportedInterfaceOrientations</key>

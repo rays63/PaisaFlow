@@ -157,6 +157,7 @@ class LedgerTransaction {
     this.valueUpdate = false,
     this.tags = const [],
     this.subcategory = '',
+    this.photos = const [],
   });
 
   final String id;
@@ -197,11 +198,26 @@ class LedgerTransaction {
   /// Optional second level under [category] ("Lunch" in Food › Lunch).
   final String subcategory;
 
+  /// Photos of the bill or slip, as file names in the app's receipts
+  /// folder. Never paths: the folder moves, the names don't.
+  final List<String> photos;
+
   /// "Food › Lunch", or just "Food".
   String get categoryLabel => subcategoryLabel(category, subcategory);
 
   /// One side of a transfer (not its fee).
   bool get isTransferLeg => transferId != null && !transferFee;
+
+  /// Money moved between accounts said by the category rather than by a
+  /// pairing. A statement only ever shows one side of a transfer, so the
+  /// importer names the row instead of pairing it — "IPS · Raymond
+  /// Maharjan", a load into a wallet, a deposit from another bank.
+  bool get isNamedTransfer => !isTransferLeg && category == 'Transfer';
+
+  /// Money moved rather than spent: a paired transfer leg, or — unless
+  /// the user says otherwise — a row filed under "Transfer".
+  bool get isMoneyMoved =>
+      isTransferLeg || (isNamedTransfer && !transfersCountAsSpending);
 
   /// The To side of a transfer; lists that span accounts show only the From
   /// side so each transfer appears once.
@@ -214,7 +230,7 @@ class LedgerTransaction {
 
   /// Whether the entry counts as income or spending in totals and charts.
   /// Transfers only move money between your own accounts.
-  bool get countsAsFlow => !isOpeningBalance && !isTransferLeg && !valueUpdate;
+  bool get countsAsFlow => !isOpeningBalance && !isMoneyMoved && !valueUpdate;
 
   LedgerTransaction copyWith({
     String? title,
@@ -233,6 +249,7 @@ class LedgerTransaction {
     String? importSource,
     List<String>? tags,
     String? subcategory,
+    List<String>? photos,
     String? transferId,
     bool? valueUpdate,
   }) {
@@ -259,6 +276,7 @@ class LedgerTransaction {
       valueUpdate: valueUpdate ?? this.valueUpdate,
       tags: tags ?? this.tags,
       subcategory: subcategory ?? this.subcategory,
+      photos: photos ?? this.photos,
     );
   }
 
@@ -285,6 +303,7 @@ class LedgerTransaction {
     if (valueUpdate) 'valueUpdate': true,
     if (tags.isNotEmpty) 'tags': tags,
     if (subcategory.isNotEmpty) 'subcategory': subcategory,
+    if (photos.isNotEmpty) 'photos': photos,
   };
 
   factory LedgerTransaction.fromJson(Map<String, Object?> json) {
@@ -318,6 +337,7 @@ class LedgerTransaction {
             name,
       ],
       subcategory: json['subcategory'] as String? ?? '',
+      photos: [for (final name in json['photos'] as List? ?? const []) '$name'],
     );
   }
 }
@@ -693,6 +713,18 @@ class UserProfile {
   );
 }
 
+/// Whether a row filed under "Transfer" counts as money spent.
+///
+/// A statement shows one side of a transfer, never both, so the importer
+/// can only name those rows — it cannot pair them. Left in, they read as
+/// spending and a third of a month can be money that only moved. The
+/// app leaves them out, and a setting puts them back for anyone who
+/// disagrees; [LedgerTransaction.isMoneyMoved] is what reads it, so one
+/// value covers every place the app adds income and spending up.
+/// [AppStore] owns it: it is set when the data loads and when the
+/// setting changes, and nowhere else.
+bool transfersCountAsSpending = false;
+
 /// One line of an entry's edit history.
 ///
 /// [details] is an English sentence kept for older data and exports; [code]
@@ -764,6 +796,79 @@ class ImportPreview {
   /// the user's words rather than a guess, so saving the import keeps
   /// every one of them, however few rows carry it.
   final Set<String> fileCategories;
+}
+
+/// One already-imported entry the re-categorise pass would move out of
+/// "Imported", and the category today's rules read off its own words.
+class RecategoriseChange {
+  const RecategoriseChange({required this.entry, required this.category});
+
+  final LedgerTransaction entry;
+  final String category;
+}
+
+/// What re-reading the already-imported entries through today's rules would
+/// do. Nothing is saved until the user says so.
+class RecategorisePlan {
+  const RecategorisePlan({required this.changes, required this.unnamed});
+
+  final List<RecategoriseChange> changes;
+
+  /// Entries still reading "Imported" that no rule names either, so they
+  /// stay as they are.
+  final int unnamed;
+
+  bool get isEmpty => changes.isEmpty;
+
+  /// How many entries move into each category, the biggest first.
+  List<MapEntry<String, int>> get byCategory {
+    final counts = <String, int>{};
+    for (final change in changes) {
+      counts.update(change.category, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return counts.entries.toList()..sort((a, b) {
+      final size = b.value.compareTo(a.value);
+      return size != 0 ? size : a.key.compareTo(b.key);
+    });
+  }
+}
+
+/// The last re-categorise run, kept so one tap can put it back.
+class RecategoriseRun {
+  const RecategoriseRun({
+    required this.at,
+    required this.moved,
+    required this.addedCategories,
+  });
+
+  final DateTime at;
+
+  /// Entry id → the category the run moved it to. An entry the user has
+  /// changed since is left alone when the run is undone.
+  final Map<String, String> moved;
+
+  /// Categories the run added to the picker, taken out again on undo.
+  final List<String> addedCategories;
+
+  Map<String, Object?> toJson() => {
+    'at': at.toIso8601String(),
+    'moved': moved,
+    'addedCategories': addedCategories,
+  };
+
+  factory RecategoriseRun.fromJson(Map<String, Object?> json) =>
+      RecategoriseRun(
+        at: DateTime.tryParse(json['at'] as String? ?? '') ?? DateTime.now(),
+        moved: {
+          for (final MapEntry(:key, :value)
+              in (json['moved'] as Map? ?? const {}).entries)
+            '$key': '$value',
+        },
+        addedCategories: [
+          for (final name in json['addedCategories'] as List? ?? const [])
+            '$name',
+        ],
+      );
 }
 
 /// One statement file read by the parser, not yet compared with a book.

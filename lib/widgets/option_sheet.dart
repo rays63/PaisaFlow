@@ -39,6 +39,7 @@ Future<T?> showOptionSheet<T>(
   required String title,
   required List<SheetOption<T>> Function() options,
   required T? selected,
+  String? message,
   EditableList? editable,
   bool startInManage = false,
 }) {
@@ -48,6 +49,7 @@ Future<T?> showOptionSheet<T>(
     useSafeArea: true,
     builder: (_) => _OptionSheet<T>(
       title: title,
+      message: message,
       options: options,
       selected: selected,
       editable: editable,
@@ -59,6 +61,7 @@ Future<T?> showOptionSheet<T>(
 class _OptionSheet<T> extends StatefulWidget {
   const _OptionSheet({
     required this.title,
+    required this.message,
     required this.options,
     required this.selected,
     required this.editable,
@@ -66,6 +69,9 @@ class _OptionSheet<T> extends StatefulWidget {
   });
 
   final String title;
+
+  /// A sentence under the title, for a choice that needs explaining.
+  final String? message;
   final List<SheetOption<T>> Function() options;
   final T? selected;
   final EditableList? editable;
@@ -149,6 +155,20 @@ class _OptionSheetState<T> extends State<_OptionSheet<T>> {
                   ],
                 ),
               ),
+              if (widget.message != null && !manage) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    widget.message!,
+                    style: pfText(
+                      13.5,
+                      weight: w700,
+                      color: c.sub,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 6),
               if (!manage)
                 for (final option in widget.options())

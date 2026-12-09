@@ -72,6 +72,50 @@ class Reminder {
     }
   }
 
+  /// Turns the monthly recap notification on or off: one notification at
+  /// 9 AM on the first of every month, pointing at the month just gone.
+  ///
+  /// It repeats on its own, so the wording can name no particular month;
+  /// [syncRecap] runs on every app start like [sync], so a new language
+  /// or a schedule the phone cleared is picked up.
+  static Future<void> syncRecap(
+    bool on, {
+    required String title,
+    required String body,
+  }) async {
+    if (!await _init()) return;
+    try {
+      await _plugin.cancel(id: 2);
+      if (!on) return;
+      final now = tz.TZDateTime.from(DateTime.now(), tz.local);
+      var at = tz.TZDateTime(tz.local, now.year, now.month, 1, 9);
+      if (!at.isAfter(now)) {
+        at = tz.TZDateTime(tz.local, now.year, now.month + 1, 1, 9);
+      }
+      await _plugin.zonedSchedule(
+        id: 2,
+        title: title,
+        body: body,
+        scheduledDate: at,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'monthly_recap',
+            'Monthly recap',
+            channelDescription:
+                'The month just gone, in one screen, on the first.',
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
+      );
+    } catch (error) {
+      debugPrint('Monthly recap not scheduled: $error');
+    }
+  }
+
   /// Schedules (or clears, for null [minutes]) the daily reminder at
   /// [minutes] past midnight, worded with [title] and [body].
   static Future<void> sync(

@@ -8,6 +8,7 @@ import '../../data/app_store.dart';
 import '../../data/models.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/receipts.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/tags.dart';
 import '../split/group_screen.dart';
@@ -332,6 +333,15 @@ class EntryDetailScreen extends StatelessWidget {
                   );
                 },
               ),
+            ],
+            if (entry.photos.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              PfSectionLabel(
+                l.receiptsLabel,
+                trailing: l.receiptCount(entry.photos.length),
+              ),
+              const SizedBox(height: 10),
+              ReceiptStrip(photos: entry.photos),
             ],
             const SizedBox(height: 16),
             Padding(

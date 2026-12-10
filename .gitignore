@@ -92,5 +92,6 @@ app.*.symbols
 # Localisation merge lock (tooling)
 lib/l10n/.arb.lock
 
-# Personal notes
+# Personal notes and release scratch
 pr.md
+/store_listing/release_notes.md

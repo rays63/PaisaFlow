@@ -6,6 +6,8 @@
 /// and both land in one balance per person.
 library;
 
+import '../core/calendar.dart';
+
 /// The category every ledger entry a loan creates is filed under, so the
 /// money reads as moved rather than spent or earned.
 const lendingCategory = 'Lending';
@@ -129,11 +131,7 @@ class Loan {
     final due = dueOn;
     if (due == null) return null;
     final today = now ?? DateTime.now();
-    return DateTime(
-      due.year,
-      due.month,
-      due.day,
-    ).difference(DateTime(today.year, today.month, today.day)).inDays;
+    return daysBetween(today, due);
   }
 
   Loan copyWith({

@@ -3,7 +3,8 @@ import 'package:nepali_utils/nepali_utils.dart';
 
 import 'calendar.dart';
 
-export 'calendar.dart' show AppCalendar, Cal, appCalendar, inBikramSambat;
+export 'calendar.dart'
+    show AppCalendar, Cal, appCalendar, daysBetween, inBikramSambat;
 
 /// Currencies a book can be kept in. Order is the order shown in pickers.
 class Currency {
@@ -117,7 +118,7 @@ String dateText(String pattern, DateTime date) {
       NepaliDateFormat(
         _bsPattern(pattern),
         english ? Language.english : Language.nepali,
-      ).format(date.toNepaliDateTime()),
+      ).format(bsOf(date)),
     );
     // `nepali_utils` writes "4:05 pm"; the rest of the app writes "4:05 PM".
     return english

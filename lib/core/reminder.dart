@@ -136,7 +136,18 @@ class Reminder {
         minutes ~/ 60,
         minutes % 60,
       );
-      if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+      // Tomorrow at the same clock time, which a day's duration would miss
+      // by an hour either side of a daylight-saving change.
+      if (!at.isAfter(now)) {
+        at = tz.TZDateTime(
+          tz.local,
+          now.year,
+          now.month,
+          now.day + 1,
+          minutes ~/ 60,
+          minutes % 60,
+        );
+      }
       await _plugin.zonedSchedule(
         id: 1,
         title: title,

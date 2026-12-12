@@ -729,7 +729,10 @@ class ImportParser {
     if (value == null || value < 20000 || value > 60000) return null;
     final days = value.floor();
     final time = ((value - days) * Duration.millisecondsPerDay).round();
-    return DateTime(1899, 12, 30).add(Duration(days: days, milliseconds: time));
+    // Counted as calendar days, not as 24-hour blocks: adding a duration
+    // across a daylight-saving change would land an hour either side of
+    // midnight, and a statement row would be filed on the wrong day.
+    return DateTime(1899, 12, 30 + days, 0, 0, 0, time);
   }
 
   static double? _statementAmount(String token) {

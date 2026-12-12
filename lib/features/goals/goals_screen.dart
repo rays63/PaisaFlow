@@ -14,7 +14,7 @@ import 'goal_form_screen.dart';
 
 String deadlineLabel(AppLocalizations l, DateTime? deadline, {DateTime? now}) {
   if (deadline == null) return l.goalNoDeadline;
-  final soon = deadline.difference(now ?? DateTime.now()).inDays < 60;
+  final soon = daysBetween(now ?? DateTime.now(), deadline) < 60;
   return l.goalDeadlineBy(dateText(soon ? 'd MMM y' : 'MMM y', deadline));
 }
 

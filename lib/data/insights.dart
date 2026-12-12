@@ -228,11 +228,11 @@ class Insights {
     final start = Cal.dayOf(month, startDay);
     final end = Cal.dayOf(Cal.addMonths(month, 1), startDay);
     final previous = Cal.addMonths(month, -1);
-    final days = end.difference(start).inDays;
-    final lastDays = start.difference(Cal.dayOf(previous, startDay)).inDays;
+    final days = daysBetween(start, end);
+    final lastDays = daysBetween(Cal.dayOf(previous, startDay), start);
     final current = _inMonth(now, month);
     final through = current
-        ? now.difference(start).inDays + 1
+        ? daysBetween(start, now) + 1
         : (start.isAfter(now) ? 0 : days);
     List<double> cumulative(DateTime m, int length) {
       final from = Cal.dayOf(m, startDay);
@@ -243,7 +243,7 @@ class Insights {
             !_inMonth(e.occurredAt, m)) {
           continue;
         }
-        final day = e.occurredAt.difference(from).inDays;
+        final day = daysBetween(from, e.occurredAt);
         if (day >= 0 && day < length) daily[day] += e.amount;
       }
       var run = 0.0;
@@ -402,7 +402,7 @@ class Insights {
     }
     // Longer than eight years: whole years, as many as it takes.
     if (edges == null) {
-      final years = (end.difference(start).inDays / 365).ceil();
+      final years = (daysBetween(start, end) / 365).ceil();
       every = 12 * (years / _maxBars).ceil();
       edges = edgesFor(2, every) ?? [start, end];
     }

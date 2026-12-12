@@ -158,6 +158,158 @@ class PfHeader extends StatelessWidget {
 }
 
 /// Rounded card surface.
+/// A number with a minus and a plus, for a count the user sets rather
+/// than picks off a list. The number itself can be tapped to type one,
+/// so going from 6 to 48 isn't forty-two taps.
+class PfStepper extends StatelessWidget {
+  const PfStepper({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.unit,
+    this.min = 1,
+    this.max = 120,
+    this.lessHint,
+    this.moreHint,
+  });
+
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  /// What the number counts, written out: "months".
+  final String unit;
+  final int min;
+  final int max;
+
+  /// Read out by a screen reader on the two buttons.
+  final String? lessHint;
+  final String? moreHint;
+
+  Future<void> _type(BuildContext context) async {
+    final typed = await showDialog<int>(
+      context: context,
+      builder: (_) => _StepperInput(value: value, min: min, max: max),
+    );
+    if (typed != null) onChanged(typed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pf;
+    Widget button(IconData icon, String? hint, VoidCallback? onTap) =>
+        Semantics(
+          button: true,
+          label: hint,
+          child: Material(
+            color: onTap == null ? c.card2 : c.soft,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: SizedBox(
+                width: 36,
+                height: 36,
+                child: Icon(
+                  icon,
+                  size: 17,
+                  color: onTap == null ? c.mute : c.cashIn,
+                ),
+              ),
+            ),
+          ),
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        button(
+          LucideIcons.minus,
+          lessHint,
+          value > min ? () => onChanged(value - 1) : null,
+        ),
+        Flexible(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => _type(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              child: Text(
+                '$value $unit',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: pfText(15.5, weight: w900),
+              ),
+            ),
+          ),
+        ),
+        button(
+          LucideIcons.plus,
+          moreHint,
+          value < max ? () => onChanged(value + 1) : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// Typing a number straight in, for when tapping would take all day.
+class _StepperInput extends StatefulWidget {
+  const _StepperInput({
+    required this.value,
+    required this.min,
+    required this.max,
+  });
+
+  final int value;
+  final int min;
+  final int max;
+
+  @override
+  State<_StepperInput> createState() => _StepperInputState();
+}
+
+class _StepperInputState extends State<_StepperInput> {
+  late final field = TextEditingController(text: '${widget.value}');
+
+  @override
+  void dispose() {
+    field.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final typed = int.tryParse(field.text.trim());
+    Navigator.pop(context, typed?.clamp(widget.min, widget.max));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pf;
+    final l = context.l10n;
+    return AlertDialog(
+      content: TextField(
+        controller: field,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        onSubmitted: (_) => _done(),
+        style: pfText(28, weight: w900, color: c.ink),
+        decoration: const InputDecoration(border: InputBorder.none),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel, style: pfText(14, color: c.sub)),
+        ),
+        TextButton(
+          onPressed: _done,
+          child: Text(l.done, style: pfText(14, color: c.cashIn)),
+        ),
+      ],
+    );
+  }
+}
+
 class PfCard extends StatelessWidget {
   const PfCard({
     super.key,
@@ -718,6 +870,7 @@ class PfNote extends StatelessWidget {
     required this.text,
     this.title,
     this.green = false,
+    this.alert = false,
   });
 
   final IconData icon;
@@ -725,14 +878,17 @@ class PfNote extends StatelessWidget {
   final String? title;
   final bool green;
 
+  /// Red: something needs attention, not just explaining.
+  final bool alert;
+
   @override
   Widget build(BuildContext context) {
     final c = context.pf;
-    final fg = green ? c.cashIn : c.blue;
+    final fg = alert ? c.cashOut : (green ? c.cashIn : c.blue);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: green ? c.soft : c.blueSoft,
+        color: alert ? c.outSoft : (green ? c.soft : c.blueSoft),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(

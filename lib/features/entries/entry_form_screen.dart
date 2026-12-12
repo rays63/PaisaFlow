@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/amount_input.dart';
@@ -13,6 +12,7 @@ import '../../widgets/category_icons.dart';
 import '../../widgets/entry_kind_toggle.dart';
 import '../../widgets/option_sheet.dart';
 import '../../widgets/discard_guard.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/pf.dart';
 import '../../data/receipts.dart';
 import '../../widgets/receipts.dart';
@@ -31,6 +31,7 @@ class EntryFormScreen extends StatefulWidget {
     this.initialNotes = '',
     this.initialWhen,
     this.template,
+    this.openCamera = false,
   });
 
   final String bookId;
@@ -39,6 +40,10 @@ class EntryFormScreen extends StatefulWidget {
 
   /// Starts the form filled from a template.
   final EntryTemplate? template;
+
+  /// Opens the camera as soon as the form appears, for the "Scan a bill"
+  /// shortcut under the app icon.
+  final bool openCamera;
 
   /// Carried over when switching here from the transfer form.
   final String initialAmount;
@@ -55,9 +60,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       widget.existing?.type ?? widget.template?.type ?? widget.type;
   late final amount = TextEditingController(
     text: widget.existing != null
-        ? _plain(widget.existing!.amount)
+        ? plainAmount(widget.existing!.amount)
         : widget.template != null
-        ? _plain(widget.template!.amount)
+        ? plainAmount(widget.template!.amount)
         : widget.initialAmount,
   );
   late final title = TextEditingController(
@@ -92,12 +97,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   bool get editing => widget.existing != null;
   bool get isIn => type == TransactionType.cashIn;
 
-  static String _plain(double value) => groupDigits(
-    value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(2),
-  );
-
   static String? _goal(String? id) => id == null || id.isEmpty ? null : id;
 
   String _defaultCategory(TransactionType value) {
@@ -121,7 +120,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     setState(() {
       if (store.bookById(template.bookId) != null) bookId = template.bookId;
       type = template.type;
-      amount.text = _plain(template.amount);
+      amount.text = plainAmount(template.amount);
       title.text = template.title;
       category = template.category;
       subcategory = template.subcategory;
@@ -202,11 +201,11 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   }
 
   Future<void> _pickWhen() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: when,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+    final date = await pickDate(
+      context,
+      initial: when,
+      first: DateTime(2000),
+      last: DateTime.now().add(const Duration(days: 365)),
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
@@ -616,6 +615,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 8),
               ReceiptStrip(
                 photos: photos,
+                openCameraAtOnce: widget.openCamera,
                 onChanged: (value) => setState(() => photos = value),
               ),
               const SizedBox(height: 16),
@@ -687,9 +687,7 @@ String entryWhenLabel(AppLocalizations l, DateTime value) {
   final now = DateTime.now();
   final day = sameDay(value, now)
       ? l.entryWhenToday(dateText('d MMM', value))
-      : DateFormat(
-          value.year == now.year ? 'EEE, d MMM' : 'd MMM y',
-        ).format(value);
+      : dateText(value.year == now.year ? 'EEE, d MMM' : 'd MMM y', value);
   return '$day · ${timeLabel(value)}';
 }
 

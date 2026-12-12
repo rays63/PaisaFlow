@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paisa Flow talks to exactly one thing over the network: the other phone,
+  during "Move to a new phone". That is a plain HTTP server running inside
+  the app on the local Wi-Fi, reached by its IP address, so it has no
+  certificate to present and cleartext has to be allowed for it.
+
+  There is nothing else to secure: no server of ours, no analytics, no
+  sync, no ads. The file that travels is sealed with AES-256-GCM under a
+  key that exists only in the QR code on the other phone's screen.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

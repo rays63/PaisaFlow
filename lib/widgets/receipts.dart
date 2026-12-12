@@ -13,13 +13,22 @@ import 'pf.dart';
 /// A row of receipt thumbnails. Tapping one opens it full-screen; with
 /// [onChanged] there is an add button too, and a photo can be removed.
 class ReceiptStrip extends StatefulWidget {
-  const ReceiptStrip({super.key, required this.photos, this.onChanged});
+  const ReceiptStrip({
+    super.key,
+    required this.photos,
+    this.onChanged,
+    this.openCameraAtOnce = false,
+  });
 
   /// File names in the receipts folder.
   final List<String> photos;
 
   /// Null makes the strip read-only (an entry's detail page).
   final ValueChanged<List<String>>? onChanged;
+
+  /// Opens the camera the moment the form appears, for the "Scan a bill"
+  /// shortcut: the point of it is not having to tap twice.
+  final bool openCameraAtOnce;
 
   @override
   State<ReceiptStrip> createState() => _ReceiptStripState();
@@ -30,18 +39,38 @@ const _thumb = 78.0;
 class _ReceiptStripState extends State<ReceiptStrip> {
   bool busy = false;
 
-  Future<void> _add() async {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openCameraAtOnce && widget.onChanged != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _add(straightToCamera: true);
+      });
+    }
+  }
+
+  Future<void> _add({bool straightToCamera = false}) async {
     if (busy) return;
     final l = context.l10n;
-    final source = await showOptionSheet<ImageSource>(
-      context,
-      title: l.receiptAdd,
-      selected: null,
-      options: () => [
-        SheetOption(ImageSource.camera, l.receiptCamera, LucideIcons.camera),
-        SheetOption(ImageSource.gallery, l.receiptGallery, LucideIcons.image),
-      ],
-    );
+    final source = straightToCamera
+        ? ImageSource.camera
+        : await showOptionSheet<ImageSource>(
+            context,
+            title: l.receiptAdd,
+            selected: null,
+            options: () => [
+              SheetOption(
+                ImageSource.camera,
+                l.receiptCamera,
+                LucideIcons.camera,
+              ),
+              SheetOption(
+                ImageSource.gallery,
+                l.receiptGallery,
+                LucideIcons.image,
+              ),
+            ],
+          );
     if (source == null || !mounted) return;
     setState(() => busy = true);
     try {

@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
@@ -16,9 +15,7 @@ import 'goal_form_screen.dart';
 String deadlineLabel(AppLocalizations l, DateTime? deadline, {DateTime? now}) {
   if (deadline == null) return l.goalNoDeadline;
   final soon = deadline.difference(now ?? DateTime.now()).inDays < 60;
-  return l.goalDeadlineBy(
-    DateFormat(soon ? 'd MMM y' : 'MMM y').format(deadline),
-  );
+  return l.goalDeadlineBy(dateText(soon ? 'd MMM y' : 'MMM y', deadline));
 }
 
 class GoalsScreen extends StatelessWidget {

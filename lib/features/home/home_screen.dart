@@ -3,6 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
 import '../../app/shell.dart';
+import '../split/split_screen.dart';
+import 'safe_to_spend.dart';
 import '../../core/format.dart';
 import '../../data/app_store.dart';
 import '../../data/models.dart';
@@ -94,6 +96,20 @@ class HomeScreen extends StatelessWidget {
           _TypePrompt(count: store.untypedBooks.length, store: store),
           const SizedBox(height: 18),
         ],
+        Builder(
+          builder: (context) {
+            final allowance = store.allowance();
+            if (allowance.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: SafeToSpendCard(allowance: allowance),
+            );
+          },
+        ),
+        if (store.lending().overdue.isNotEmpty) ...[
+          _OverdueLoans(count: store.lending().overdue.length),
+          const SizedBox(height: 18),
+        ],
         // Same height side by side, whichever card has more content.
         IntrinsicHeight(
           child: Row(
@@ -109,6 +125,29 @@ class HomeScreen extends StatelessWidget {
         _RecentActivity(store: store),
         const SizedBox(height: 24),
       ],
+    );
+  }
+}
+
+/// "2 loans are overdue" — tapping it opens the Split tab on Lending.
+class _OverdueLoans extends StatelessWidget {
+  const _OverdueLoans({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () {
+        splitSection.value = SplitSection.lending;
+        ShellScope.go(context, ShellTab.split);
+      },
+      child: PfNote(
+        icon: LucideIcons.triangleAlert,
+        alert: true,
+        text: context.l10n.lendingOverdueCount(count),
+      ),
     );
   }
 }

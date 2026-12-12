@@ -18,31 +18,48 @@ import '../reports/report_screen.dart';
 import 'value_update_sheet.dart';
 
 enum DateRange {
-  today('Today'),
-  week('Last 7 days'),
-  month('This month'),
-  all('All time');
-
-  const DateRange(this.label);
+  today,
+  week,
+  month,
+  fiscalYear,
+  all;
 
   /// English label for data and exports; use [localizedLabel] in the UI.
-  final String label;
+  String get label => switch (this) {
+    DateRange.today => 'Today',
+    DateRange.week => 'Last 7 days',
+    DateRange.month => 'This month',
+    DateRange.fiscalYear => 'Fiscal year ${Cal.fiscalLabel(DateTime.now())}',
+    DateRange.all => 'All time',
+  };
 
   String localizedLabel(AppLocalizations l) => switch (this) {
     DateRange.today => l.today,
     DateRange.week => l.ledgerRangeWeek,
     DateRange.month => l.ledgerRangeMonth,
+    DateRange.fiscalYear => l.ledgerRangeFiscal(
+      Cal.fiscalLabel(DateTime.now()),
+    ),
     DateRange.all => l.ledgerRangeAll,
   };
 
   bool contains(DateTime date, DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
-    return switch (this) {
-      DateRange.today => sameDay(date, now),
-      DateRange.week => !date.isBefore(today.subtract(const Duration(days: 6))),
-      DateRange.month => date.year == now.year && date.month == now.month,
-      DateRange.all => true,
-    };
+    switch (this) {
+      case DateRange.today:
+        return sameDay(date, now);
+      case DateRange.week:
+        return !date.isBefore(today.subtract(const Duration(days: 6)));
+      case DateRange.month:
+        return Cal.month(date) == Cal.month(now);
+      case DateRange.fiscalYear:
+        // Shrawan to Asar, whichever calendar is on screen: Nepal's
+        // financial year is a Bikram Sambat one either way.
+        final (from, until) = Cal.fiscalYear(now);
+        return !date.isBefore(from) && date.isBefore(until);
+      case DateRange.all:
+        return true;
+    }
   }
 }
 

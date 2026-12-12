@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
 import '../../core/app_info.dart';
+import '../../core/calendar.dart';
 import '../../data/app_store.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
@@ -11,6 +12,7 @@ import '../../widgets/option_sheet.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/store_sheets.dart';
 import '../backup/backup_screen.dart';
+import '../import/column_maps_screen.dart';
 import '../import/money_manager_screen.dart';
 import '../import/recategorise_screen.dart';
 import '../budgets/budgets_screen.dart';
@@ -144,6 +146,49 @@ class SettingsScreen extends StatelessWidget {
                       if (picked != null) {
                         await store.setDefaultCurrency(picked);
                       }
+                    },
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
+                    icon: LucideIcons.tableProperties,
+                    label: l.settingsColumnMaps,
+                    value: l.settingsItemCount(store.columnMaps.length),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ColumnMapsScreen(),
+                      ),
+                    ),
+                  ),
+                  const PfDivider(),
+                  _SettingsRow(
+                    icon: LucideIcons.calendarDays,
+                    label: l.settingsCalendar,
+                    value: store.calendar == AppCalendar.bikramSambat
+                        ? l.settingsCalendarBs
+                        : l.settingsCalendarGregorian,
+                    chevron: false,
+                    onTap: () async {
+                      final picked = await showOptionSheet<AppCalendar>(
+                        context,
+                        title: l.settingsCalendarTitle,
+                        message: l.settingsCalendarHint,
+                        selected: store.calendar,
+                        options: () => [
+                          SheetOption(
+                            AppCalendar.gregorian,
+                            l.settingsCalendarGregorian,
+                            LucideIcons.calendarDays,
+                            subtitle: l.settingsCalendarGregorianNote,
+                          ),
+                          SheetOption(
+                            AppCalendar.bikramSambat,
+                            l.settingsCalendarBs,
+                            LucideIcons.calendarDays,
+                            subtitle: l.settingsCalendarBsNote,
+                          ),
+                        ],
+                      );
+                      if (picked != null) await store.setCalendar(picked);
                     },
                   ),
                   const PfDivider(),

@@ -1244,6 +1244,12 @@ abstract class AppLocalizations {
   /// **'This month'**
   String get ledgerRangeMonth;
 
+  /// No description provided for @ledgerRangeFiscal.
+  ///
+  /// In en, this message translates to:
+  /// **'FY {year}'**
+  String ledgerRangeFiscal(String year);
+
   /// No description provided for @ledgerRangeAll.
   ///
   /// In en, this message translates to:
@@ -2117,13 +2123,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTransfersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Rows filed as Transfer'**
+  /// **'Rows filed as Transfer or Lending'**
   String get settingsTransfersTitle;
 
   /// No description provided for @settingsTransfersBody.
   ///
   /// In en, this message translates to:
-  /// **'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Left out, it is money moved; counted, it is money spent.'**
+  /// **'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Lending is the same shape: handing a friend Rs 5,000 empties your pocket but not your books. Left out, both are money moved; counted, both are money spent.'**
   String get settingsTransfersBody;
 
   /// No description provided for @settingsTransfersOutOption.
@@ -2623,6 +2629,48 @@ abstract class AppLocalizations {
   /// **'Count a month from day…'**
   String get settingsMonthStartTitle;
 
+  /// No description provided for @settingsCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get settingsCalendar;
+
+  /// No description provided for @settingsCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the months in…'**
+  String get settingsCalendarTitle;
+
+  /// No description provided for @settingsCalendarGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian'**
+  String get settingsCalendarGregorian;
+
+  /// No description provided for @settingsCalendarGregorianNote.
+  ///
+  /// In en, this message translates to:
+  /// **'January to December'**
+  String get settingsCalendarGregorianNote;
+
+  /// No description provided for @settingsCalendarBs.
+  ///
+  /// In en, this message translates to:
+  /// **'Bikram Sambat'**
+  String get settingsCalendarBs;
+
+  /// No description provided for @settingsCalendarBsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Baisakh to Chaitra'**
+  String get settingsCalendarBsNote;
+
+  /// No description provided for @settingsCalendarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates are only read differently. Nothing stored changes, and backups and exports stay the same.'**
+  String get settingsCalendarHint;
+
   /// No description provided for @settingsDefaultCurrency.
   ///
   /// In en, this message translates to:
@@ -3085,12 +3133,6 @@ abstract class AppLocalizations {
   /// **'Enter a 10-digit mobile number starting with 9'**
   String get profilePhoneRule;
 
-  /// No description provided for @goalDeadlineOneYear.
-  ///
-  /// In en, this message translates to:
-  /// **'1 year'**
-  String get goalDeadlineOneYear;
-
   /// No description provided for @reportFieldsHint.
   ///
   /// In en, this message translates to:
@@ -3109,11 +3151,11 @@ abstract class AppLocalizations {
   /// **'30D'**
   String get insightsRange30d;
 
-  /// No description provided for @insightsRange3m.
+  /// No description provided for @insightsRangeQuarter.
   ///
   /// In en, this message translates to:
   /// **'3M'**
-  String get insightsRange3m;
+  String get insightsRangeQuarter;
 
   /// No description provided for @insightsRange1y.
   ///
@@ -6438,6 +6480,948 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A few of them, so you can check they read right:'**
   String get mmSample;
+
+  /// No description provided for @lending.
+  ///
+  /// In en, this message translates to:
+  /// **'Lending'**
+  String get lending;
+
+  /// No description provided for @lendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent & borrowed'**
+  String get lendingTitle;
+
+  /// No description provided for @lendingNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing out on loan'**
+  String get lendingNoneTitle;
+
+  /// No description provided for @lendingNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you lend a friend, or borrow from one, is not a bill to split — it is yours to get back. Keep it here and the app will remember who, how much, and by when.'**
+  String get lendingNoneBody;
+
+  /// No description provided for @lendingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Lend or borrow'**
+  String get lendingNew;
+
+  /// No description provided for @lendingLent.
+  ///
+  /// In en, this message translates to:
+  /// **'I lent'**
+  String get lendingLent;
+
+  /// No description provided for @lendingBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'I borrowed'**
+  String get lendingBorrowed;
+
+  /// No description provided for @lendingLentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent to {name}'**
+  String lendingLentTo(String name);
+
+  /// No description provided for @lendingBorrowedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed from {name}'**
+  String lendingBorrowedFrom(String name);
+
+  /// No description provided for @lendingWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get lendingWho;
+
+  /// No description provided for @lendingWhoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who this is with.'**
+  String get lendingWhoRequired;
+
+  /// No description provided for @lendingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'How much'**
+  String get lendingAmount;
+
+  /// No description provided for @lendingAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount.'**
+  String get lendingAmountRequired;
+
+  /// No description provided for @lendingWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get lendingWhen;
+
+  /// No description provided for @lendingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due back'**
+  String get lendingDue;
+
+  /// No description provided for @lendingNoDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get lendingNoDue;
+
+  /// No description provided for @lendingClearDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the date'**
+  String get lendingClearDue;
+
+  /// No description provided for @lendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What for'**
+  String get lendingNote;
+
+  /// No description provided for @lendingNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital bill, scooter repair…'**
+  String get lendingNoteHint;
+
+  /// No description provided for @lendingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get lendingSave;
+
+  /// No description provided for @lendingSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get lendingSavedToast;
+
+  /// No description provided for @lendingOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Still out'**
+  String get lendingOutstanding;
+
+  /// No description provided for @lendingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String lendingOf(String total);
+
+  /// No description provided for @lendingRepaidSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} back so far'**
+  String lendingRepaidSoFar(String amount);
+
+  /// No description provided for @lendingSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get lendingSettled;
+
+  /// No description provided for @lendingWrittenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off'**
+  String get lendingWrittenOff;
+
+  /// No description provided for @lendingOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day late} other{{days} days late}}'**
+  String lendingOverdue(int days);
+
+  /// No description provided for @lendingDueIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Due today} =1{Due tomorrow} other{Due in {days} days}}'**
+  String lendingDueIn(int days);
+
+  /// No description provided for @lendingDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String lendingDueOn(String date);
+
+  /// No description provided for @lendingRecordRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a repayment'**
+  String get lendingRecordRepayment;
+
+  /// No description provided for @lendingRepaymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} pays you back'**
+  String lendingRepaymentFrom(String name);
+
+  /// No description provided for @lendingRepaymentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {name} back'**
+  String lendingRepaymentTo(String name);
+
+  /// No description provided for @lendingRepayAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All of it · {amount}'**
+  String lendingRepayAll(String amount);
+
+  /// No description provided for @lendingRepayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back'**
+  String get lendingRepayments;
+
+  /// No description provided for @lendingRepaymentRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this off the record'**
+  String get lendingRepaymentRemove;
+
+  /// No description provided for @lendingRepaymentRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Repayment removed'**
+  String get lendingRepaymentRemoved;
+
+  /// No description provided for @lendingWriteOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it off'**
+  String get lendingWriteOff;
+
+  /// No description provided for @lendingWriteOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It stops counting towards what you are owed, but stays on the record.'**
+  String get lendingWriteOffBody;
+
+  /// No description provided for @lendingWriteOffUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it back'**
+  String get lendingWriteOffUndo;
+
+  /// No description provided for @lendingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this loan'**
+  String get lendingDelete;
+
+  /// No description provided for @lendingDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries it put in your accounts stay — that money really did move.'**
+  String get lendingDeleteBody;
+
+  /// No description provided for @lendingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan deleted'**
+  String get lendingDeleted;
+
+  /// No description provided for @lendingEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get lendingEdit;
+
+  /// No description provided for @lendingRecordWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did the money come from?'**
+  String get lendingRecordWhere;
+
+  /// No description provided for @lendingRecordWhereIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did the money go?'**
+  String get lendingRecordWhereIn;
+
+  /// No description provided for @lendingRecordLentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} leaving your account.'**
+  String lendingRecordLentMessage(String amount);
+
+  /// No description provided for @lendingRecordBorrowedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} arriving in your account.'**
+  String lendingRecordBorrowedMessage(String amount);
+
+  /// No description provided for @lendingOwedToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Out on loan'**
+  String get lendingOwedToYou;
+
+  /// No description provided for @lendingYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You borrowed'**
+  String get lendingYouOwe;
+
+  /// No description provided for @lendingOverdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan is overdue} other{{count} loans are overdue}}'**
+  String lendingOverdueCount(int count);
+
+  /// No description provided for @lendingFromThisLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'From a loan'**
+  String get lendingFromThisLoan;
+
+  /// No description provided for @lendingAddPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add someone'**
+  String get lendingAddPerson;
+
+  /// No description provided for @moveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a new phone'**
+  String get moveTitle;
+
+  /// No description provided for @moveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything goes straight from one phone to the other over your own Wi-Fi — entries, accounts, budgets, photos of bills. Nothing passes through us, because there is no us to pass through.'**
+  String get moveBody;
+
+  /// No description provided for @moveSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to a new phone'**
+  String get moveSend;
+
+  /// No description provided for @moveReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive from your old phone'**
+  String get moveReceive;
+
+  /// No description provided for @moveSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On your new phone, scan this'**
+  String get moveSendTitle;
+
+  /// No description provided for @moveSendWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your new phone…'**
+  String get moveSendWaiting;
+
+  /// No description provided for @moveSendSameWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Both phones need to be on the same Wi-Fi.'**
+  String get moveSendSameWifi;
+
+  /// No description provided for @moveSendPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing everything up…'**
+  String get moveSendPreparing;
+
+  /// No description provided for @moveSendSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} to send'**
+  String moveSendSize(String size);
+
+  /// No description provided for @moveSendDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get moveSendDone;
+
+  /// No description provided for @moveSendDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new phone has everything. Keep this phone\'s copy until you have checked it over there.'**
+  String get moveSendDoneBody;
+
+  /// No description provided for @moveSendAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get moveSendAddress;
+
+  /// No description provided for @moveNoNetworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Wi-Fi to send over'**
+  String get moveNoNetworkTitle;
+
+  /// No description provided for @moveNoNetworkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone isn\'t on a network the other one could reach. Join a Wi-Fi network — or turn on a hotspot and connect the new phone to it — and try again.'**
+  String get moveNoNetworkBody;
+
+  /// No description provided for @moveReceiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your old phone'**
+  String get moveReceiveTitle;
+
+  /// No description provided for @moveReceiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings → Backup & restore → Send to a new phone over there, and point this camera at the code.'**
+  String get moveReceiveBody;
+
+  /// No description provided for @moveReceiveDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your data…'**
+  String get moveReceiveDownloading;
+
+  /// No description provided for @moveNotAHandoffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t the right code'**
+  String get moveNotAHandoffTitle;
+
+  /// No description provided for @moveNotAHandoffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the code Paisa Flow shows on your old phone, not a payment QR.'**
+  String get moveNotAHandoffBody;
+
+  /// No description provided for @moveUnreachableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the other phone'**
+  String get moveUnreachableTitle;
+
+  /// No description provided for @moveUnreachableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check both phones are on the same Wi-Fi and the code is still on screen, then scan again.'**
+  String get moveUnreachableBody;
+
+  /// No description provided for @moveRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone didn\'t send it'**
+  String get moveRefusedTitle;
+
+  /// No description provided for @moveRefusedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The code may have been used already. Start again on your old phone for a fresh one.'**
+  String get moveRefusedBody;
+
+  /// No description provided for @moveTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get moveTryAgain;
+
+  /// No description provided for @moveCameraNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Paisa Flow needs the camera to read the code.'**
+  String get moveCameraNeeded;
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which column is which'**
+  String get mapTitle;
+
+  /// No description provided for @mapIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Paisa Flow doesn\'t know this layout yet. Point at the date, the description and the money, and it will know it from now on.'**
+  String get mapIntro;
+
+  /// No description provided for @mapOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Map the columns yourself'**
+  String get mapOffer;
+
+  /// No description provided for @mapOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recognisable in {file}. If it is a table, you can tell the app what its columns hold — once.'**
+  String mapOfferBody(String file);
+
+  /// No description provided for @mapColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {number}'**
+  String mapColumn(int number);
+
+  /// No description provided for @mapRoleDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get mapRoleDate;
+
+  /// No description provided for @mapRoleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get mapRoleDescription;
+
+  /// No description provided for @mapRoleDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get mapRoleDebit;
+
+  /// No description provided for @mapRoleCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get mapRoleCredit;
+
+  /// No description provided for @mapRoleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (one column)'**
+  String get mapRoleAmount;
+
+  /// No description provided for @mapRoleBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get mapRoleBalance;
+
+  /// No description provided for @mapRoleReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get mapRoleReference;
+
+  /// No description provided for @mapRoleIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used'**
+  String get mapRoleIgnore;
+
+  /// No description provided for @mapPickRole.
+  ///
+  /// In en, this message translates to:
+  /// **'This column holds…'**
+  String get mapPickRole;
+
+  /// No description provided for @mapHeadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Headings are on'**
+  String get mapHeadings;
+
+  /// No description provided for @mapHeadingsRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {number}'**
+  String mapHeadingsRow(int number);
+
+  /// No description provided for @mapNoHeadings.
+  ///
+  /// In en, this message translates to:
+  /// **'No headings'**
+  String get mapNoHeadings;
+
+  /// No description provided for @mapHeadingsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the headings are'**
+  String get mapHeadingsPick;
+
+  /// No description provided for @mapSignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In that one column'**
+  String get mapSignTitle;
+
+  /// No description provided for @mapSignMinusOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Minus means money out'**
+  String get mapSignMinusOut;
+
+  /// No description provided for @mapSignPlusOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus means money out'**
+  String get mapSignPlusOut;
+
+  /// No description provided for @mapName.
+  ///
+  /// In en, this message translates to:
+  /// **'Call this layout'**
+  String get mapName;
+
+  /// No description provided for @mapNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Machhapuchchhre, shop ledger…'**
+  String get mapNameHint;
+
+  /// No description provided for @mapPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{kept, plural, =0{Nothing read yet} =1{1 row read} other{{kept} rows read}}'**
+  String mapPreview(int kept);
+
+  /// No description provided for @mapSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{} =1{, 1 line skipped} other{, {count} lines skipped}}'**
+  String mapSkipped(int count);
+
+  /// No description provided for @mapNeedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Say which column holds the date.'**
+  String get mapNeedDate;
+
+  /// No description provided for @mapNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Say which column holds the money.'**
+  String get mapNeedAmount;
+
+  /// No description provided for @mapNothingRead.
+  ///
+  /// In en, this message translates to:
+  /// **'No rows came out of that. Check the date column and where the headings are.'**
+  String get mapNothingRead;
+
+  /// No description provided for @mapUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the file this way'**
+  String get mapUse;
+
+  /// No description provided for @mapSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as {name}'**
+  String mapSaved(String name);
+
+  /// No description provided for @mapKnownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Layouts you have taught'**
+  String get mapKnownTitle;
+
+  /// No description provided for @mapKnownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A file whose headings match one of these is read without asking.'**
+  String get mapKnownBody;
+
+  /// No description provided for @mapForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this layout'**
+  String get mapForget;
+
+  /// No description provided for @mapNotATable.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a table the app can read.'**
+  String get mapNotATable;
+
+  /// No description provided for @settingsColumnMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement layouts'**
+  String get settingsColumnMaps;
+
+  /// No description provided for @subsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Things that repeat'**
+  String get subsTitle;
+
+  /// No description provided for @subsFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing looks like it repeats} other{{count} things look like they repeat}}'**
+  String subsFoundTitle(int count);
+
+  /// No description provided for @subsFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in what you have already imported. Nothing is added until you say so.'**
+  String get subsFoundBody;
+
+  /// No description provided for @subsNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing repeating found'**
+  String get subsNoneTitle;
+
+  /// No description provided for @subsNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app looks for the same amount going to the same place at a steady interval, at least three times. Import a few more months and look again.'**
+  String get subsNoneBody;
+
+  /// No description provided for @subsEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get subsEveryWeek;
+
+  /// No description provided for @subsEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get subsEveryMonth;
+
+  /// No description provided for @subsEveryYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get subsEveryYear;
+
+  /// No description provided for @subsSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{once} other{{count} times}}'**
+  String subsSeen(int count);
+
+  /// No description provided for @subsSince.
+  ///
+  /// In en, this message translates to:
+  /// **'{times} since {date}'**
+  String subsSince(String times, String date);
+
+  /// No description provided for @subsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next around {date}'**
+  String subsNext(String date);
+
+  /// No description provided for @subsVaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Varies a little'**
+  String get subsVaries;
+
+  /// No description provided for @subsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it'**
+  String get subsAdd;
+
+  /// No description provided for @subsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} added as repeating'**
+  String subsAdded(String title);
+
+  /// No description provided for @subsNotOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a subscription'**
+  String get subsNotOne;
+
+  /// No description provided for @subsDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Left alone'**
+  String get subsDismissed;
+
+  /// No description provided for @subsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month across {count}'**
+  String subsTotal(String amount, String count);
+
+  /// No description provided for @subsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them} other{{count} of them}}'**
+  String subsCount(int count);
+
+  /// No description provided for @subsLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for repeats'**
+  String get subsLook;
+
+  /// No description provided for @subsRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the ones I waved away'**
+  String get subsRestore;
+
+  /// No description provided for @subsRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing them again'**
+  String get subsRestored;
+
+  /// No description provided for @safeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend'**
+  String get safeTitle;
+
+  /// No description provided for @safePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a day'**
+  String safePerDay(String amount);
+
+  /// No description provided for @safeDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{for the last day of the month} other{for the {days} days left}}'**
+  String safeDaysLeft(int days);
+
+  /// No description provided for @safeShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short by {amount}'**
+  String safeShortTitle(String amount);
+
+  /// No description provided for @safeShortBody.
+  ///
+  /// In en, this message translates to:
+  /// **'More is owed before the month is out than there is to pay it with.'**
+  String get safeShortBody;
+
+  /// No description provided for @safeWorkingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How that was worked out'**
+  String get safeWorkingTitle;
+
+  /// No description provided for @safeInAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'In your spending accounts'**
+  String get safeInAccounts;
+
+  /// No description provided for @safeSpokenFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Already spoken for'**
+  String get safeSpokenFor;
+
+  /// No description provided for @safeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until the month is out'**
+  String get safeFree;
+
+  /// No description provided for @safeOverDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {days, plural, =1{1 day} other{{days} days}}'**
+  String safeOverDays(int days);
+
+  /// No description provided for @safeNothingOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing owed before the month is out.'**
+  String get safeNothingOwed;
+
+  /// No description provided for @safeSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been spending {amount} a day so far.'**
+  String safeSoFar(String amount);
+
+  /// No description provided for @safeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately.'**
+  String get safeNote;
+
+  /// No description provided for @quickScanBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a bill'**
+  String get quickScanBill;
+
+  /// No description provided for @widgetSpentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent today'**
+  String get widgetSpentToday;
+
+  /// No description provided for @widgetSafeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spare'**
+  String get widgetSafeShort;
+
+  /// No description provided for @insightsRangeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get insightsRangeCustom;
+
+  /// No description provided for @insightsRangeShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String insightsRangeShown(String from, String to);
+
+  /// No description provided for @goalDeadlinePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get goalDeadlinePick;
+
+  /// No description provided for @insightsMonthsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Last few months'**
+  String get insightsMonthsBack;
+
+  /// No description provided for @insightsMonthsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get insightsMonthsUnit;
+
+  /// No description provided for @insightsMonthsFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer months'**
+  String get insightsMonthsFewer;
+
+  /// No description provided for @insightsMonthsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More months'**
+  String get insightsMonthsMore;
+
+  /// No description provided for @goalDeadlineIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get goalDeadlineIn;
 }
 
 class _AppLocalizationsDelegate

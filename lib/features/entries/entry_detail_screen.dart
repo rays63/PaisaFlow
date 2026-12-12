@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
@@ -367,9 +366,7 @@ class EntryDetailScreen extends StatelessWidget {
                   for (var i = 0; i < history.length; i++)
                     _HistoryItem(
                       text: _historyText(l, history[i]),
-                      when: DateFormat(
-                        'd MMM, h:mm a',
-                      ).format(history[i].timestamp),
+                      when: dateText('d MMM, h:mm a', history[i].timestamp),
                       latest: i == 0,
                     ),
                   if (history.isEmpty)

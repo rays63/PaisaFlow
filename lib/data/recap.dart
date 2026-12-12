@@ -1,3 +1,4 @@
+import '../core/calendar.dart';
 import 'models.dart';
 
 /// A category that took a lot this month, next to what it took the month
@@ -213,15 +214,15 @@ MonthRecap buildRecap({
   List<RecapCommitment> commitments = const [],
 }) {
   final today = now ?? DateTime.now();
-  DateTime startOf(DateTime m) => DateTime(m.year, m.month, startDay);
+  DateTime startOf(DateTime m) => Cal.dayOf(m, startDay);
   final start = startOf(month);
-  final end = startOf(DateTime(month.year, month.month + 1));
-  final last = DateTime(month.year, month.month - 1);
+  final end = startOf(Cal.addMonths(month, 1));
+  final last = Cal.addMonths(month, -1);
 
   bool counts(LedgerTransaction e) => e.countsAsFlow;
   bool inMonth(LedgerTransaction e, DateTime m) {
     final from = startOf(m);
-    final to = startOf(DateTime(m.year, m.month + 1));
+    final to = startOf(Cal.addMonths(m, 1));
     return !e.occurredAt.isBefore(from) && e.occurredAt.isBefore(to);
   }
 
@@ -328,7 +329,7 @@ MonthRecap buildRecap({
       .length;
 
   return MonthRecap(
-    month: DateTime(month.year, month.month),
+    month: Cal.month(month),
     currency: currency,
     entries: count,
     income: income,
@@ -401,9 +402,9 @@ List<RecapNote> _notes({
   final usual = <String, double>{};
   final appeared = <String, int>{};
   for (var back = 1; back <= 3; back++) {
-    final m = DateTime(month.year, month.month - back);
-    final from = DateTime(m.year, m.month, startDay);
-    final to = DateTime(m.year, m.month + 1, startDay);
+    final m = Cal.addMonths(month, -back);
+    final from = Cal.dayOf(m, startDay);
+    final to = Cal.dayOf(Cal.addMonths(m, 1), startDay);
     final totals = <String, double>{};
     for (final entry in entries) {
       if (!counts(entry) || entry.type != TransactionType.cashOut) continue;

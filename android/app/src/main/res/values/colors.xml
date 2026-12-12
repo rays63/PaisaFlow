@@ -2,4 +2,9 @@
 <resources>
     <!-- Brand green behind the launch screen; matches the Flutter splash. -->
     <color name="paisa_green">#FF0F7A4A</color>
+    <!-- The home-screen widget, in the app's own colours. -->
+    <color name="widget_bg">#FFFFFFFF</color>
+    <color name="widget_ink">#FF0B1F17</color>
+    <color name="widget_sub">#FF5B6B64</color>
+    <color name="widget_out">#FFD33B3B</color>
 </resources>

@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -164,7 +163,7 @@ class ExportService {
               report.currency,
               if (report.preparedBy.isNotEmpty)
                 'Prepared by ${report.preparedBy}',
-              DateFormat('d MMM y').format(DateTime.now()),
+              dateText('d MMM y', DateTime.now()),
             ].join(' · '),
             style: const pw.TextStyle(fontSize: 10, color: grey),
           ),

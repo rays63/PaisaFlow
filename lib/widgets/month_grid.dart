@@ -20,6 +20,7 @@ class MonthGrid extends StatelessWidget {
     this.onNext,
     this.showOutsideDays = false,
     this.shortWeekdays = false,
+    this.canSelect,
   });
 
   final DateTime month;
@@ -39,13 +40,16 @@ class MonthGrid extends StatelessWidget {
   /// "S M T…" instead of "SUN MON TUE…".
   final bool shortWeekdays;
 
+  /// Days this returns false for are shown greyed and can't be tapped.
+  final bool Function(DateTime date)? canSelect;
+
   @override
   Widget build(BuildContext context) {
     final c = context.pf;
     final today = DateUtils.dateOnly(DateTime.now());
-    final days = DateUtils.getDaysInMonth(month.year, month.month);
-    final lead = DateTime(month.year, month.month).weekday % 7;
-    final previousDays = DateUtils.getDaysInMonth(month.year, month.month - 1);
+    final days = Cal.length(month);
+    final lead = Cal.dayOf(month, 1).weekday % 7;
+    final previousDays = Cal.length(Cal.addMonths(month, -1));
     final rows = ((lead + days) / 7).ceil();
     final l = context.l10n;
     final weekdays = l.weekdays(short: shortWeekdays);
@@ -67,11 +71,14 @@ class MonthGrid extends StatelessWidget {
           ),
         );
       }
-      final date = DateTime(month.year, month.month, dayNumber);
+      final date = Cal.dayOf(month, dayNumber);
+      final allowed = canSelect?.call(date) ?? true;
       final isSelected = date == selected;
       final isToday = date == today;
       final (hasIn, hasOut) = activity(dayNumber);
-      final fg = isSelected
+      final fg = !allowed
+          ? c.mute.withValues(alpha: .5)
+          : isSelected
           ? c.onBtn
           : (date.isAfter(today) && showOutsideDays ? c.mute : c.ink);
       Widget dot(bool on, Color color) => Container(
@@ -98,7 +105,7 @@ class MonthGrid extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
-            onTap: () => onSelect(date),
+            onTap: allowed ? () => onSelect(date) : null,
             child: SizedBox(
               height: 46,
               child: Column(

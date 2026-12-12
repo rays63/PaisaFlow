@@ -751,6 +751,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ledgerRangeMonth => 'This month';
 
   @override
+  String ledgerRangeFiscal(String year) {
+    return 'FY $year';
+  }
+
+  @override
   String get ledgerRangeAll => 'All time';
 
   @override
@@ -1380,11 +1385,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTransfersCounted => 'Counted';
 
   @override
-  String get settingsTransfersTitle => 'Rows filed as Transfer';
+  String get settingsTransfersTitle => 'Rows filed as Transfer or Lending';
 
   @override
   String get settingsTransfersBody =>
-      'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Left out, it is money moved; counted, it is money spent.';
+      'A statement shows one side of a transfer, never both, so a row moving money to another of your accounts is named rather than paired. Lending is the same shape: handing a friend Rs 5,000 empties your pocket but not your books. Left out, both are money moved; counted, both are money spent.';
 
   @override
   String get settingsTransfersOutOption => 'Money moved — leave it out';
@@ -1721,6 +1726,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMonthStartTitle => 'Count a month from day…';
 
   @override
+  String get settingsCalendar => 'Calendar';
+
+  @override
+  String get settingsCalendarTitle => 'Count the months in…';
+
+  @override
+  String get settingsCalendarGregorian => 'Gregorian';
+
+  @override
+  String get settingsCalendarGregorianNote => 'January to December';
+
+  @override
+  String get settingsCalendarBs => 'Bikram Sambat';
+
+  @override
+  String get settingsCalendarBsNote => 'Baisakh to Chaitra';
+
+  @override
+  String get settingsCalendarHint =>
+      'Dates are only read differently. Nothing stored changes, and backups and exports stay the same.';
+
+  @override
   String get settingsDefaultCurrency => 'Default currency for new accounts';
 
   @override
@@ -2005,9 +2032,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a 10-digit mobile number starting with 9';
 
   @override
-  String get goalDeadlineOneYear => '1 year';
-
-  @override
   String get reportFieldsHint =>
       'Fields apply to the All entries report; summaries list totals.';
 
@@ -2018,7 +2042,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsRange30d => '30D';
 
   @override
-  String get insightsRange3m => '3M';
+  String get insightsRangeQuarter => '3M';
 
   @override
   String get insightsRange1y => '1Y';
@@ -4203,4 +4227,622 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mmSample => 'A few of them, so you can check they read right:';
+
+  @override
+  String get lending => 'Lending';
+
+  @override
+  String get lendingTitle => 'Lent & borrowed';
+
+  @override
+  String get lendingNoneTitle => 'Nothing out on loan';
+
+  @override
+  String get lendingNoneBody =>
+      'Money you lend a friend, or borrow from one, is not a bill to split — it is yours to get back. Keep it here and the app will remember who, how much, and by when.';
+
+  @override
+  String get lendingNew => 'Lend or borrow';
+
+  @override
+  String get lendingLent => 'I lent';
+
+  @override
+  String get lendingBorrowed => 'I borrowed';
+
+  @override
+  String lendingLentTo(String name) {
+    return 'Lent to $name';
+  }
+
+  @override
+  String lendingBorrowedFrom(String name) {
+    return 'Borrowed from $name';
+  }
+
+  @override
+  String get lendingWho => 'Who';
+
+  @override
+  String get lendingWhoRequired => 'Choose who this is with.';
+
+  @override
+  String get lendingAmount => 'How much';
+
+  @override
+  String get lendingAmountRequired => 'Enter an amount.';
+
+  @override
+  String get lendingWhen => 'When';
+
+  @override
+  String get lendingDue => 'Due back';
+
+  @override
+  String get lendingNoDue => 'No date';
+
+  @override
+  String get lendingClearDue => 'Clear the date';
+
+  @override
+  String get lendingNote => 'What for';
+
+  @override
+  String get lendingNoteHint => 'Hospital bill, scooter repair…';
+
+  @override
+  String get lendingSave => 'Save';
+
+  @override
+  String get lendingSavedToast => 'Saved';
+
+  @override
+  String get lendingOutstanding => 'Still out';
+
+  @override
+  String lendingOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String lendingRepaidSoFar(String amount) {
+    return '$amount back so far';
+  }
+
+  @override
+  String get lendingSettled => 'Settled';
+
+  @override
+  String get lendingWrittenOff => 'Written off';
+
+  @override
+  String lendingOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lendingDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days',
+      one: 'Due tomorrow',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lendingDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get lendingRecordRepayment => 'Record a repayment';
+
+  @override
+  String lendingRepaymentFrom(String name) {
+    return '$name pays you back';
+  }
+
+  @override
+  String lendingRepaymentTo(String name) {
+    return 'You pay $name back';
+  }
+
+  @override
+  String lendingRepayAll(String amount) {
+    return 'All of it · $amount';
+  }
+
+  @override
+  String get lendingRepayments => 'Paid back';
+
+  @override
+  String get lendingRepaymentRemove => 'Take this off the record';
+
+  @override
+  String get lendingRepaymentRemoved => 'Repayment removed';
+
+  @override
+  String get lendingWriteOff => 'Write it off';
+
+  @override
+  String get lendingWriteOffBody =>
+      'It stops counting towards what you are owed, but stays on the record.';
+
+  @override
+  String get lendingWriteOffUndo => 'Put it back';
+
+  @override
+  String get lendingDelete => 'Delete this loan';
+
+  @override
+  String get lendingDeleteBody =>
+      'Entries it put in your accounts stay — that money really did move.';
+
+  @override
+  String get lendingDeleted => 'Loan deleted';
+
+  @override
+  String get lendingEdit => 'Edit';
+
+  @override
+  String get lendingRecordWhere => 'Where did the money come from?';
+
+  @override
+  String get lendingRecordWhereIn => 'Where did the money go?';
+
+  @override
+  String lendingRecordLentMessage(String amount) {
+    return '$amount leaving your account.';
+  }
+
+  @override
+  String lendingRecordBorrowedMessage(String amount) {
+    return '$amount arriving in your account.';
+  }
+
+  @override
+  String get lendingOwedToYou => 'Out on loan';
+
+  @override
+  String get lendingYouOwe => 'You borrowed';
+
+  @override
+  String lendingOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans are overdue',
+      one: '1 loan is overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lendingFromThisLoan => 'From a loan';
+
+  @override
+  String get lendingAddPerson => 'Add someone';
+
+  @override
+  String get moveTitle => 'Move to a new phone';
+
+  @override
+  String get moveBody =>
+      'Everything goes straight from one phone to the other over your own Wi-Fi — entries, accounts, budgets, photos of bills. Nothing passes through us, because there is no us to pass through.';
+
+  @override
+  String get moveSend => 'Send to a new phone';
+
+  @override
+  String get moveReceive => 'Receive from your old phone';
+
+  @override
+  String get moveSendTitle => 'On your new phone, scan this';
+
+  @override
+  String get moveSendWaiting => 'Waiting for your new phone…';
+
+  @override
+  String get moveSendSameWifi => 'Both phones need to be on the same Wi-Fi.';
+
+  @override
+  String get moveSendPreparing => 'Packing everything up…';
+
+  @override
+  String moveSendSize(String size) {
+    return '$size to send';
+  }
+
+  @override
+  String get moveSendDone => 'Sent';
+
+  @override
+  String get moveSendDoneBody =>
+      'Your new phone has everything. Keep this phone\'s copy until you have checked it over there.';
+
+  @override
+  String get moveSendAddress => 'Address';
+
+  @override
+  String get moveNoNetworkTitle => 'No Wi-Fi to send over';
+
+  @override
+  String get moveNoNetworkBody =>
+      'This phone isn\'t on a network the other one could reach. Join a Wi-Fi network — or turn on a hotspot and connect the new phone to it — and try again.';
+
+  @override
+  String get moveReceiveTitle => 'Scan your old phone';
+
+  @override
+  String get moveReceiveBody =>
+      'Open Settings → Backup & restore → Send to a new phone over there, and point this camera at the code.';
+
+  @override
+  String get moveReceiveDownloading => 'Getting your data…';
+
+  @override
+  String get moveNotAHandoffTitle => 'That isn\'t the right code';
+
+  @override
+  String get moveNotAHandoffBody =>
+      'Scan the code Paisa Flow shows on your old phone, not a payment QR.';
+
+  @override
+  String get moveUnreachableTitle => 'Couldn\'t reach the other phone';
+
+  @override
+  String get moveUnreachableBody =>
+      'Check both phones are on the same Wi-Fi and the code is still on screen, then scan again.';
+
+  @override
+  String get moveRefusedTitle => 'The other phone didn\'t send it';
+
+  @override
+  String get moveRefusedBody =>
+      'The code may have been used already. Start again on your old phone for a fresh one.';
+
+  @override
+  String get moveTryAgain => 'Scan again';
+
+  @override
+  String get moveCameraNeeded =>
+      'Paisa Flow needs the camera to read the code.';
+
+  @override
+  String get mapTitle => 'Which column is which';
+
+  @override
+  String get mapIntro =>
+      'Paisa Flow doesn\'t know this layout yet. Point at the date, the description and the money, and it will know it from now on.';
+
+  @override
+  String get mapOffer => 'Map the columns yourself';
+
+  @override
+  String mapOfferBody(String file) {
+    return 'Nothing recognisable in $file. If it is a table, you can tell the app what its columns hold — once.';
+  }
+
+  @override
+  String mapColumn(int number) {
+    return 'Column $number';
+  }
+
+  @override
+  String get mapRoleDate => 'Date';
+
+  @override
+  String get mapRoleDescription => 'Description';
+
+  @override
+  String get mapRoleDebit => 'Money out';
+
+  @override
+  String get mapRoleCredit => 'Money in';
+
+  @override
+  String get mapRoleAmount => 'Amount (one column)';
+
+  @override
+  String get mapRoleBalance => 'Balance';
+
+  @override
+  String get mapRoleReference => 'Reference';
+
+  @override
+  String get mapRoleIgnore => 'Not used';
+
+  @override
+  String get mapPickRole => 'This column holds…';
+
+  @override
+  String get mapHeadings => 'Headings are on';
+
+  @override
+  String mapHeadingsRow(int number) {
+    return 'Row $number';
+  }
+
+  @override
+  String get mapNoHeadings => 'No headings';
+
+  @override
+  String get mapHeadingsPick => 'Where the headings are';
+
+  @override
+  String get mapSignTitle => 'In that one column';
+
+  @override
+  String get mapSignMinusOut => 'Minus means money out';
+
+  @override
+  String get mapSignPlusOut => 'Plus means money out';
+
+  @override
+  String get mapName => 'Call this layout';
+
+  @override
+  String get mapNameHint => 'Machhapuchchhre, shop ledger…';
+
+  @override
+  String mapPreview(int kept) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kept,
+      locale: localeName,
+      other: '$kept rows read',
+      one: '1 row read',
+      zero: 'Nothing read yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mapSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ', $count lines skipped',
+      one: ', 1 line skipped',
+      zero: '',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapNeedDate => 'Say which column holds the date.';
+
+  @override
+  String get mapNeedAmount => 'Say which column holds the money.';
+
+  @override
+  String get mapNothingRead =>
+      'No rows came out of that. Check the date column and where the headings are.';
+
+  @override
+  String get mapUse => 'Read the file this way';
+
+  @override
+  String mapSaved(String name) {
+    return 'Saved as $name';
+  }
+
+  @override
+  String get mapKnownTitle => 'Layouts you have taught';
+
+  @override
+  String get mapKnownBody =>
+      'A file whose headings match one of these is read without asking.';
+
+  @override
+  String get mapForget => 'Forget this layout';
+
+  @override
+  String get mapNotATable => 'That file isn\'t a table the app can read.';
+
+  @override
+  String get settingsColumnMaps => 'Statement layouts';
+
+  @override
+  String get subsTitle => 'Things that repeat';
+
+  @override
+  String subsFoundTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things look like they repeat',
+      one: '1 thing looks like it repeats',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsFoundBody =>
+      'Found in what you have already imported. Nothing is added until you say so.';
+
+  @override
+  String get subsNoneTitle => 'Nothing repeating found';
+
+  @override
+  String get subsNoneBody =>
+      'The app looks for the same amount going to the same place at a steady interval, at least three times. Import a few more months and look again.';
+
+  @override
+  String get subsEveryWeek => 'Every week';
+
+  @override
+  String get subsEveryMonth => 'Every month';
+
+  @override
+  String get subsEveryYear => 'Every year';
+
+  @override
+  String subsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subsSince(String times, String date) {
+    return '$times since $date';
+  }
+
+  @override
+  String subsNext(String date) {
+    return 'Next around $date';
+  }
+
+  @override
+  String get subsVaries => 'Varies a little';
+
+  @override
+  String get subsAdd => 'Add it';
+
+  @override
+  String subsAdded(String title) {
+    return '$title added as repeating';
+  }
+
+  @override
+  String get subsNotOne => 'Not a subscription';
+
+  @override
+  String get subsDismissed => 'Left alone';
+
+  @override
+  String subsTotal(String amount, String count) {
+    return '$amount a month across $count';
+  }
+
+  @override
+  String subsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of them',
+      one: '1 of them',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsLook => 'Look for repeats';
+
+  @override
+  String get subsRestore => 'Show the ones I waved away';
+
+  @override
+  String get subsRestored => 'Showing them again';
+
+  @override
+  String get safeTitle => 'Safe to spend';
+
+  @override
+  String safePerDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String safeDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'for the $days days left',
+      one: 'for the last day of the month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String safeShortTitle(String amount) {
+    return 'Short by $amount';
+  }
+
+  @override
+  String get safeShortBody =>
+      'More is owed before the month is out than there is to pay it with.';
+
+  @override
+  String get safeWorkingTitle => 'How that was worked out';
+
+  @override
+  String get safeInAccounts => 'In your spending accounts';
+
+  @override
+  String get safeSpokenFor => 'Already spoken for';
+
+  @override
+  String get safeFree => 'Free until the month is out';
+
+  @override
+  String safeOverDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Over $_temp0';
+  }
+
+  @override
+  String get safeNothingOwed => 'Nothing owed before the month is out.';
+
+  @override
+  String safeSoFar(String amount) {
+    return 'You have been spending $amount a day so far.';
+  }
+
+  @override
+  String get safeNote =>
+      'Savings, investments, cards and loans are left out — this is only money you can actually spend. Category budgets are counted separately.';
+
+  @override
+  String get quickScanBill => 'Scan a bill';
+
+  @override
+  String get widgetSpentToday => 'Spent today';
+
+  @override
+  String get widgetSafeShort => 'Nothing spare';
+
+  @override
+  String get insightsRangeCustom => 'Custom';
+
+  @override
+  String insightsRangeShown(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get goalDeadlinePick => 'Pick a date';
+
+  @override
+  String get insightsMonthsBack => 'Last few months';
+
+  @override
+  String get insightsMonthsUnit => 'months';
+
+  @override
+  String get insightsMonthsFewer => 'Fewer months';
+
+  @override
+  String get insightsMonthsMore => 'More months';
+
+  @override
+  String get goalDeadlineIn => 'In';
 }

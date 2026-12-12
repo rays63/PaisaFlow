@@ -1,5 +1,3 @@
-import 'package:intl/intl.dart';
-
 import '../core/format.dart';
 import 'models.dart';
 
@@ -87,9 +85,8 @@ class Report {
 
   List<ReportGroup> _group() {
     if (type == ReportType.all) return const [];
-    final dayFormat = DateFormat('d MMM y');
     String keyOf(LedgerTransaction entry) => switch (type) {
-      ReportType.daily => dayFormat.format(entry.occurredAt),
+      ReportType.daily => dateText('d MMM y', entry.occurredAt),
       ReportType.category =>
         entry.category.trim().isEmpty ? uncategorised : entry.category,
       ReportType.mode =>
@@ -166,9 +163,7 @@ class Report {
 
   static Object _cell(LedgerTransaction entry, ReportField field) =>
       switch (field) {
-        ReportField.date => DateFormat(
-          'd MMM y, h:mm a',
-        ).format(entry.occurredAt),
+        ReportField.date => dateText('d MMM y, h:mm a', entry.occurredAt),
         ReportField.title => entry.title,
         ReportField.category => entry.category,
         ReportField.mode => entry.paymentMode,

@@ -9,6 +9,8 @@ import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/pf.dart';
 import 'backup_create_screen.dart';
+import 'handoff_receive_screen.dart';
+import 'handoff_send_screen.dart';
 import 'restore_screen.dart';
 
 /// Settings → Backup & restore: when the last backup was made, make a new
@@ -128,7 +130,38 @@ class BackupScreen extends StatelessWidget {
               style: PfButtonStyle.neutral,
               onPressed: () => pickAndRestore(context),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
+            PfSectionLabel(l.moveTitle),
+            const SizedBox(height: 8),
+            Text(
+              l.moveBody,
+              style: pfText(13.5, weight: w600, color: c.sub, height: 1.45),
+            ),
+            const SizedBox(height: 12),
+            PfButton(
+              label: l.moveSend,
+              icon: LucideIcons.qrCode,
+              style: PfButtonStyle.soft,
+              height: 52,
+              radius: 18,
+              fontSize: 15,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HandoffSendScreen()),
+              ),
+            ),
+            const SizedBox(height: 10),
+            PfButton(
+              label: l.moveReceive,
+              icon: LucideIcons.scanLine,
+              style: PfButtonStyle.soft,
+              height: 52,
+              radius: 18,
+              fontSize: 15,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HandoffReceiveScreen()),
+              ),
+            ),
+            const SizedBox(height: 20),
             PfCard(
               padding: const EdgeInsets.all(18),
               child: Column(

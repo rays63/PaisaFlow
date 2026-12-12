@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/amount_input.dart';
@@ -12,6 +11,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/account_type.dart';
 import '../../widgets/option_sheet.dart';
 import '../../widgets/discard_guard.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/pf.dart';
 
 IconData planKindIcon(PlanKind kind) => switch (kind) {
@@ -305,11 +305,11 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
                       label: lump ? l.planStartLump : l.planStart,
                       value: dateText('d MMM y', start),
                       onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: start,
-                          firstDate: DateTime(2000),
-                          lastDate: DateTime(2100),
+                        final picked = await pickDate(
+                          context,
+                          initial: start,
+                          first: DateTime(2000),
+                          last: DateTime(2100),
                         );
                         if (picked != null) setState(() => start = picked);
                       },
@@ -338,9 +338,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
                     currency,
                   ),
                   note: l.planPayoff(
-                    DateFormat(
-                      'MMM y',
-                    ).format(DateTime(start.year, start.month + months)),
+                    dateText('MMM y', Cal.addMonths(start, months)),
                   ),
                 )
               else if (kind.hasMaturity && typed > 0 && months > 0)

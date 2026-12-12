@@ -231,3 +231,16 @@ class BackupCodec {
   static List<int> _uint32(int value) =>
       (ByteData(4)..setUint32(0, value)).buffer.asUint8List();
 }
+
+/// A byte count as people read it: "1.4 MB".
+String byteSize(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  const units = ['KB', 'MB', 'GB'];
+  var value = bytes / 1024;
+  var unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return '${value.toStringAsFixed(value >= 10 ? 0 : 1)} ${units[unit]}';
+}

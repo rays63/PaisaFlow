@@ -1,3 +1,5 @@
+import '../core/calendar.dart';
+import 'lending.dart' show lendingCategory;
 import 'dart:math';
 
 enum TransactionType {
@@ -208,14 +210,17 @@ class LedgerTransaction {
   /// One side of a transfer (not its fee).
   bool get isTransferLeg => transferId != null && !transferFee;
 
-  /// Money moved between accounts said by the category rather than by a
-  /// pairing. A statement only ever shows one side of a transfer, so the
-  /// importer names the row instead of pairing it — "IPS · Raymond
-  /// Maharjan", a load into a wallet, a deposit from another bank.
-  bool get isNamedTransfer => !isTransferLeg && category == 'Transfer';
+  /// Money moved said by the category rather than by a pairing. A
+  /// statement only ever shows one side of a transfer, so the importer
+  /// names the row instead of pairing it — "IPS · Raymond Maharjan", a
+  /// load into a wallet, a deposit from another bank. Lending is the same
+  /// shape: handing Ram Rs 5,000 empties your pocket but not your books,
+  /// and his paying it back is not income.
+  bool get isNamedTransfer =>
+      !isTransferLeg && (category == 'Transfer' || category == lendingCategory);
 
   /// Money moved rather than spent: a paired transfer leg, or — unless
-  /// the user says otherwise — a row filed under "Transfer".
+  /// the user says otherwise — a row filed under "Transfer" or "Lending".
   bool get isMoneyMoved =>
       isTransferLeg || (isNamedTransfer && !transfersCountAsSpending);
 
@@ -442,10 +447,11 @@ class RecurringEntry {
   /// The due date after [from].
   DateTime following(DateTime from) {
     DateTime monthly(int months) {
-      final first = DateTime(from.year, from.month + months);
-      final last = DateTime(first.year, first.month + 1, 0).day;
-      final day = (anchorDay ?? from.day).clamp(1, last);
-      return DateTime(first.year, first.month, day, from.hour, from.minute);
+      final on = Cal.dayOf(
+        Cal.addMonths(from, months),
+        anchorDay ?? Cal.dayNumber(from),
+      );
+      return DateTime(on.year, on.month, on.day, from.hour, from.minute);
     }
 
     return switch (repeat) {

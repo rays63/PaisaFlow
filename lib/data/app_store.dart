@@ -6,17 +6,20 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:intl/intl.dart';
 
 import '../core/format.dart';
+import 'allowance.dart';
+import 'column_map.dart';
 import 'category_rules.dart' show channelRules, ruleCategories, suggestCategory;
 import 'description_cleaner.dart' show genericImportTitles, merchantCategory;
+import 'lending.dart';
 import 'models.dart';
 import 'money_manager_reader.dart';
 import 'plans.dart';
 import 'recap.dart';
 import 'receipts.dart';
 import 'split.dart';
+import 'subscriptions.dart';
 
 class AppScope extends InheritedNotifier<AppStore> {
   const AppScope({super.key, required AppStore store, required super.child})
@@ -48,6 +51,7 @@ class AppStore extends ChangeNotifier {
   static const _backupSnoozeKey = 'paisaflow_backup_snooze';
   static const _appLockKey = 'paisaflow_app_lock';
   static const _insightsLayoutKey = 'paisaflow_insights_layout';
+  static const _calendarKey = 'paisaflow_calendar';
 
   /// UI languages: English and Nepali.
   static const languages = ['en', 'ne'];
@@ -78,6 +82,11 @@ class AppStore extends ChangeNotifier {
     'Card',
   ];
 
+  final List<Loan> loans = [];
+
+  /// Column mappings the user has taught the importer, for banks it does
+  /// not recognise on its own.
+  final List<ColumnMap> columnMaps = [];
   final List<LedgerBook> books = [];
   final List<LedgerTransaction> transactions = [];
   final List<SavingsGoal> goals = [];
@@ -164,6 +173,11 @@ class AppStore extends ChangeNotifier {
   String defaultCurrency = 'NPR';
   ThemeMode themeMode = ThemeMode.system;
   String language = 'en';
+
+  /// Which calendar dates are read in. Nothing is stored in Bikram Sambat;
+  /// this only changes the reading. Kept on this phone, not in the data, so
+  /// restoring someone else's backup can't change how your dates read.
+  AppCalendar calendar = AppCalendar.gregorian;
   bool isLoaded = false;
 
   /// Set when saved data couldn't be parsed on launch.
@@ -181,6 +195,11 @@ class AppStore extends ChangeNotifier {
     );
     final savedLanguage = preferences.getString(_languageKey);
     language = languages.contains(savedLanguage) ? savedLanguage! : 'en';
+    calendar = AppCalendar.values.firstWhere(
+      (item) => item.name == preferences.getString(_calendarKey),
+      orElse: () => AppCalendar.gregorian,
+    );
+    appCalendar = calendar;
     await _useLanguageForDates();
     typePromptLater = preferences.getBool(_typePromptLaterKey) ?? false;
     recentSearches
@@ -233,6 +252,9 @@ class AppStore extends ChangeNotifier {
         goals.clear();
         logs.clear();
         friends.clear();
+        loans.clear();
+        columnMaps.clear();
+        dismissedSubscriptions.clear();
         groups.clear();
         bills.clear();
         lastSplitBookId = null;
@@ -298,6 +320,17 @@ class AppStore extends ChangeNotifier {
       bills
         ..clear()
         ..addAll(list('bills').map(SplitBill.fromJson));
+      loans
+        ..clear()
+        ..addAll(list('loans').map(Loan.fromJson));
+      columnMaps
+        ..clear()
+        ..addAll(list('columnMaps').map(ColumnMap.fromJson));
+      dismissedSubscriptions
+        ..clear()
+        ..addAll(
+          (data['dismissedSubscriptions'] as List? ?? const []).cast<String>(),
+        );
       lastSplitBookId = data['lastSplitBookId'] as String?;
       templates
         ..clear()
@@ -400,6 +433,9 @@ class AppStore extends ChangeNotifier {
     'friends': friends.map((item) => item.toJson()).toList(),
     'groups': groups.map((item) => item.toJson()).toList(),
     'bills': bills.map((item) => item.toJson()).toList(),
+    'loans': loans.map((item) => item.toJson()).toList(),
+    'columnMaps': columnMaps.map((item) => item.toJson()).toList(),
+    'dismissedSubscriptions': dismissedSubscriptions.toList(),
     'lastSplitBookId': lastSplitBookId,
     'lastRecategorise': ?lastRecategorise?.toJson(),
   };
@@ -454,6 +490,18 @@ class AppStore extends ChangeNotifier {
   Future<void> _useLanguageForDates() async {
     await initializeDateFormatting(language);
     appLanguage = language;
+  }
+
+  /// Switches the calendar every date in the app is read in. Months move
+  /// with it: in Bikram Sambat a money month runs Baisakh to Chaitra, so
+  /// Flow, Pace, Budgets and the recap all re-anchor.
+  Future<void> setCalendar(AppCalendar value) async {
+    calendar = value;
+    appCalendar = value;
+    _recalculateAll();
+    notifyListeners();
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_calendarKey, value.name);
   }
 
   Future<void> saveProfile(UserProfile value) async {
@@ -650,14 +698,14 @@ class AppStore extends ChangeNotifier {
     }
     final today = now ?? DateTime.now();
     final out = <(DateTime, double, double)>[];
-    var month = DateTime(first.year, first.month);
-    final end = DateTime(today.year, today.month);
+    var month = Cal.month(first);
+    final end = Cal.month(today);
     // A long-running account would crowd the chart, so show the last 2 years.
     if (end.difference(month).inDays > 730) {
-      month = DateTime(end.year - 2, end.month);
+      month = Cal.addMonths(end, -24);
     }
     while (!month.isAfter(end)) {
-      final cutoff = DateTime(month.year, month.month + 1);
+      final cutoff = Cal.addMonths(month, 1);
       var paid = 0.0, value = 0.0;
       for (final e in mine) {
         if (!e.occurredAt.isBefore(cutoff)) continue;
@@ -731,19 +779,16 @@ class AppStore extends ChangeNotifier {
   /// month it started on and never falling before the start.
   DateTime planNextPayment(Plan plan, DateTime from) {
     final floor = plan.startDate.isAfter(from) ? plan.startDate : from;
-    var month = DateTime(floor.year, floor.month);
+    var month = Cal.month(floor);
     for (var i = 0; i < 3; i++) {
-      final last = DateTime(month.year, month.month + 1, 0).day;
-      final date = DateTime(
-        month.year,
-        month.month,
-        min(plan.dayOfMonth, last),
-        10,
-      );
+      // Day 32 in a 29-day Mangsir is its last day, as with a short
+      // February.
+      final on = Cal.dayOf(month, plan.dayOfMonth);
+      final date = DateTime(on.year, on.month, on.day, 10);
       if (!date.isBefore(DateTime(floor.year, floor.month, floor.day))) {
         return date;
       }
-      month = DateTime(month.year, month.month + 1);
+      month = Cal.addMonths(month, 1);
     }
     return floor;
   }
@@ -1335,7 +1380,7 @@ class AppStore extends ChangeNotifier {
     String currency,
   ) {
     String amount(double value) => money(value, currency);
-    final when = DateFormat('d MMM y, h:mm a').format(b.occurredAt);
+    final when = dateText('d MMM y, h:mm a', b.occurredAt);
     final toIn = b.type == TransactionType.cashIn;
     return [
       if (a.amount != b.amount)
@@ -1675,6 +1720,9 @@ class AppStore extends ChangeNotifier {
     addMissing(friends, other.friends, (f) => f.id);
     addMissing(groups, other.groups, (g) => g.id);
     addMissing(bills, other.bills, (b) => b.id);
+    addMissing(loans, other.loans, (l) => l.id);
+    addMissing(columnMaps, other.columnMaps, (m) => m.id);
+    dismissedSubscriptions.addAll(other.dismissedSubscriptions);
     for (final (into, from) in [
       (categories, other.categories),
       (paymentModes, other.paymentModes),
@@ -1907,6 +1955,35 @@ class AppStore extends ChangeNotifier {
     ];
   }
 
+  /// What is free to spend between now and the end of the money month:
+  /// the spending accounts, less what is already promised, over the days
+  /// that are left.
+  Allowance allowance({DateTime? now}) {
+    final today = now ?? DateTime.now();
+    final month = periodAnchor(today);
+    final (from, until) = periodOf(month);
+    final spendable = [
+      for (final book in books)
+        if (book.currency == defaultCurrency && isSpendable(book)) book,
+    ];
+    final owed = <AllowanceLine>[];
+    for (final item in recapCommitments(month)) {
+      final left = item.due - item.paid;
+      if (left > .005) owed.add(AllowanceLine(item.title, -left));
+    }
+    return workOutAllowance(
+      currency: defaultCurrency,
+      from: from,
+      until: until,
+      today: today,
+      balances: [for (final book in spendable) balanceFor(book.id)],
+      stillOwed: owed,
+      entries: transactions.where(
+        (entry) => bookById(entry.bookId)?.currency == defaultCurrency,
+      ),
+    );
+  }
+
   Future<void> setRecapNotice(bool on) async {
     recapNotice = on;
     await _commit();
@@ -1929,16 +2006,21 @@ class AppStore extends ChangeNotifier {
     await _commit();
   }
 
-  /// The anchor (year and month) of the money month containing [when].
-  DateTime periodAnchor(DateTime when) => when.day >= monthStartDay
-      ? DateTime(when.year, when.month)
-      : DateTime(when.year, when.month - 1);
+  /// The anchor of the money month containing [when], in whichever
+  /// calendar is switched on: 1 December, or 1 Mangsir as the Gregorian day
+  /// it lands on.
+  DateTime periodAnchor(DateTime when) {
+    final month = Cal.month(when);
+    return Cal.dayNumber(when) >= monthStartDay
+        ? month
+        : Cal.addMonths(month, -1);
+  }
 
   /// Anchor [month]'s money month: from its start day (inclusive) to next
   /// month's (exclusive).
   (DateTime, DateTime) periodOf(DateTime month) => (
-    DateTime(month.year, month.month, monthStartDay),
-    DateTime(month.year, month.month + 1, monthStartDay),
+    Cal.dayOf(month, monthStartDay),
+    Cal.dayOf(Cal.addMonths(month, 1), monthStartDay),
   );
 
   /// Average monthly spending over the 3 months before [month] (months with
@@ -1946,11 +2028,7 @@ class AppStore extends ChangeNotifier {
   double budgetHint(String scope, String? category, DateTime month) {
     var total = 0.0;
     for (var i = 1; i <= 3; i++) {
-      total += budgetSpent(
-        scope,
-        category,
-        DateTime(month.year, month.month - i),
-      );
+      total += budgetSpent(scope, category, Cal.addMonths(month, -i));
     }
     return total / 3;
   }
@@ -1988,6 +2066,10 @@ class AppStore extends ChangeNotifier {
   /// "Ask me later" hides the due popup until the app is opened again.
   bool dueAskedLater = false;
 
+  /// Things the finder suggested and the user said no to, keyed the way
+  /// [subscriptionKey] keys them. Asking twice would be nagging.
+  final Set<String> dismissedSubscriptions = {};
+
   Future<RecurringEntry> addRecurring(RecurringEntry entry) async {
     final saved = RecurringEntry.fromJson({
       ...entry.toJson(),
@@ -2000,6 +2082,57 @@ class AppStore extends ChangeNotifier {
 
   Future<void> deleteRecurring(String id) async {
     recurring.removeWhere((r) => r.id == id);
+    await _commit();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Subscriptions the app noticed
+  // ---------------------------------------------------------------------------
+
+  /// What looks like it repeats but was never written down as repeating.
+  /// Anything already set up, and anything the user has waved away, is
+  /// left out.
+  List<FoundSubscription> foundSubscriptions({DateTime? now}) {
+    final already = {
+      for (final entry in recurring) subscriptionKey(entry.title),
+    };
+    return findSubscriptions(
+      transactions,
+      now: now,
+      ignore: {...already, ...dismissedSubscriptions},
+    );
+  }
+
+  /// Turns one of them into a repeating entry, due the next time it is
+  /// expected. Nothing is posted: a repeat waits to be confirmed.
+  Future<RecurringEntry> adoptSubscription(FoundSubscription found) async {
+    final bookId = bookById(found.bookId) != null
+        ? found.bookId
+        : (booksByRecent.firstOrNull?.id ?? found.bookId);
+    final due = found.nextExpected;
+    return addRecurring(
+      RecurringEntry(
+        id: '',
+        repeat: found.repeat,
+        nextDue: DateTime(due.year, due.month, due.day, 10),
+        title: found.title,
+        type: TransactionType.cashOut,
+        amount: found.amount,
+        category: found.category,
+        paymentMode: found.paymentMode,
+        bookId: bookId,
+        anchorDay: found.repeat == Repeat.weekly ? null : found.anchorDay,
+      ),
+    );
+  }
+
+  Future<void> dismissSubscription(String key) async {
+    dismissedSubscriptions.add(key);
+    await _commit();
+  }
+
+  Future<void> restoreSubscriptions() async {
+    dismissedSubscriptions.clear();
     await _commit();
   }
 
@@ -2450,9 +2583,12 @@ class AppStore extends ChangeNotifier {
     return candidates.firstOrNull?.id;
   }
 
-  /// Friend id → net amount they owe you across groups and bills in the
-  /// home currency (negative when you owe them). Other currencies are never
-  /// mixed into these totals.
+  /// Friend id → net amount they owe you across groups, bills and loans in
+  /// the home currency (negative when you owe them). Other currencies are
+  /// never mixed into these totals.
+  ///
+  /// A split bill and a loan are different things but the same person, so
+  /// "Sita owes you Rs 2,100" is one number however it came about.
   Map<String, double> get friendBalances {
     final totals = <String, double>{};
     for (final balances in [
@@ -2460,6 +2596,7 @@ class AppStore extends ChangeNotifier {
         if (group.currency == defaultCurrency) group.balances,
       for (final bill in bills)
         if (bill.currency == defaultCurrency) bill.balances,
+      loanBalances,
     ]) {
       for (final e in balances.entries) {
         totals[e.key] = (totals[e.key] ?? 0) + e.value;
@@ -2684,7 +2821,10 @@ class AppStore extends ChangeNotifier {
             g.expenses.any((e) => e.transactionId == entryId) ||
             g.settlements.any((s) => s.transactionId == entryId),
       ) ||
-      bills.any((b) => b.settlements.any((s) => s.transactionId == entryId));
+      bills.any((b) => b.settlements.any((s) => s.transactionId == entryId)) ||
+      // A loan is already about who owes whom; splitting it would count
+      // the same money twice.
+      loanForEntry(entryId) != null;
 
   /// Records a settle-up, plus a cash entry in [bookId] unless it is null
   /// (settled without recording it in a book).
@@ -2728,6 +2868,8 @@ class AppStore extends ChangeNotifier {
     required String log,
     required String logCode,
     List<String> logArgs = const [],
+    DateTime? on,
+    String notes = '',
   }) {
     final now = DateTime.now();
     final entry = LedgerTransaction(
@@ -2736,12 +2878,12 @@ class AppStore extends ChangeNotifier {
       title: title,
       amount: amount,
       type: type,
-      occurredAt: now,
+      occurredAt: on ?? now,
       createdAt: now,
       updatedAt: now,
       category: category,
       paymentMode: 'Cash',
-      notes: '',
+      notes: notes,
       goalId: null,
       runningBalance: 0,
       externalReference: '',
@@ -2758,6 +2900,266 @@ class AppStore extends ChangeNotifier {
   Future<void> _afterSplitChange({String? bookId}) async {
     if (bookId != null) lastSplitBookId = bookId;
     _recalculateAll();
+    await _commit();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lending
+  // ---------------------------------------------------------------------------
+
+  Loan? loanById(String id) => loans.where((l) => l.id == id).firstOrNull;
+
+  /// Friend id → what open loans mean between you, in the home currency.
+  Map<String, double> get loanBalances {
+    final totals = <String, double>{};
+    for (final loan in loans) {
+      if (loan.currency != defaultCurrency || loan.settled) continue;
+      totals[loan.friendId] = (totals[loan.friendId] ?? 0) + loan.balance;
+    }
+    return totals;
+  }
+
+  LendingSummary lending({DateTime? now}) =>
+      summariseLoans(loans, defaultCurrency, now: now);
+
+  /// Open loans, the ones needing attention first: overdue, then dated,
+  /// then the rest. Settled ones come last, newest first.
+  List<Loan> get loansByUrgency {
+    final today = DateTime.now();
+    final open = loans.where((l) => !l.settled).toList();
+    final done = loans.where((l) => l.settled).toList()
+      ..sort((a, b) => b.at.compareTo(a.at));
+    open.sort((a, b) {
+      final left = a.daysLeft(today), right = b.daysLeft(today);
+      if (left != null && right != null) return left.compareTo(right);
+      if (left != null) return -1;
+      if (right != null) return 1;
+      return b.at.compareTo(a.at);
+    });
+    return [...open, ...done];
+  }
+
+  List<Loan> loansWith(String friendId) =>
+      loansByUrgency.where((l) => l.friendId == friendId).toList();
+
+  /// Saves a loan. On a new one, [recordInBookId] also posts the money
+  /// leaving (or arriving in) that account; editing never touches the
+  /// entry, because the money already moved.
+  Future<Loan> saveLoan({
+    String? id,
+    required String friendId,
+    required LoanDirection direction,
+    required double amount,
+    required DateTime at,
+    DateTime? dueOn,
+    bool clearDueOn = false,
+    String note = '',
+    String? recordInBookId,
+  }) async {
+    amount = roundMoney(amount);
+    final index = id == null ? -1 : loans.indexWhere((l) => l.id == id);
+    if (index != -1) {
+      loans[index] = loans[index].copyWith(
+        friendId: friendId,
+        direction: direction,
+        amount: amount,
+        at: at,
+        dueOn: dueOn,
+        clearDueOn: clearDueOn,
+        note: note.trim(),
+      );
+      await _afterSplitChange();
+      return loans[index];
+    }
+    final friend = friendById(friendId)?.name ?? 'friend';
+    final lent = direction == LoanDirection.lent;
+    final entryId = recordInBookId == null
+        ? null
+        : _postLendingEntry(
+            bookId: recordInBookId,
+            lent: lent,
+            amount: amount,
+            title: lent ? 'Lent · $friend' : 'Borrowed · $friend',
+            on: at,
+            notes: note.trim(),
+            logCode: lent ? 'loanLent' : 'loanBorrowed',
+            log: lent ? 'Lent to $friend' : 'Borrowed from $friend',
+            args: [friend],
+          );
+    final loan = Loan(
+      id: newId('loan'),
+      friendId: friendId,
+      direction: direction,
+      amount: amount,
+      currency: defaultCurrency,
+      at: at,
+      dueOn: clearDueOn ? null : dueOn,
+      note: note.trim(),
+      transactionId: entryId,
+    );
+    loans.insert(0, loan);
+    await _afterSplitChange(bookId: recordInBookId);
+    return loan;
+  }
+
+  /// Records money paid back. [amount] is capped at what is still out, so
+  /// a loan can be cleared but never run backwards.
+  Future<LoanPayment?> addLoanPayment({
+    required String loanId,
+    required double amount,
+    String? recordInBookId,
+    DateTime? at,
+  }) async {
+    final index = loans.indexWhere((l) => l.id == loanId);
+    if (index == -1) return null;
+    final loan = loans[index];
+    final paid = roundMoney(amount).clamp(0.0, loan.outstanding);
+    if (paid < .005) return null;
+    final friend = friendById(loan.friendId)?.name ?? 'friend';
+    final on = at ?? DateTime.now();
+    // Money comes back in on a loan you gave, and goes out on one you took.
+    final entryId = recordInBookId == null
+        ? null
+        : _postLendingEntry(
+            bookId: recordInBookId,
+            lent: !loan.isLent,
+            amount: paid,
+            title: loan.isLent ? 'Repaid · $friend' : 'Repaid to $friend',
+            on: on,
+            logCode: 'loanRepaid',
+            log: loan.isLent ? '$friend paid back' : 'Paid $friend back',
+            args: [friend],
+          );
+    final payment = LoanPayment(
+      id: newId('repay'),
+      amount: paid,
+      at: on,
+      transactionId: entryId,
+    );
+    loans[index] = loan.copyWith(payments: [...loan.payments, payment]);
+    await _afterSplitChange(bookId: recordInBookId);
+    return payment;
+  }
+
+  /// Takes a repayment back off the record. Any ledger entry it posted
+  /// stays: that money really did move.
+  Future<void> removeLoanPayment(String loanId, String paymentId) async {
+    final index = loans.indexWhere((l) => l.id == loanId);
+    if (index == -1) return;
+    final loan = loans[index];
+    loans[index] = loan.copyWith(
+      payments: loan.payments.where((p) => p.id != paymentId).toList(),
+    );
+    await _afterSplitChange();
+  }
+
+  /// Closes a loan that is never coming back, or reopens one.
+  Future<void> writeOffLoan(String loanId, {bool undo = false}) async {
+    final index = loans.indexWhere((l) => l.id == loanId);
+    if (index == -1) return;
+    loans[index] = loans[index].copyWith(
+      writtenOffAt: undo ? null : DateTime.now(),
+      clearWriteOff: undo,
+    );
+    await _afterSplitChange();
+  }
+
+  /// Forgets the loan. Entries it posted stay in the ledger, because the
+  /// cash did leave the account.
+  Future<void> deleteLoan(String id) async {
+    loans.removeWhere((l) => l.id == id);
+    await _afterSplitChange();
+  }
+
+  /// The loan an entry belongs to, so the ledger can say where it came
+  /// from and refuse to split it.
+  Loan? loanForEntry(String entryId) => loans
+      .where(
+        (l) =>
+            l.transactionId == entryId ||
+            l.payments.any((p) => p.transactionId == entryId),
+      )
+      .firstOrNull;
+
+  String _postLendingEntry({
+    required String bookId,
+    required bool lent,
+    required double amount,
+    required String title,
+    required DateTime on,
+    required String log,
+    required String logCode,
+    List<String> args = const [],
+    String notes = '',
+  }) {
+    if (!categories.contains(lendingCategory)) categories.add(lendingCategory);
+    return _postSplitEntry(
+      bookId: bookId,
+      type: lent ? TransactionType.cashOut : TransactionType.cashIn,
+      amount: amount,
+      title: title,
+      category: lendingCategory,
+      on: on,
+      notes: notes,
+      log: log,
+      logCode: logCode,
+      logArgs: args,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Column mappings
+  // ---------------------------------------------------------------------------
+
+  /// A mapping already taught for a file with this heading row, if any.
+  ColumnMap? columnMapFor(String signature) => signature.isEmpty
+      ? null
+      : columnMaps.where((m) => m.signature == signature).firstOrNull;
+
+  /// The mapping that fits [rows], if the user has taught one. Each
+  /// mapping is checked against the row it says its headings are on, so a
+  /// bank that prints two title lines one month and three the next is
+  /// still only recognised when the headings really match.
+  ColumnMap? columnMapFit(List<List<String>> rows) {
+    for (final map in columnMaps) {
+      if (map.headerRow < 0 || map.headerRow >= rows.length) continue;
+      if (signatureOf(rows, map.headerRow) == map.signature) return map;
+    }
+    return null;
+  }
+
+  /// Saves a mapping, replacing one with the same id or the same heading
+  /// row — a bank has one layout, not a growing pile of them.
+  Future<ColumnMap> saveColumnMap(ColumnMap map) async {
+    final named = map.name.trim().isEmpty
+        ? map.copyWith(name: 'My bank')
+        : map.copyWith(name: map.name.trim());
+    final stored = named.id.isEmpty
+        ? ColumnMap(
+            id: newId('colmap'),
+            name: named.name,
+            signature: named.signature,
+            headerRow: named.headerRow,
+            date: named.date,
+            description: named.description,
+            debit: named.debit,
+            credit: named.credit,
+            amount: named.amount,
+            outIsNegative: named.outIsNegative,
+            balance: named.balance,
+            reference: named.reference,
+          )
+        : named;
+    columnMaps.removeWhere(
+      (m) => m.id == stored.id || m.signature == stored.signature,
+    );
+    columnMaps.insert(0, stored);
+    await _commit();
+    return stored;
+  }
+
+  Future<void> deleteColumnMap(String id) async {
+    columnMaps.removeWhere((m) => m.id == id);
     await _commit();
   }
 

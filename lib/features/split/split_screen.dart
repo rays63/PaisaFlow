@@ -7,12 +7,22 @@ import '../../data/split.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/pf.dart';
+import '../lending/lending_widgets.dart';
+import '../lending/loan_detail_screen.dart';
+import '../lending/loan_form_screen.dart';
 import 'group_form_screen.dart';
 import 'group_screen.dart';
 import 'split_bill_screen.dart';
 import 'split_widgets.dart';
 
-/// Split tab: totals owed both ways, split a bill, and groups / bills.
+enum SplitSection { groups, bills, lending }
+
+/// Which section the Split tab shows. Home sets it before switching tabs,
+/// so "2 loans are overdue" lands where the loans are.
+final splitSection = ValueNotifier(SplitSection.groups);
+
+/// Split tab: totals owed both ways, split a bill, and groups, bills and
+/// loans — three ways the same people can owe each other money.
 class SplitScreen extends StatefulWidget {
   const SplitScreen({super.key});
 
@@ -21,7 +31,25 @@ class SplitScreen extends StatefulWidget {
 }
 
 class _SplitScreenState extends State<SplitScreen> {
-  bool showBills = false;
+  @override
+  void initState() {
+    super.initState();
+    splitSection.addListener(_follow);
+  }
+
+  @override
+  void dispose() {
+    splitSection.removeListener(_follow);
+    super.dispose();
+  }
+
+  void _follow() {
+    if (mounted && splitSection.value != section) {
+      setState(() => section = splitSection.value);
+    }
+  }
+
+  SplitSection section = splitSection.value;
 
   void _push(Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
@@ -70,13 +98,24 @@ class _SplitScreenState extends State<SplitScreen> {
           onPressed: () => _push(const SplitBillScreen()),
         ),
         const SizedBox(height: 16),
-        PfSegment<bool>(
-          value: showBills,
-          onChanged: (value) => setState(() => showBills = value),
-          items: [(false, l.splitGroups, null), (true, l.splitBills, null)],
+        PfSegment<SplitSection>(
+          value: section,
+          onChanged: (value) => setState(() {
+            section = value;
+            splitSection.value = value;
+          }),
+          items: [
+            (SplitSection.groups, l.splitGroups, null),
+            (SplitSection.bills, l.splitBills, null),
+            (SplitSection.lending, l.lending, null),
+          ],
         ),
         const SizedBox(height: 16),
-        if (!showBills) ..._groups(store, l) else ..._bills(store, l),
+        ...switch (section) {
+          SplitSection.groups => _groups(store, l),
+          SplitSection.bills => _bills(store, l),
+          SplitSection.lending => _lending(store, l, c),
+        },
         const SizedBox(height: 24),
       ],
     );
@@ -107,6 +146,78 @@ class _SplitScreenState extends State<SplitScreen> {
       onPressed: () => _push(const GroupFormScreen()),
     ),
   ];
+
+  List<Widget> _lending(AppStore store, AppLocalizations l, PfColors c) {
+    final loans = store.loansByUrgency;
+    final summary = store.lending();
+    return [
+      if (loans.isEmpty)
+        PfEmptyCard(
+          icon: LucideIcons.handCoins,
+          title: l.lendingNoneTitle,
+          body: l.lendingNoneBody,
+        )
+      else ...[
+        if (summary.overdue.isNotEmpty) ...[
+          PfNote(
+            icon: LucideIcons.triangleAlert,
+            alert: true,
+            text: l.lendingOverdueCount(summary.overdue.length),
+          ),
+          const SizedBox(height: 12),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: _Total(
+                label: l.lendingOwedToYou,
+                amount: summary.owedToYou,
+                cur: store.defaultCurrency,
+                background: c.card,
+                foreground: c.cashIn,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _Total(
+                label: l.lendingYouOwe,
+                amount: summary.youOwe,
+                cur: store.defaultCurrency,
+                background: c.card,
+                foreground: c.cashOut,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        PfCard(
+          radius: 22,
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final loan in loans) ...[
+                if (loan != loans.first) const PfDivider(),
+                LoanRow(
+                  loan: loan,
+                  onTap: () => _push(LoanDetailScreen(loanId: loan.id)),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+      const SizedBox(height: 12),
+      PfButton(
+        label: l.lendingNew,
+        icon: LucideIcons.plus,
+        style: PfButtonStyle.soft,
+        height: 52,
+        radius: 18,
+        fontSize: 15,
+        onPressed: () => _push(const LoanFormScreen()),
+      ),
+    ];
+  }
 
   List<Widget> _bills(AppStore store, AppLocalizations l) => [
     if (store.bills.isEmpty)

@@ -35,13 +35,17 @@ Future<void> openNewEntry(
   BuildContext context, {
   String? bookId,
   required TransactionType type,
+  bool openCamera = false,
 }) async {
   final id = bookId ?? defaultBookId(context);
   if (id == null) {
     await openNewBook(context);
     return;
   }
-  await _push(context, EntryFormScreen(bookId: id, type: type));
+  await _push(
+    context,
+    EntryFormScreen(bookId: id, type: type, openCamera: openCamera),
+  );
 }
 
 Future<void> openEditEntry(BuildContext context, LedgerTransaction entry) =>

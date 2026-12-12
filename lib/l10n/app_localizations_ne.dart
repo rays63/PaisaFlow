@@ -746,6 +746,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get ledgerRangeMonth => 'यो महिना';
 
   @override
+  String ledgerRangeFiscal(String year) {
+    return 'आ.व. $year';
+  }
+
+  @override
   String get ledgerRangeAll => 'सबै समय';
 
   @override
@@ -1117,7 +1122,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String recapCardBody(String month) {
-    return '$month लाई एउटै पानामा पढ्नुहोस् — कति आयो, कहाँ गयो, र के फरक भयो।';
+    return '$monthलाई एउटै पानामा पढ्नुहोस् — कति आयो, कहाँ गयो, र के फरक भयो।';
   }
 
   @override
@@ -1363,11 +1368,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsTransfersCounted => 'गनिन्छ';
 
   @override
-  String get settingsTransfersTitle => 'Transfer वर्गका प्रविष्टि';
+  String get settingsTransfersTitle => 'Transfer वा Lending वर्गका प्रविष्टि';
 
   @override
   String get settingsTransfersBody =>
-      'स्टेटमेन्टले ट्रान्सफरको एकातर्फ मात्र देखाउँछ, दुवैतर्फ कहिल्यै देखाउँदैन — त्यसैले आफ्नै अर्को खातामा पैसा सार्ने प्रविष्टिलाई जोडा मिलाउनुको सट्टा नाम दिइन्छ। नगनेमा त्यो सारिएको पैसा हो; गनेमा खर्च भएको पैसा हो।';
+      'स्टेटमेन्टले ट्रान्सफरको एकातर्फ मात्र देखाउँछ, दुवैतर्फ कहिल्यै देखाउँदैन — त्यसैले आफ्नै अर्को खातामा पैसा सार्ने प्रविष्टिलाई जोडा मिलाउनुको सट्टा नाम दिइन्छ। नगनेमा त्यो सारिएको पैसा हो; गनेमा खर्च भएको पैसा हो। सापटी पनि उस्तै हो: साथीलाई Rs ५,००० दिँदा खल्ती खाली हुन्छ तर हिसाब होइन।';
 
   @override
   String get settingsTransfersOutOption => 'सारिएको पैसा — नगन्नुहोस्';
@@ -1700,6 +1705,28 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsMonthStartTitle => 'महिना कुन दिनबाट गन्ने…';
 
   @override
+  String get settingsCalendar => 'पात्रो';
+
+  @override
+  String get settingsCalendarTitle => 'महिना कुन पात्रोमा गन्ने…';
+
+  @override
+  String get settingsCalendarGregorian => 'ग्रेगोरियन';
+
+  @override
+  String get settingsCalendarGregorianNote => 'जनवरीदेखि डिसेम्बर';
+
+  @override
+  String get settingsCalendarBs => 'विक्रम सम्वत्';
+
+  @override
+  String get settingsCalendarBsNote => 'बैशाखदेखि चैत';
+
+  @override
+  String get settingsCalendarHint =>
+      'मिति पढ्ने तरिका मात्र फेरिन्छ। भित्र राखिएको केही बदलिँदैन, ब्याकअप र निर्यात पनि उस्तै रहन्छ।';
+
+  @override
   String get settingsDefaultCurrency => 'नयाँ खाताको पूर्वनिर्धारित मुद्रा';
 
   @override
@@ -1981,9 +2008,6 @@ class AppLocalizationsNe extends AppLocalizations {
       '9 बाट सुरु हुने 10 अङ्कको मोबाइल नम्बर लेख्नुहोस्';
 
   @override
-  String get goalDeadlineOneYear => '1 वर्ष';
-
-  @override
   String get reportFieldsHint =>
       'यी विवरण “सबै प्रविष्टि” रिपोर्टमा मात्र लागू हुन्छन्; सारांशमा जम्मा रकम देखिन्छ।';
 
@@ -1994,7 +2018,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get insightsRange30d => '30 दिन';
 
   @override
-  String get insightsRange3m => '3 महिना';
+  String get insightsRangeQuarter => '90 दिन';
 
   @override
   String get insightsRange1y => '1 वर्ष';
@@ -4100,4 +4124,620 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get mmSample => 'यीमध्ये केही, ठीक छन् कि हेर्न:';
+
+  @override
+  String get lending => 'सापटी';
+
+  @override
+  String get lendingTitle => 'दिएको र लिएको';
+
+  @override
+  String get lendingNoneTitle => 'अहिले कुनै सापटी छैन';
+
+  @override
+  String get lendingNoneBody =>
+      'साथीलाई दिएको वा साथीबाट लिएको पैसा बाँडफाँड होइन — त्यो फिर्ता आउने पैसा हो। यहाँ राख्नुभयो भने कसलाई, कति, र कहिलेसम्म भन्ने एपले सम्झिन्छ।';
+
+  @override
+  String get lendingNew => 'सापटी थप्नुहोस्';
+
+  @override
+  String get lendingLent => 'मैले दिएँ';
+
+  @override
+  String get lendingBorrowed => 'मैले लिएँ';
+
+  @override
+  String lendingLentTo(String name) {
+    return '$name · दिएको';
+  }
+
+  @override
+  String lendingBorrowedFrom(String name) {
+    return '$name · लिएको';
+  }
+
+  @override
+  String get lendingWho => 'कोसँग';
+
+  @override
+  String get lendingWhoRequired => 'कोसँग हो छान्नुहोस्।';
+
+  @override
+  String get lendingAmount => 'कति';
+
+  @override
+  String get lendingAmountRequired => 'रकम लेख्नुहोस्।';
+
+  @override
+  String get lendingWhen => 'कहिले';
+
+  @override
+  String get lendingDue => 'फिर्ता गर्ने मिति';
+
+  @override
+  String get lendingNoDue => 'मिति छैन';
+
+  @override
+  String get lendingClearDue => 'मिति हटाउनुहोस्';
+
+  @override
+  String get lendingNote => 'केका लागि';
+
+  @override
+  String get lendingNoteHint => 'अस्पतालको बिल, स्कुटर मर्मत…';
+
+  @override
+  String get lendingSave => 'सुरक्षित गर्नुहोस्';
+
+  @override
+  String get lendingSavedToast => 'सुरक्षित भयो';
+
+  @override
+  String get lendingOutstanding => 'बाँकी';
+
+  @override
+  String lendingOf(String total) {
+    return '$total मध्ये';
+  }
+
+  @override
+  String lendingRepaidSoFar(String amount) {
+    return 'अहिलेसम्म $amount फिर्ता';
+  }
+
+  @override
+  String get lendingSettled => 'चुक्ता';
+
+  @override
+  String get lendingWrittenOff => 'मिनाहा';
+
+  @override
+  String lendingOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन ढिलो',
+      one: '१ दिन ढिलो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lendingDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनमा',
+      one: 'भोलि',
+      zero: 'आज नै',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lendingDueOn(String date) {
+    return '$date सम्म';
+  }
+
+  @override
+  String get lendingRecordRepayment => 'फिर्ता आएको लेख्नुहोस्';
+
+  @override
+  String lendingRepaymentFrom(String name) {
+    return '$name ले तपाईंलाई फिर्ता गर्दै';
+  }
+
+  @override
+  String lendingRepaymentTo(String name) {
+    return '$name लाई तपाईं फिर्ता गर्दै';
+  }
+
+  @override
+  String lendingRepayAll(String amount) {
+    return 'सबै · $amount';
+  }
+
+  @override
+  String get lendingRepayments => 'फिर्ता भएको';
+
+  @override
+  String get lendingRepaymentRemove => 'यो रेकर्डबाट हटाउनुहोस्';
+
+  @override
+  String get lendingRepaymentRemoved => 'फिर्ता हटाइयो';
+
+  @override
+  String get lendingWriteOff => 'मिनाहा गर्नुहोस्';
+
+  @override
+  String get lendingWriteOffBody =>
+      'पाउनुपर्ने रकममा गनिँदैन, तर रेकर्डमा रहिरहन्छ।';
+
+  @override
+  String get lendingWriteOffUndo => 'फेरि जोड्नुहोस्';
+
+  @override
+  String get lendingDelete => 'यो सापटी मेट्नुहोस्';
+
+  @override
+  String get lendingDeleteBody =>
+      'खातामा राखिएका प्रविष्टि रहिरहन्छन् — त्यो पैसा साँच्चै सरेको थियो।';
+
+  @override
+  String get lendingDeleted => 'सापटी मेटियो';
+
+  @override
+  String get lendingEdit => 'सम्पादन';
+
+  @override
+  String get lendingRecordWhere => 'पैसा कुन खाताबाट गयो?';
+
+  @override
+  String get lendingRecordWhereIn => 'पैसा कुन खातामा आयो?';
+
+  @override
+  String lendingRecordLentMessage(String amount) {
+    return '$amount खाताबाट बाहिरिँदै।';
+  }
+
+  @override
+  String lendingRecordBorrowedMessage(String amount) {
+    return '$amount खातामा आउँदै।';
+  }
+
+  @override
+  String get lendingOwedToYou => 'दिएको बाँकी';
+
+  @override
+  String get lendingYouOwe => 'लिएको बाँकी';
+
+  @override
+  String lendingOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सापटी ढिलो भए',
+      one: '१ सापटी ढिलो भयो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lendingFromThisLoan => 'सापटीबाट';
+
+  @override
+  String get lendingAddPerson => 'मान्छे थप्नुहोस्';
+
+  @override
+  String get moveTitle => 'नयाँ फोनमा सार्नुहोस्';
+
+  @override
+  String get moveBody =>
+      'सबै कुरा आफ्नै Wi-Fi बाट सिधै एउटा फोनबाट अर्कोमा जान्छ — प्रविष्टि, खाता, बजेट, बिलका फोटो। बीचमा हामी कहीँ पर्दैनौं, किनभने पर्ने ठाउँ नै छैन।';
+
+  @override
+  String get moveSend => 'नयाँ फोनमा पठाउनुहोस्';
+
+  @override
+  String get moveReceive => 'पुरानो फोनबाट लिनुहोस्';
+
+  @override
+  String get moveSendTitle => 'नयाँ फोनमा यो स्क्यान गर्नुहोस्';
+
+  @override
+  String get moveSendWaiting => 'नयाँ फोनको पर्खाइमा…';
+
+  @override
+  String get moveSendSameWifi => 'दुवै फोन एउटै Wi-Fi मा हुनुपर्छ।';
+
+  @override
+  String get moveSendPreparing => 'सबै कुरा तयार पार्दै…';
+
+  @override
+  String moveSendSize(String size) {
+    return 'पठाउन $size';
+  }
+
+  @override
+  String get moveSendDone => 'पठाइयो';
+
+  @override
+  String get moveSendDoneBody =>
+      'नयाँ फोनमा सबै पुग्यो। त्यहाँ जाँचिसक्नुभएपछि मात्र यो फोनको प्रति हटाउनुहोस्।';
+
+  @override
+  String get moveSendAddress => 'ठेगाना';
+
+  @override
+  String get moveNoNetworkTitle => 'पठाउने Wi-Fi छैन';
+
+  @override
+  String get moveNoNetworkBody =>
+      'यो फोन अर्को फोनले भेट्न सक्ने नेटवर्कमा छैन। Wi-Fi मा जोडिनुहोस् — वा हटस्पट खोलेर नयाँ फोन त्यसमा जोड्नुहोस् — अनि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get moveReceiveTitle => 'पुरानो फोन स्क्यान गर्नुहोस्';
+
+  @override
+  String get moveReceiveBody =>
+      'त्यहाँ सेटिङ → ब्याकअप र रिस्टोर → नयाँ फोनमा पठाउनुहोस् खोल्नुहोस्, अनि यो क्यामेरा कोडमा सोझ्याउनुहोस्।';
+
+  @override
+  String get moveReceiveDownloading => 'तपाईंको डाटा ल्याउँदै…';
+
+  @override
+  String get moveNotAHandoffTitle => 'यो सही कोड होइन';
+
+  @override
+  String get moveNotAHandoffBody =>
+      'पुरानो फोनमा Paisa Flow ले देखाएको कोड स्क्यान गर्नुहोस्, भुक्तानीको QR होइन।';
+
+  @override
+  String get moveUnreachableTitle => 'अर्को फोनसम्म पुग्न सकिएन';
+
+  @override
+  String get moveUnreachableBody =>
+      'दुवै फोन एउटै Wi-Fi मा छन् र कोड अझै स्क्रिनमा छ भनी हेर्नुहोस्, अनि फेरि स्क्यान गर्नुहोस्।';
+
+  @override
+  String get moveRefusedTitle => 'अर्को फोनले पठाएन';
+
+  @override
+  String get moveRefusedBody =>
+      'कोड पहिले नै प्रयोग भइसकेको हुन सक्छ। पुरानो फोनमा फेरि सुरु गरेर नयाँ कोड लिनुहोस्।';
+
+  @override
+  String get moveTryAgain => 'फेरि स्क्यान गर्नुहोस्';
+
+  @override
+  String get moveCameraNeeded => 'कोड पढ्न Paisa Flow लाई क्यामेरा चाहिन्छ।';
+
+  @override
+  String get mapTitle => 'कुन स्तम्भ के हो';
+
+  @override
+  String get mapIntro =>
+      'यो ढाँचा Paisa Flow लाई अहिलेसम्म थाहा छैन। मिति, विवरण र रकम कहाँ छ देखाइदिनुहोस् — अबदेखि यसले चिन्नेछ।';
+
+  @override
+  String get mapOffer => 'स्तम्भ आफैं मिलाउनुहोस्';
+
+  @override
+  String mapOfferBody(String file) {
+    return '$file मा चिन्न सकिने केही भेटिएन। यदि यो तालिका हो भने, कुन स्तम्भमा के छ भनी एकपटक भन्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String mapColumn(int number) {
+    return 'स्तम्भ $number';
+  }
+
+  @override
+  String get mapRoleDate => 'मिति';
+
+  @override
+  String get mapRoleDescription => 'विवरण';
+
+  @override
+  String get mapRoleDebit => 'गएको पैसा';
+
+  @override
+  String get mapRoleCredit => 'आएको पैसा';
+
+  @override
+  String get mapRoleAmount => 'रकम (एउटै स्तम्भ)';
+
+  @override
+  String get mapRoleBalance => 'मौज्दात';
+
+  @override
+  String get mapRoleReference => 'सन्दर्भ';
+
+  @override
+  String get mapRoleIgnore => 'प्रयोग नगरिने';
+
+  @override
+  String get mapPickRole => 'यो स्तम्भमा छ…';
+
+  @override
+  String get mapHeadings => 'शीर्षक रहेको पंक्ति';
+
+  @override
+  String mapHeadingsRow(int number) {
+    return 'पंक्ति $number';
+  }
+
+  @override
+  String get mapNoHeadings => 'शीर्षक छैन';
+
+  @override
+  String get mapHeadingsPick => 'शीर्षक कहाँ छ';
+
+  @override
+  String get mapSignTitle => 'त्यो एउटै स्तम्भमा';
+
+  @override
+  String get mapSignMinusOut => 'माइनस भनेको गएको पैसा';
+
+  @override
+  String get mapSignPlusOut => 'प्लस भनेको गएको पैसा';
+
+  @override
+  String get mapName => 'यो ढाँचाको नाम';
+
+  @override
+  String get mapNameHint => 'माछापुच्छ्रे, पसलको खाता…';
+
+  @override
+  String mapPreview(int kept) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kept,
+      locale: localeName,
+      other: '$kept पंक्ति पढियो',
+      one: '१ पंक्ति पढियो',
+      zero: 'अहिलेसम्म केही पढिएन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mapSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ', $count हरफ छुट्यो',
+      one: ', १ हरफ छुट्यो',
+      zero: '',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapNeedDate => 'मिति कुन स्तम्भमा छ भन्नुहोस्।';
+
+  @override
+  String get mapNeedAmount => 'रकम कुन स्तम्भमा छ भन्नुहोस्।';
+
+  @override
+  String get mapNothingRead =>
+      'त्यसबाट कुनै पंक्ति आएन। मितिको स्तम्भ र शीर्षक कहाँ छ भनी हेर्नुहोस्।';
+
+  @override
+  String get mapUse => 'यसरी फाइल पढ्नुहोस्';
+
+  @override
+  String mapSaved(String name) {
+    return '$name नाममा सुरक्षित भयो';
+  }
+
+  @override
+  String get mapKnownTitle => 'तपाईंले सिकाएका ढाँचा';
+
+  @override
+  String get mapKnownBody => 'यीमध्ये कुनैसँग शीर्षक मिल्ने फाइल नसोधी पढिन्छ।';
+
+  @override
+  String get mapForget => 'यो ढाँचा बिर्सनुहोस्';
+
+  @override
+  String get mapNotATable => 'त्यो फाइल एपले पढ्न सक्ने तालिका होइन।';
+
+  @override
+  String get settingsColumnMaps => 'स्टेटमेन्टका ढाँचा';
+
+  @override
+  String get subsTitle => 'दोहोरिने कुराहरू';
+
+  @override
+  String subsFoundTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कुरा दोहोरिएका देखिन्छन्',
+      one: '१ कुरा दोहोरिएको देखिन्छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsFoundBody =>
+      'तपाईंले पहिले नै ल्याइसकेको डाटाबाट भेटिएको। तपाईंले नभनेसम्म केही थपिँदैन।';
+
+  @override
+  String get subsNoneTitle => 'दोहोरिने केही भेटिएन';
+
+  @override
+  String get subsNoneBody =>
+      'एउटै ठाउँमा उस्तै रकम नियमित अन्तरमा कम्तीमा तीनपटक गएको भए एपले भेट्छ। केही महिनाको डाटा थपेर फेरि हेर्नुहोस्।';
+
+  @override
+  String get subsEveryWeek => 'हरेक हप्ता';
+
+  @override
+  String get subsEveryMonth => 'हरेक महिना';
+
+  @override
+  String get subsEveryYear => 'हरेक वर्ष';
+
+  @override
+  String subsSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पटक',
+      one: 'एकपटक',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subsSince(String times, String date) {
+    return '$date देखि $times';
+  }
+
+  @override
+  String subsNext(String date) {
+    return 'अर्को करिब $date';
+  }
+
+  @override
+  String get subsVaries => 'अलिअलि फरक पर्छ';
+
+  @override
+  String get subsAdd => 'थप्नुहोस्';
+
+  @override
+  String subsAdded(String title) {
+    return '$title दोहोरिनेमा थपियो';
+  }
+
+  @override
+  String get subsNotOne => 'यो सदस्यता होइन';
+
+  @override
+  String get subsDismissed => 'छाडियो';
+
+  @override
+  String subsTotal(String amount, String count) {
+    return '$count मिलेर महिनाको $amount';
+  }
+
+  @override
+  String subsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count वटा',
+      one: '१ वटा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsLook => 'दोहोरिने खोज्नुहोस्';
+
+  @override
+  String get subsRestore => 'हटाएकाहरू फेरि देखाउनुहोस्';
+
+  @override
+  String get subsRestored => 'फेरि देखाइँदै';
+
+  @override
+  String get safeTitle => 'खर्च गर्न मिल्ने';
+
+  @override
+  String safePerDay(String amount) {
+    return 'दिनको $amount';
+  }
+
+  @override
+  String safeDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'बाँकी $days दिनका लागि',
+      one: 'महिनाको अन्तिम दिनका लागि',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String safeShortTitle(String amount) {
+    return '$amount ले पुग्दैन';
+  }
+
+  @override
+  String get safeShortBody =>
+      'महिना सकिनुअघि तिर्नुपर्ने रकम हातमा भएकोभन्दा बढी छ।';
+
+  @override
+  String get safeWorkingTitle => 'यो कसरी निस्क्यो';
+
+  @override
+  String get safeInAccounts => 'खर्च गर्ने खातामा';
+
+  @override
+  String get safeSpokenFor => 'पहिले नै छुट्याइएको';
+
+  @override
+  String get safeFree => 'महिना नसकिँदासम्म खुला';
+
+  @override
+  String safeOverDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनमा',
+      one: '१ दिनमा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get safeNothingOwed => 'महिना सकिनुअघि तिर्नुपर्ने केही छैन।';
+
+  @override
+  String safeSoFar(String amount) {
+    return 'अहिलेसम्म तपाईंले दिनको $amount खर्च गर्दै आउनुभएको छ।';
+  }
+
+  @override
+  String get safeNote =>
+      'बचत, लगानी, कार्ड र ऋण गनिएका छैनन् — यो साँच्चै खर्च गर्न मिल्ने पैसा मात्र हो। वर्गका बजेट अलग्गै गनिन्छन्।';
+
+  @override
+  String get quickScanBill => 'बिल खिच्नुहोस्';
+
+  @override
+  String get widgetSpentToday => 'आज खर्च';
+
+  @override
+  String get widgetSafeShort => 'बचेको छैन';
+
+  @override
+  String get insightsRangeCustom => 'आफ्नै';
+
+  @override
+  String insightsRangeShown(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get goalDeadlinePick => 'मिति छान्नुहोस्';
+
+  @override
+  String get insightsMonthsBack => 'पछिल्ला केही महिना';
+
+  @override
+  String get insightsMonthsUnit => 'महिना';
+
+  @override
+  String get insightsMonthsFewer => 'कम महिना';
+
+  @override
+  String get insightsMonthsMore => 'बढी महिना';
+
+  @override
+  String get goalDeadlineIn => 'यति समयपछि';
 }

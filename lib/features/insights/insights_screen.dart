@@ -24,11 +24,13 @@ import 'charts.dart';
 import 'insights_layout_screen.dart';
 import 'recap_screen.dart';
 
-String _rangeLabel(AppLocalizations l, TrendRange range) => switch (range) {
+/// Null is the range the user picked themselves.
+String _rangeLabel(AppLocalizations l, TrendRange? range) => switch (range) {
   TrendRange.week => l.insightsRange7d,
   TrendRange.month => l.insightsRange30d,
-  TrendRange.quarter => l.insightsRange3m,
+  TrendRange.quarter => l.insightsRangeQuarter,
   TrendRange.year => l.insightsRange1y,
+  null => l.insightsRangeCustom,
 };
 
 /// Month view (net flow, calendar, day activity) plus trends and spending
@@ -51,13 +53,18 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   DateTime _thisMonth() => AppScope.read(context).periodAnchor(DateTime.now());
   late DateTime selected = DateUtils.dateOnly(DateTime.now());
-  TrendRange range = TrendRange.month;
+
+  /// Null means the trend is read over [customMonths] instead.
+  TrendRange? range = TrendRange.month;
+
+  /// How many months back "Custom" reaches, this one included.
+  int customMonths = 6;
   _Chart chart = _Chart.flow;
   bool chartsAsList = false;
   bool boxesAsList = false;
 
   void _shiftMonth(int delta) => setState(() {
-    month = DateTime(month.year, month.month + delta);
+    month = Cal.addMonths(month, delta);
     final now = DateTime.now();
     selected = month == _thisMonth() ? DateUtils.dateOnly(now) : month;
   });
@@ -91,7 +98,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
         .toList();
     final insights = Insights(entries, startDay: store.monthStartDay);
     final summary = insights.month(month);
-    final trend = insights.trend(range);
+    final trend = range == null
+        ? insights.trendMonths(customMonths)
+        : insights.trend(range!);
     final flow = insights.flow(month);
     final dayEntries =
         selected.year == month.year && selected.month == month.month
@@ -545,7 +554,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         : diff > 0
         ? l.paceMore(money(diff, cur))
         : l.paceLess(money(-diff, cur));
-    final throughDate = DateTime(month.year, month.month, max(1, p.throughDay));
+    final throughDate = Cal.dayOf(month, max(1, p.throughDay));
     if (chartsAsList) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -742,7 +751,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           for (final day in days)
             InkWell(
               onTap: () => setState(() {
-                selected = DateTime(month.year, month.month, day);
+                selected = Cal.dayOf(month, day);
                 chartsAsList = false;
               }),
               child: Padding(
@@ -751,7 +760,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${l.dayLabel(DateTime(month.year, month.month, day))} · ${l.insightsTransactionCount(s.summary.byDay[day]!.length)}',
+                        '${l.dayLabel(Cal.dayOf(month, day))} · ${l.insightsTransactionCount(s.summary.byDay[day]!.length)}',
                         style: pfText(13.5, weight: w800),
                       ),
                     ),
@@ -1160,12 +1169,30 @@ class _InsightsScreenState extends State<InsightsScreen> {
       child: Text(l.insightsTrends, style: pfText(18, weight: w900)),
     ),
     const SizedBox(height: 16),
-    PfSegment<TrendRange>(
+    PfSegment<TrendRange?>(
       value: range,
       height: 36,
+      fontSize: 12.5,
       onChanged: (value) => setState(() => range = value),
-      items: [for (final r in TrendRange.values) (r, _rangeLabel(l, r), null)],
+      items: [
+        for (final r in TrendRange.values) (r, _rangeLabel(l, r), null),
+        (null, _rangeLabel(l, null), null),
+      ],
     ),
+    if (range == null) ...[
+      const SizedBox(height: 10),
+      _MonthsBack(
+        months: customMonths,
+        covering: s.trend.buckets.isEmpty
+            ? ''
+            : _spanText(
+                l,
+                s.trend.buckets.first.start,
+                s.trend.buckets.last.end,
+              ),
+        onChanged: (value) => setState(() => customMonths = value),
+      ),
+    ],
     const SizedBox(height: 16),
     Row(
       children: [
@@ -1652,31 +1679,48 @@ class _TrendChart extends StatelessWidget {
                         children: [
                           Expanded(
                             child: LayoutBuilder(
-                              builder: (context, box) => Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  _Bar(
-                                    height:
-                                        box.maxHeight * fraction(bucket.inflow),
-                                    width: box.maxWidth * .42,
-                                    color: c.pri,
-                                  ),
-                                  const SizedBox(width: 3),
-                                  _Bar(
-                                    height:
-                                        box.maxHeight *
-                                        fraction(bucket.outflow),
-                                    width: box.maxWidth * .42,
-                                    color: c.cashOut,
-                                  ),
-                                ],
-                              ),
+                              builder: (context, box) {
+                                // The gap comes out of the width before
+                                // the bars are sized, so eight buckets
+                                // fit as surely as four do.
+                                final gap = box.maxWidth < 24 ? 2.0 : 3.0;
+                                final bar = ((box.maxWidth - gap) / 2).clamp(
+                                  1.0,
+                                  box.maxWidth * .42,
+                                );
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    _Bar(
+                                      height:
+                                          box.maxHeight *
+                                          fraction(bucket.inflow),
+                                      width: bar,
+                                      color: c.pri,
+                                    ),
+                                    SizedBox(width: gap),
+                                    _Bar(
+                                      height:
+                                          box.maxHeight *
+                                          fraction(bucket.outflow),
+                                      width: bar,
+                                      color: c.cashOut,
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
                           const SizedBox(height: 6),
+                          // One line always: a label that wrapped would
+                          // make its bar taller than its neighbours and
+                          // knock the whole row out of line.
                           Text(
                             _bucketLabel(l, bucket),
+                            maxLines: 1,
+                            overflow: TextOverflow.clip,
+                            softWrap: false,
                             style: pfText(11, color: c.sub),
                           ),
                         ],
@@ -1701,16 +1745,21 @@ class _Bar extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 260),
-    curve: Curves.easeOutCubic,
+  // The height is worth animating; the width is not. Animating the width
+  // means that while the chart goes from five bars to eight, the old
+  // wider bars are briefly still being drawn in the new narrower slots.
+  Widget build(BuildContext context) => SizedBox(
     width: width,
-    height: height,
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(6),
-        bottom: Radius.circular(3),
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(6),
+          bottom: Radius.circular(3),
+        ),
       ),
     ),
   );
@@ -1783,6 +1832,76 @@ class _ByMode extends StatelessWidget {
   }
 }
 
+/// "Last 9 months" with a minus and a plus, and the stretch of time that
+/// actually comes to underneath.
+class _MonthsBack extends StatelessWidget {
+  const _MonthsBack({
+    required this.months,
+    required this.covering,
+    required this.onChanged,
+  });
+
+  final int months;
+
+  /// "Apr – Dec 2026", already written out.
+  final String covering;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pf;
+    return PfCard(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.insightsMonthsBack,
+                  style: pfText(12.5, weight: w700, color: c.sub),
+                ),
+                if (covering.isNotEmpty)
+                  Text(
+                    covering,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: pfText(14, weight: w900),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          PfStepper(
+            value: months,
+            min: 1,
+            max: 60,
+            unit: l.insightsMonthsUnit,
+            lessHint: l.insightsMonthsFewer,
+            moreHint: l.insightsMonthsMore,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Apr – Dec 2026": months, because the stepper counts in months, and
+/// the year said once where both ends share it. [end] is the day after
+/// the last, as buckets carry it.
+String _spanText(AppLocalizations l, DateTime start, DateTime end) {
+  final last = DateTime(end.year, end.month, end.day - 1);
+  final sameYear = start.year == last.year;
+  return l.insightsRangeShown(
+    dateText(sameYear ? 'MMM' : 'MMM y', start),
+    dateText('MMM y', last),
+  );
+}
+
 /// Chart axis label in the current language.
 String _bucketLabel(AppLocalizations l, TrendBucket bucket) =>
     switch (bucket.kind) {
@@ -1791,6 +1910,8 @@ String _bucketLabel(AppLocalizations l, TrendBucket bucket) =>
       // Month names follow the app's date format (English), like dates.
       BucketKind.month => bucket.label,
       BucketKind.quarter => l.insightsQuarterBucket(bucket.ordinal),
+      // A range the user chose: the bucket already says where it starts.
+      BucketKind.span => bucket.label,
     };
 
 /// Placeholder group names from the data layer, translated for display.

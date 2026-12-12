@@ -1,4 +1,9 @@
 import 'package:intl/intl.dart';
+import 'package:nepali_utils/nepali_utils.dart';
+
+import 'calendar.dart';
+
+export 'calendar.dart' show AppCalendar, Cal, appCalendar, inBikramSambat;
 
 /// Currencies a book can be kept in. Order is the order shown in pickers.
 class Currency {
@@ -78,16 +83,56 @@ String appLanguage = 'en';
 
 final _devanagari = RegExp('[०-९]');
 
-/// A date written in the app's language, with Latin digits so it reads
-/// beside the amounts: `25 Nov 2026`, or `२५` → `25 नोभेम्बर 2026`.
+/// Amounts are always in Latin digits, so dates beside them are too — even
+/// in Nepali, where `२५` would otherwise sit next to `Rs 1,250`.
+String _latinDigits(String text) => text.replaceAllMapped(
+  _devanagari,
+  (match) => '${match[0]!.codeUnitAt(0) - 0x0966}',
+);
+
+/// A quoted run (`'at'`) or a run of one repeated letter (`MMM`).
+final _token = RegExp(r"'[^']*'|([A-Za-z])\1*");
+
+/// The same pattern as `intl` would read it, said the way `nepali_utils`
+/// spells it. Nepali month names are short already, so `MMM` asks for the
+/// whole name: `18 Mangsir 2083`, not `18 Marg 2083`.
+String _bsPattern(String pattern) => pattern.replaceAllMapped(_token, (match) {
+  final token = match[0]!;
+  if (token.startsWith("'")) return token;
+  return switch (token) {
+    'MMM' => 'MMMM',
+    'EEEE' => 'EEE',
+    'EEE' || 'EE' || 'E' => 'EE',
+    _ => token,
+  };
+});
+
+/// A date written in the app's language and calendar, with Latin digits so
+/// it reads beside the amounts: `25 Nov 2026`, `25 नोभेम्बर 2026`, or in
+/// Bikram Sambat `10 Poush 2083` / `10 पौष 2083`.
 String dateText(String pattern, DateTime date) {
-  final text = DateFormat(pattern, appLanguage).format(date);
-  if (appLanguage == 'en') return text;
-  return text.replaceAllMapped(
-    _devanagari,
-    (match) => '${match[0]!.codeUnitAt(0) - 0x0966}',
-  );
+  if (bsFor(date)) {
+    final english = appLanguage == 'en';
+    final text = _latinDigits(
+      NepaliDateFormat(
+        _bsPattern(pattern),
+        english ? Language.english : Language.nepali,
+      ).format(date.toNepaliDateTime()),
+    );
+    // `nepali_utils` writes "4:05 pm"; the rest of the app writes "4:05 PM".
+    return english
+        ? text.replaceAll(' am', ' AM').replaceAll(' pm', ' PM')
+        : text;
+  }
+  // English needs no locale data loaded, so dates still read in a plain
+  // unit test that never started the app.
+  if (appLanguage == 'en') return DateFormat(pattern).format(date);
+  return _latinDigits(DateFormat(pattern, appLanguage).format(date));
 }
+
+/// `2026-12-04`, always Gregorian: for file names and anything else a
+/// machine reads back. Never shown as a date the user is meant to read.
+String isoDate(DateTime date) => DateFormat('yyyy-MM-dd').format(date);
 
 String timeLabel(DateTime date) => dateText('h:mm a', date);
 

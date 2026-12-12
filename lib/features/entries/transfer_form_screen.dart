@@ -10,6 +10,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/account_type.dart';
 import '../../widgets/entry_kind_toggle.dart';
 import '../../widgets/discard_guard.dart';
+import '../../widgets/date_picker.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/tags.dart';
 import '../../widgets/store_sheets.dart';
@@ -151,11 +152,11 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
   });
 
   Future<void> _pickWhen() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: when,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+    final date = await pickDate(
+      context,
+      initial: when,
+      first: DateTime(2000),
+      last: DateTime.now().add(const Duration(days: 365)),
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(

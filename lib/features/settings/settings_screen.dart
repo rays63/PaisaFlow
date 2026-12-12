@@ -223,11 +223,7 @@ class SettingsScreen extends StatelessWidget {
                     value: store.lastBackupAt == null
                         ? l.backupNever
                         : l.backupDaysAgo(
-                            DateUtils.dateOnly(DateTime.now())
-                                .difference(
-                                  DateUtils.dateOnly(store.lastBackupAt!),
-                                )
-                                .inDays,
+                            daysBetween(store.lastBackupAt!, DateTime.now()),
                           ),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const BackupScreen()),

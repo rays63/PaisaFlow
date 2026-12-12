@@ -321,9 +321,7 @@ MonthRecap buildRecap({
   final running = !today.isBefore(start) && today.isBefore(end);
   final through = today.isBefore(start)
       ? 0
-      : (running
-            ? today.difference(start).inDays + 1
-            : end.difference(start).inDays);
+      : (running ? daysBetween(start, today) + 1 : daysBetween(start, end));
   final spentOn = byDay.keys
       .where((day) => !day.isBefore(start) && day.isBefore(end))
       .length;

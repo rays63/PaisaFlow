@@ -8,6 +8,7 @@
 /// much on groceries"; this answers "how much today, on anything".
 library;
 
+import '../core/calendar.dart';
 import 'models.dart';
 
 /// Accounts money can actually be spent from. Savings and investments are
@@ -69,17 +70,13 @@ class Allowance {
   /// Days from today to the end of the month, today included. Never less
   /// than one, so the last day doesn't divide by zero.
   int get daysLeft {
-    final day = DateTime(today.year, today.month, today.day);
-    final end = DateTime(until.year, until.month, until.day);
-    final left = end.difference(day).inDays;
+    final left = daysBetween(today, until);
     return left < 1 ? 1 : left;
   }
 
   /// Days of the month already gone, today included.
   int get daysGone {
-    final day = DateTime(today.year, today.month, today.day);
-    final start = DateTime(from.year, from.month, from.day);
-    final gone = day.difference(start).inDays + 1;
+    final gone = daysBetween(from, today) + 1;
     return gone < 1 ? 1 : gone;
   }
 

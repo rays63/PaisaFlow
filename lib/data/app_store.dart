@@ -636,8 +636,7 @@ class AppStore extends ChangeNotifier {
   int? staleValueDays(String bookId, {DateTime? now}) {
     final last = lastValueUpdate(bookId);
     if (last == null) return null;
-    final today = DateUtils.dateOnly(now ?? DateTime.now());
-    final days = today.difference(DateUtils.dateOnly(last)).inDays;
+    final days = daysBetween(last, now ?? DateTime.now());
     return days >= 30 ? days : null;
   }
 
@@ -701,7 +700,7 @@ class AppStore extends ChangeNotifier {
     var month = Cal.month(first);
     final end = Cal.month(today);
     // A long-running account would crowd the chart, so show the last 2 years.
-    if (end.difference(month).inDays > 730) {
+    if (daysBetween(month, end) > 730) {
       month = Cal.addMonths(end, -24);
     }
     while (!month.isAfter(end)) {
@@ -1654,7 +1653,7 @@ class AppStore extends ChangeNotifier {
               (oldest, d) => oldest == null || d.isBefore(oldest) ? d : oldest,
             );
     if (since == null) return null;
-    final days = today.difference(since).inDays;
+    final days = daysBetween(since, today);
     return days >= 30 ? days : null;
   }
 

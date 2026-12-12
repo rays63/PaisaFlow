@@ -68,6 +68,30 @@ void main() {
       expect(dateText('MMMM y', DateTime(2025, 4, 14)), 'Baishakh 2082');
     });
 
+    test('every day of four years reads back as the day it was', () {
+      // The reading walks the months by hand, so a day lost or gained at a
+      // month or new-year boundary would show up here and nowhere else.
+      for (
+        var day = DateTime(2024);
+        day.isBefore(DateTime(2028));
+        day = day.add(const Duration(days: 1))
+      ) {
+        final bs = bsOf(day);
+        final back = bs.toDateTime();
+        expect(
+          DateTime(back.year, back.month, back.day),
+          DateTime(day.year, day.month, day.day),
+          reason: '$day read as ${bs.year}-${bs.month}-${bs.day}',
+        );
+      }
+    });
+
+    test('the clock is carried across, whatever the phone is set to', () {
+      final bs = bsOf(DateTime(2026, 12, 4, 16, 5, 30));
+      expect([bs.hour, bs.minute, bs.second], [16, 5, 30]);
+      expect([bs.year, bs.month, bs.day], [2083, 8, 18]);
+    });
+
     test('Gregorian is left exactly as it was', () {
       expect(dateText('d MMM y', DateTime(2026, 12, 4)), '4 Dec 2026');
       expect(dateText('MMMM y', DateTime(2026, 12, 4)), 'December 2026');

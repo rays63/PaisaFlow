@@ -28,7 +28,75 @@ bool _convertible(DateTime when) =>
 /// True when [when] should be read in Bikram Sambat.
 bool bsFor(DateTime when) => inBikramSambat && _convertible(when);
 
-NepaliDateTime _bs(DateTime when) => when.toNepaliDateTime();
+/// Whole days from [from] to [until], ignoring the time of day.
+///
+/// Counted in UTC, where a day is always 24 hours. Subtracting two local
+/// times gives 23 or 25 hours across a daylight-saving change, and `inDays`
+/// then rounds a whole day away — so a phone in Sydney would say an account
+/// was last valued 34 days ago when it was 35, and the spending pace would
+/// be a day behind twice a year. Nepal never changes its clocks, which is
+/// why this only ever shows up abroad.
+int daysBetween(DateTime from, DateTime until) => DateTime.utc(
+  until.year,
+  until.month,
+  until.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+/// The first day of Bikram Sambat [year], as a UTC day.
+///
+/// `toDateTime()` is plain field arithmetic over the package's own table,
+/// so it says the same thing on every phone.
+DateTime _newYear(int year) {
+  final at = NepaliDateTime(year, 1, 1).toDateTime();
+  return DateTime.utc(at.year, at.month, at.day);
+}
+
+/// The Bikram Sambat reading of a day on the phone's own clock.
+///
+/// The package's `toNepaliDateTime()` cannot be used for this. It reads the
+/// *instant* in Nepal time — `toUtc().add(5:45)` — so on a phone set to New
+/// York an entry written at 9 pm would be read as the next day at 7:45 am.
+/// It then counts the days since 1913 with local `DateTime`s, which is a
+/// whole number of days only where the zone has not moved since: under
+/// daylight saving the count comes up an hour short and loses a day. The
+/// package carries a correction for exactly one zone, Kathmandu, which is
+/// why none of this shows up on a phone in Nepal.
+///
+/// So the day is counted in UTC, where every day is 24 hours, and walked
+/// through the package's own month lengths. The clock is carried across
+/// untouched: a date reads as the day the phone wrote it, in Kathmandu and
+/// in Sydney alike.
+NepaliDateTime bsOf(DateTime when) {
+  final target = DateTime.utc(when.year, when.month, when.day);
+  // Baisakh starts in mid-April, so the year is Gregorian + 56 or + 57.
+  var year = (when.month < 4 ? when.year + 56 : when.year + 57).clamp(
+    1970,
+    2250,
+  );
+  while (year > 1970 && target.isBefore(_newYear(year))) {
+    year--;
+  }
+  while (year < 2250 && !target.isBefore(_newYear(year + 1))) {
+    year++;
+  }
+
+  var left = target.difference(_newYear(year)).inDays;
+  var month = 1;
+  while (month < 12 && left >= NepaliDateTime(year, month).totalDays) {
+    left -= NepaliDateTime(year, month).totalDays;
+    month++;
+  }
+  return NepaliDateTime(
+    year,
+    month,
+    left + 1,
+    when.hour,
+    when.minute,
+    when.second,
+    when.millisecond,
+    when.microsecond,
+  );
+}
 
 DateTime _ad(int year, int month, int day) {
   final at = NepaliDateTime(year, month, day).toDateTime();
@@ -48,7 +116,7 @@ class Cal {
   /// The anchor of the month [when] falls in.
   static DateTime month(DateTime when) {
     if (!bsFor(when)) return DateTime(when.year, when.month);
-    final bs = _bs(when);
+    final bs = bsOf(when);
     return _ad(bs.year, bs.month, 1);
   }
 
@@ -58,7 +126,7 @@ class Cal {
     if (!bsFor(anchor)) {
       return DateTime(anchor.year, anchor.month + count);
     }
-    final bs = _bs(anchor);
+    final bs = bsOf(anchor);
     final zero = bs.year * 12 + (bs.month - 1) + count;
     final year = zero ~/ 12;
     final shifted = DateTime(year, 1);
@@ -74,7 +142,7 @@ class Cal {
   static DateTime dayOf(DateTime anchor, int day) {
     final at = day.clamp(1, length(anchor));
     if (!bsFor(anchor)) return DateTime(anchor.year, anchor.month, at);
-    final bs = _bs(anchor);
+    final bs = bsOf(anchor);
     return _ad(bs.year, bs.month, at);
   }
 
@@ -83,27 +151,28 @@ class Cal {
     if (!bsFor(anchor)) {
       return DateTime(anchor.year, anchor.month + 1, 0).day;
     }
-    final bs = _bs(anchor);
+    final bs = bsOf(anchor);
     return NepaliDateTime(bs.year, bs.month).totalDays;
   }
 
   /// The month's number, 1–12, in the running calendar.
   static int number(DateTime anchor) =>
-      bsFor(anchor) ? _bs(anchor).month : anchor.month;
+      bsFor(anchor) ? bsOf(anchor).month : anchor.month;
 
   /// The year the month belongs to, in the running calendar.
   static int year(DateTime anchor) =>
-      bsFor(anchor) ? _bs(anchor).year : anchor.year;
+      bsFor(anchor) ? bsOf(anchor).year : anchor.year;
 
   /// Day of the month [when] is, in the running calendar.
-  static int dayNumber(DateTime when) => bsFor(when) ? _bs(when).day : when.day;
+  static int dayNumber(DateTime when) =>
+      bsFor(when) ? bsOf(when).day : when.day;
 
   /// Whole months from [from]'s month to [until]'s, signed.
   static int monthsBetween(DateTime from, DateTime until) {
     if (!inBikramSambat || !_convertible(from) || !_convertible(until)) {
       return (until.year - from.year) * 12 + (until.month - from.month);
     }
-    final a = _bs(from), b = _bs(until);
+    final a = bsOf(from), b = bsOf(until);
     return (b.year - a.year) * 12 + (b.month - a.month);
   }
 
@@ -121,7 +190,7 @@ class Cal {
     if (!_convertible(when)) {
       return (DateTime(when.year, 7, 16), DateTime(when.year + 1, 7, 16));
     }
-    final bs = _bs(when);
+    final bs = bsOf(when);
     final start = bs.month >= 4 ? bs.year : bs.year - 1;
     return (_ad(start, 4, 1), _ad(start + 1, 4, 1));
   }
@@ -131,7 +200,7 @@ class Cal {
     if (!_convertible(when)) {
       return '${when.year}/${(when.year + 1) % 100}';
     }
-    final bs = _bs(when);
+    final bs = bsOf(when);
     final start = bs.month >= 4 ? bs.year : bs.year - 1;
     return '$start/${(start + 1) % 100}';
   }

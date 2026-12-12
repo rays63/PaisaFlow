@@ -200,8 +200,9 @@ void main() {
     test('after 30 days without a backup, until snoozed', () async {
       final store = await _store(_data(['a']));
       final now = DateTime(2026, 11, 5);
-      // Never backed up: counted from the oldest entry (1 Oct).
-      expect(store.backupReminderDays(now: now), 34);
+      // Never backed up: counted from the oldest entry (1 Oct), in whole
+      // calendar days, the same way a stale account value is counted.
+      expect(store.backupReminderDays(now: now), 35);
       await store.recordBackup(at: DateTime(2026, 11, 1));
       expect(store.backupReminderDays(now: now), isNull);
       expect(store.backupReminderDays(now: DateTime(2026, 12, 2)), 31);

@@ -66,10 +66,7 @@ void main() {
       ).trendBetween(DateTime(2026, 10, 1), DateTime(2026, 11, 14));
       expect(trend.buckets, hasLength(7));
       expect(trend.buckets.first.label, '1 Oct');
-      expect(
-        trend.buckets[1].start.difference(trend.buckets[0].start).inDays,
-        7,
-      );
+      expect(daysBetween(trend.buckets[0].start, trend.buckets[1].start), 7);
     });
 
     test('half a year is a bar a month', () {

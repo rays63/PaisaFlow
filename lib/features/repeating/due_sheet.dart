@@ -185,9 +185,7 @@ class _DueSheetState extends State<DueSheet> {
                     item: item,
                     ticked: ticked.contains(item),
                     when: () {
-                      final days = today
-                          .difference(DateUtils.dateOnly(item.due))
-                          .inDays;
+                      final days = daysBetween(item.due, today);
                       return days <= 0 ? l.dueToday : l.dueDaysAgo(days);
                     }(),
                     subtitle: item.recurring.isTransfer

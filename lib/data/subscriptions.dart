@@ -6,6 +6,7 @@
 /// offers them; it never adds anything by itself.
 library;
 
+import '../core/calendar.dart';
 import 'models.dart';
 
 /// How often something comes round. Only the intervals the app can
@@ -94,11 +95,14 @@ double _median(List<double> values) {
 }
 
 /// Whole days from [from] to [until], ignoring the time of day.
-int _daysBetween(DateTime from, DateTime until) => DateTime(
-  until.year,
-  until.month,
-  until.day,
-).difference(DateTime(from.year, from.month, from.day)).inDays;
+int _daysBetween(DateTime from, DateTime until) => daysBetween(from, until);
+
+/// [count] days on from [day], counted on the calendar.
+///
+/// Adding a duration would drift an hour across a daylight-saving change,
+/// which is enough to name the wrong day.
+DateTime _daysOn(DateTime day, int count) =>
+    DateTime(day.year, day.month, day.day + count, day.hour, day.minute);
 
 /// What repeats in [entries], most expensive over a year first.
 ///
@@ -173,7 +177,7 @@ List<FoundSubscription> findSubscriptions(
         sameEveryTime: amounts.every((v) => (v - amounts.first).abs() < .005),
         repeat: band.$1,
         lastSeen: dates.last,
-        nextExpected: dates.last.add(Duration(days: band.$2)),
+        nextExpected: _daysOn(dates.last, band.$2),
         entries: group,
       ),
     );

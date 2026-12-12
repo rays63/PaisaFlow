@@ -86,10 +86,7 @@ void main() {
 
   group('what counts as repeating', () {
     test('the same amount every month, five months running', () {
-      final found = findSubscriptions(
-        _monthly('Netflix', 500, 5),
-        now: _today,
-      );
+      final found = findSubscriptions(_monthly('Netflix', 500, 5), now: _today);
       expect(found, hasLength(1));
       final netflix = found.single;
       expect(netflix.title, 'Netflix');
@@ -102,23 +99,23 @@ void main() {
     });
 
     test('twice is not a rhythm', () {
-      expect(findSubscriptions(_monthly('Netflix', 500, 2), now: _today),
-          isEmpty);
+      expect(
+        findSubscriptions(_monthly('Netflix', 500, 2), now: _today),
+        isEmpty,
+      );
     });
 
     test('three times is', () {
-      expect(findSubscriptions(_monthly('Netflix', 500, 3), now: _today),
-          hasLength(1));
+      expect(
+        findSubscriptions(_monthly('Netflix', 500, 3), now: _today),
+        hasLength(1),
+      );
     });
 
     test('a weekly one is found as weekly', () {
       final rows = [
         for (var week = 0; week < 6; week++)
-          _row(
-            'Chiya card top-up',
-            200,
-            DateTime(2026, 11, 1).add(Duration(days: week * 7)),
-          ),
+          _row('Chiya card top-up', 200, DateTime(2026, 11, 1 + week * 7)),
       ];
       final found = findSubscriptions(rows, now: _today).single;
       expect(found.repeat, Repeat.weekly);
@@ -174,12 +171,7 @@ void main() {
     test('money only moved is never a subscription', () {
       final rows = [
         for (final row in _monthly('To savings', 5000, 5))
-          _row(
-            row.title,
-            row.amount,
-            row.occurredAt,
-            category: 'Transfer',
-          ),
+          _row(row.title, row.amount, row.occurredAt, category: 'Transfer'),
       ];
       expect(findSubscriptions(rows, now: _today), isEmpty);
     });

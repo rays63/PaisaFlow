@@ -38,11 +38,7 @@ class BackupScreen extends StatelessWidget {
     final c = context.pf;
     final l = context.l10n;
     final last = store.lastBackupAt;
-    final days = last == null
-        ? null
-        : DateUtils.dateOnly(
-            DateTime.now(),
-          ).difference(DateUtils.dateOnly(last)).inDays;
+    final days = last == null ? null : daysBetween(last, DateTime.now());
     final old = last == null || days! >= 30;
     return Scaffold(
       body: SafeArea(

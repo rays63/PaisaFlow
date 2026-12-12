@@ -1,7 +1,7 @@
 name: paisa_flow
 description: "Paisa Flow personal finance and cashbook app."
 publish_to: 'none'
-version: 1.2.0+8
+version: 1.2.1+9
 
 environment:
   sdk: ^3.11.4

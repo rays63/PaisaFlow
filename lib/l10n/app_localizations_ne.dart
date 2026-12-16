@@ -4740,4 +4740,42 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get goalDeadlineIn => 'यति समयपछि';
+
+  @override
+  String get widgetNoEntriesTitle => 'अहिलेसम्म केही छैन';
+
+  @override
+  String get widgetNoEntriesBody => 'पहिलो आम्दानी वा खर्च थप्न + थिच्नुहोस्।';
+
+  @override
+  String widgetSavedShare(int percent) {
+    return '$percent% बचत';
+  }
+
+  @override
+  String widgetBudgetsCount(int shown, int total) {
+    return '$total मध्ये $shown';
+  }
+
+  @override
+  String get widgetPickAccount => 'देखाउनुहोस्';
+
+  @override
+  String get widgetPickGoal => 'कुन लक्ष्य';
+
+  @override
+  String get widgetHideAmounts => 'रकम लुकाउनुहोस्';
+
+  @override
+  String get widgetHideAmountsBody => 'आँखा नथिचेसम्म •••• देखिन्छ';
+
+  @override
+  String get widgetPrivacyNote =>
+      'विजेटले यही फोनबाट मात्र पढ्छ। केही पनि बाहिर जाँदैन।';
+
+  @override
+  String get widgetAdd => 'विजेट थप्नुहोस्';
+
+  @override
+  String get widgetThemeNote => 'फोनकै उज्यालो वा अँध्यारो सेटिङ पछ्याउँछ।';
 }

@@ -3502,5 +3502,18 @@
   "insightsMonthsUnit": "months",
   "insightsMonthsFewer": "Fewer months",
   "insightsMonthsMore": "More months",
-  "goalDeadlineIn": "In"
+  "goalDeadlineIn": "In",
+  "widgetNoEntriesTitle": "No entries yet",
+  "widgetNoEntriesBody": "Tap + to add your first cash in or cash out.",
+  "widgetSavedShare": "Saved {percent}%",
+  "@widgetSavedShare": {"placeholders": {"percent": {"type": "int"}}},
+  "widgetBudgetsCount": "{shown} of {total}",
+  "@widgetBudgetsCount": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "widgetPickAccount": "Show",
+  "widgetPickGoal": "Which goal",
+  "widgetHideAmounts": "Hide amounts",
+  "widgetHideAmountsBody": "Show \u2022\u2022\u2022\u2022 until you tap the eye",
+  "widgetPrivacyNote": "Widgets read from this phone only. Nothing leaves your device.",
+  "widgetAdd": "Add widget",
+  "widgetThemeNote": "Follows your phone\u2019s light or dark setting."
 }

@@ -4845,4 +4845,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalDeadlineIn => 'In';
+
+  @override
+  String get widgetNoEntriesTitle => 'No entries yet';
+
+  @override
+  String get widgetNoEntriesBody =>
+      'Tap + to add your first cash in or cash out.';
+
+  @override
+  String widgetSavedShare(int percent) {
+    return 'Saved $percent%';
+  }
+
+  @override
+  String widgetBudgetsCount(int shown, int total) {
+    return '$shown of $total';
+  }
+
+  @override
+  String get widgetPickAccount => 'Show';
+
+  @override
+  String get widgetPickGoal => 'Which goal';
+
+  @override
+  String get widgetHideAmounts => 'Hide amounts';
+
+  @override
+  String get widgetHideAmountsBody => 'Show •••• until you tap the eye';
+
+  @override
+  String get widgetPrivacyNote =>
+      'Widgets read from this phone only. Nothing leaves your device.';
+
+  @override
+  String get widgetAdd => 'Add widget';
+
+  @override
+  String get widgetThemeNote => 'Follows your phone’s light or dark setting.';
 }

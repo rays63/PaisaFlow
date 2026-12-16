@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Widget names, for the launcher's widget picker only.
+
+  The widgets themselves take their words from the app, which knows the
+  chosen language. The picker asks before the app has been opened, so
+  these few names have to live in Android's own resources and follow the
+  phone's language rather than the app's.
+-->
+<resources>
+    <string name="widget_name_balance">Balance</string>
+    <string name="widget_desc_balance">Net worth, or one account.</string>
+    <string name="widget_name_split">Split</string>
+    <string name="widget_desc_split">What is owed to you, and what you owe.</string>
+    <string name="widget_name_quick_add">Quick add</string>
+    <string name="widget_desc_quick_add">Cash in, cash out, transfer, scan.</string>
+    <string name="widget_name_month">This month</string>
+    <string name="widget_desc_month">What came in, what went out, what was kept.</string>
+    <string name="widget_name_goal">Goal</string>
+    <string name="widget_desc_goal">One savings goal and how far along it is.</string>
+    <string name="widget_name_budgets">Budgets</string>
+    <string name="widget_desc_budgets">The budgets closest to their limit.</string>
+    <string name="widget_name_recent">Recent</string>
+    <string name="widget_desc_recent">Your last few entries, and a way to add one.</string>
+    <string name="widget_name_safe">Safe to spend</string>
+    <string name="widget_desc_safe">Today\'s spending and what is safe to spend.</string>
+</resources>

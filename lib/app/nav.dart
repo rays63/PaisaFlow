@@ -4,6 +4,7 @@ import '../data/app_store.dart';
 import '../data/models.dart';
 import '../features/books/book_detail_screen.dart';
 import '../features/books/book_form_screen.dart';
+import '../features/budgets/budgets_screen.dart';
 import '../features/entries/all_entries_screen.dart';
 import '../features/entries/entry_detail_screen.dart';
 import '../features/entries/entry_form_screen.dart';
@@ -90,6 +91,9 @@ Future<void> openNewBook(BuildContext context) =>
 
 Future<void> openRenameBook(BuildContext context, LedgerBook book) =>
     _push(context, BookFormScreen(book: book));
+
+Future<void> openBudgets(BuildContext context) =>
+    _push(context, const BudgetsScreen());
 
 Future<void> openGoals(BuildContext context) =>
     _push(context, const GoalsScreen());

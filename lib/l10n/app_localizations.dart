@@ -7422,6 +7422,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In'**
   String get goalDeadlineIn;
+
+  /// No description provided for @widgetNoEntriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get widgetNoEntriesTitle;
+
+  /// No description provided for @widgetNoEntriesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add your first cash in or cash out.'**
+  String get widgetNoEntriesBody;
+
+  /// No description provided for @widgetSavedShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {percent}%'**
+  String widgetSavedShare(int percent);
+
+  /// No description provided for @widgetBudgetsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total}'**
+  String widgetBudgetsCount(int shown, int total);
+
+  /// No description provided for @widgetPickAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get widgetPickAccount;
+
+  /// No description provided for @widgetPickGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Which goal'**
+  String get widgetPickGoal;
+
+  /// No description provided for @widgetHideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get widgetHideAmounts;
+
+  /// No description provided for @widgetHideAmountsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show •••• until you tap the eye'**
+  String get widgetHideAmountsBody;
+
+  /// No description provided for @widgetPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets read from this phone only. Nothing leaves your device.'**
+  String get widgetPrivacyNote;
+
+  /// No description provided for @widgetAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widget'**
+  String get widgetAdd;
+
+  /// No description provided for @widgetThemeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows your phone’s light or dark setting.'**
+  String get widgetThemeNote;
 }
 
 class _AppLocalizationsDelegate

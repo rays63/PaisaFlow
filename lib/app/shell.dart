@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/format.dart';
 import '../core/quick_actions.dart';
 import '../core/reminder.dart';
 import '../core/widget_feed.dart';
@@ -78,27 +79,106 @@ class _AppShellState extends State<AppShell> {
     _store = store..addListener(_feedWidget);
   }
 
-  /// Keeps the home-screen widget in step with the ledger.
+  /// Keeps the home-screen widgets in step with the ledger.
   void _feedWidget() {
     if (!mounted) return;
+    final store = AppScope.read(context);
+    feedHomeWidget(store, _widgetWords(store));
+  }
+
+  /// Every word the widgets show, in the running language and the running
+  /// calendar. Worked out here because this is where the app knows both.
+  WidgetWords _widgetWords(AppStore store) {
     final l = context.l10n;
-    feedHomeWidget(
-      AppScope.read(context),
-      todayLabel: l.widgetSpentToday,
-      safeLabel: l.safeTitle,
-      addLabel: l.cashOut,
-      shortLabel: l.widgetSafeShort,
+    final month = dateText('MMMM', DateTime.now());
+    return WidgetWords(
+      allBooks: l.insightsAllBooks(store.defaultCurrency),
+      netWorth: l.homeNetWorth(store.defaultCurrency),
+      balance: l.accountBalance,
+      spentToday: l.widgetSpentToday,
+      safeToSpend: l.safeTitle,
+      safeShort: l.widgetSafeShort,
+      cashIn: l.cashIn,
+      cashOut: l.cashOut,
+      transfer: l.transfer,
+      scan: l.quickScanBill,
+      split: l.split,
+      owedToYou: l.youreOwed,
+      youOwe: l.youOwe,
+      monthTitle: month,
+      goal: l.entryGoal,
+      goalEmptyTitle: l.goalEmptyTitle,
+      goalEmptyBody: l.goalEmptyBody,
+      budgetsTitle: '${l.budgetsTitle} · $month',
+      recent: l.homeRecentActivity,
+      addEntry: l.feedAddEntry,
+      emptyTitle: l.widgetNoEntriesTitle,
+      emptyBody: l.widgetNoEntriesBody,
+      savedShare: l.widgetSavedShare,
+      budgetsCount: l.widgetBudgetsCount,
+      leftAmount: l.budgetLeft,
+      overAmount: l.budgetOver,
+      ofTarget: l.goalOfTarget,
+      dayLabel: _dayLabel,
+      pickAccount: l.widgetPickAccount,
+      pickGoal: l.widgetPickGoal,
+      hideAmounts: l.widgetHideAmounts,
+      hideAmountsBody: l.widgetHideAmountsBody,
+      privacyNote: l.widgetPrivacyNote,
+      themeNote: l.widgetThemeNote,
+      addWidget: l.widgetAdd,
     );
   }
 
-  /// Acts on the widget being tapped.
+  /// `Today`, `Yesterday`, or the weekday on its own.
+  String _dayLabel(DateTime when) {
+    final l = context.l10n;
+    final now = DateTime.now();
+    final days = daysBetween(when, now);
+    if (days == 0) return l.today;
+    if (days == 1) return l.yesterday;
+    return dateText('EEE', when);
+  }
+
+  /// Acts on a widget being tapped. Each route lands where the widget
+  /// said it would, so a tap never costs a second one.
   void _takeWidgetAction() {
     final action = pendingWidgetAction.value;
     if (action == null || !mounted) return;
     pendingWidgetAction.value = null;
-    tab.value = ShellTab.home;
-    if (action == 'cash-out') {
-      openNewEntry(context, type: TransactionType.cashOut);
+
+    // `book/nic` and `goal/g1` name what they open; the rest stand alone.
+    final cut = action.indexOf('/');
+    final route = cut < 0 ? action : action.substring(0, cut);
+    final id = cut < 0 ? null : action.substring(cut + 1);
+
+    switch (route) {
+      case 'split':
+        tab.value = ShellTab.split;
+      case 'insights':
+        tab.value = ShellTab.insights;
+      default:
+        tab.value = ShellTab.home;
+    }
+
+    switch (route) {
+      case 'cash-in':
+        openNewEntry(context, type: TransactionType.cashIn);
+      case 'cash-out' || 'add':
+        openNewEntry(context, type: TransactionType.cashOut);
+      case 'transfer':
+        openNewTransfer(context);
+      case 'scan':
+        openNewEntry(context, type: TransactionType.cashOut, openCamera: true);
+      case 'budgets':
+        openBudgets(context);
+      // There is no screen for one goal yet, so the list is where a goal
+      // widget lands — the goal it follows is the one at the top of it.
+      case 'goals' || 'goal':
+        openGoals(context);
+      case 'book'
+          when id != null && AppScope.read(context).bookById(id) != null:
+        openBook(context, id);
     }
   }
 

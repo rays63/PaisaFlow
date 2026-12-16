@@ -1219,5 +1219,16 @@
   "insightsMonthsUnit": "महिना",
   "insightsMonthsFewer": "कम महिना",
   "insightsMonthsMore": "बढी महिना",
-  "goalDeadlineIn": "यति समयपछि"
+  "goalDeadlineIn": "यति समयपछि",
+  "widgetNoEntriesTitle": "अहिलेसम्म केही छैन",
+  "widgetNoEntriesBody": "पहिलो आम्दानी वा खर्च थप्न + थिच्नुहोस्।",
+  "widgetSavedShare": "{percent}% बचत",
+  "widgetBudgetsCount": "{total} मध्ये {shown}",
+  "widgetPickAccount": "देखाउनुहोस्",
+  "widgetPickGoal": "कुन लक्ष्य",
+  "widgetHideAmounts": "रकम लुकाउनुहोस्",
+  "widgetHideAmountsBody": "आँखा नथिचेसम्म \u2022\u2022\u2022\u2022 देखिन्छ",
+  "widgetPrivacyNote": "विजेटले यही फोनबाट मात्र पढ्छ। केही पनि बाहिर जाँदैन।",
+  "widgetAdd": "विजेट थप्नुहोस्",
+  "widgetThemeNote": "फोनकै उज्यालो वा अँध्यारो सेटिङ पछ्याउँछ।"
 }

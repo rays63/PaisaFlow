@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget names in the launcher's picker. See values/strings.xml. -->
+<resources>
+    <string name="widget_name_balance">ब्यालेन्स</string>
+    <string name="widget_desc_balance">कुल सम्पत्ति, वा एउटै खाता।</string>
+    <string name="widget_name_split">बाँडफाँट</string>
+    <string name="widget_desc_split">तपाईंले पाउने र तिर्नुपर्ने रकम।</string>
+    <string name="widget_name_quick_add">छिटो थप्नुहोस्</string>
+    <string name="widget_desc_quick_add">आम्दानी, खर्च, ट्रान्सफर, स्क्यान।</string>
+    <string name="widget_name_month">यो महिना</string>
+    <string name="widget_desc_month">कति आयो, कति गयो, कति बच्यो।</string>
+    <string name="widget_name_goal">लक्ष्य</string>
+    <string name="widget_desc_goal">एउटा बचत लक्ष्य र त्यसको प्रगति।</string>
+    <string name="widget_name_budgets">बजेट</string>
+    <string name="widget_desc_budgets">सीमाको सबैभन्दा नजिक भएका बजेट।</string>
+    <string name="widget_name_recent">हालैका</string>
+    <string name="widget_desc_recent">पछिल्ला केही प्रविष्टि, र थप्ने बाटो।</string>
+    <string name="widget_name_safe">खर्च गर्न मिल्ने</string>
+    <string name="widget_desc_safe">आजको खर्च र खर्च गर्न मिल्ने रकम।</string>
+</resources>

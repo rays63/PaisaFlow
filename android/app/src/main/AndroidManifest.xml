@@ -43,6 +43,7 @@
              spend, and a tap straight into a new cash-out entry. -->
         <receiver
             android:name=".PaisaFlowWidget"
+            android:label="@string/widget_name_safe"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -51,6 +52,106 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/paisa_flow_widget_info" />
         </receiver>
+        <!-- Balance · 2×1. Net worth, or one account on its own. -->
+        <receiver
+            android:name=".BalanceWidget"
+            android:label="@string/widget_name_balance"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/balance_widget_info" />
+        </receiver>
+        <!-- Split · 2×1. What is owed to you and what you owe. -->
+        <receiver
+            android:name=".SplitWidget"
+            android:label="@string/widget_name_split"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/split_widget_info" />
+        </receiver>
+        <!-- Quick add · 4×1. Four ways into a new entry. -->
+        <receiver
+            android:name=".QuickAddWidget"
+            android:label="@string/widget_name_quick_add"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_widget_info" />
+        </receiver>
+        <!-- This month · 2×2. In, out, and what was kept. -->
+        <receiver
+            android:name=".MonthWidget"
+            android:label="@string/widget_name_month"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/month_widget_info" />
+        </receiver>
+        <!-- Goal · 2×2. One goal, picked when it is placed. -->
+        <receiver
+            android:name=".GoalWidget"
+            android:label="@string/widget_name_goal"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/goal_widget_info" />
+        </receiver>
+        <!-- Budgets · 4×2. The three closest to their limit. -->
+        <receiver
+            android:name=".BudgetsWidget"
+            android:label="@string/widget_name_budgets"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/budgets_widget_info" />
+        </receiver>
+        <!-- Recent · 4×3. The last four entries, and a way to add one. -->
+        <receiver
+            android:name=".RecentWidget"
+            android:label="@string/widget_name_recent"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/recent_widget_info" />
+        </receiver>
+        <!-- The eye on the Balance widget. Not exported: only that
+             widget's own tap reaches it, and it never wakes the app. -->
+        <receiver
+            android:name=".WidgetEyeReceiver"
+            android:exported="false" />
+        <!-- Asked for by the launcher before a Balance or Goal widget is
+             placed, to settle what it follows. -->
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

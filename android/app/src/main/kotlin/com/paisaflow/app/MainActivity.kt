@@ -29,10 +29,10 @@ class MainActivity : FlutterFragmentActivity() {
         setIntent(intent)
         val files = SharedStatements.from(this, intent)
         if (files.isEmpty()) return
-        // The app is already running, so Dart is listening: hand them over.
-        val channel = shared
-        if (channel == null) waiting = waiting + files
-        else channel.invokeMethod("shared", files)
+        // Park them and say so. Dart comes and gets them, so it is never
+        // told about files at a moment when it isn't listening.
+        waiting = waiting + files
+        shared?.invokeMethod("pull", null)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

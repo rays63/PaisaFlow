@@ -44,13 +44,11 @@ final class SharedStatementsBridge {
   func take(_ urls: [URL]) {
     let files = urls.compactMap(copy)
     guard !files.isEmpty else { return }
-    // The app is already running: Dart is listening. Otherwise the files
-    // wait here until it asks.
-    if let channel = channel {
-      channel.invokeMethod("shared", arguments: files)
-    } else {
-      waiting.append(contentsOf: files)
-    }
+    // Park them and say so. Dart comes and gets them, so it is never told
+    // about files at a moment when it isn't listening — which on a cold
+    // start, where the share is what opened the app, it isn't.
+    waiting.append(contentsOf: files)
+    channel?.invokeMethod("pull", arguments: nil)
   }
 
   private func copy(_ url: URL) -> [String: String]? {

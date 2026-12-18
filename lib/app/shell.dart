@@ -192,7 +192,9 @@ class _AppShellState extends State<AppShell> {
   ///
   /// One share at a time: a second one arriving while the first is still
   /// being settled waits its turn rather than pushing a screen on top of
-  /// a half-answered question.
+  /// a half-answered question. Only within one run of the app — Android
+  /// often builds the activity afresh for a share, and then the earlier
+  /// question is gone with it and the newer share simply wins.
   bool _sharing = false;
 
   Future<void> _takeSharedStatements() async {

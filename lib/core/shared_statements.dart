@@ -74,9 +74,17 @@ const _channel = MethodChannel('paisaflow/shared');
 /// anything shared while it is. Safe to call again.
 Future<void> watchSharedStatements() async {
   if (!_supported) return;
+  // The platform never hands files over: it says there are some, and we
+  // go and get them. A share can arrive before Dart is listening — on a
+  // cold start it is what started the app — and anything pushed then
+  // would be said to nobody.
   _channel.setMethodCallHandler((call) async {
-    if (call.method == 'shared') _park(call.arguments);
+    if (call.method == 'pull') await _pull();
   });
+  await _pull();
+}
+
+Future<void> _pull() async {
   try {
     _park(await _channel.invokeMethod<List<Object?>>('take'));
   } on MissingPluginException {

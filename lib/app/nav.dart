@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/shared_statements.dart';
 import '../data/app_store.dart';
 import '../data/models.dart';
 import '../features/books/book_detail_screen.dart';
@@ -13,6 +14,7 @@ import '../features/entries/transfer_form_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/import/import_pick_screen.dart';
+import '../features/import/share_import_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/tags/manage_tags_screen.dart';
@@ -84,6 +86,20 @@ Future<void> openImport(BuildContext context, {String? bookId}) async {
     context,
     ImportPickScreen(bookId: id, canChangeBook: bookId == null),
   );
+}
+
+/// A statement handed over by the phone's share sheet. The user has to
+/// have an account for it to go into, so a first-ever share makes one.
+Future<void> openSharedStatements(
+  BuildContext context,
+  List<SharedStatement> files,
+) async {
+  if (files.isEmpty) return;
+  if (AppScope.read(context).books.isEmpty) {
+    await openNewBook(context);
+    if (!context.mounted) return;
+  }
+  await _push(context, ShareImportScreen(files: files));
 }
 
 Future<void> openNewBook(BuildContext context) =>

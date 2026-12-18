@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/format.dart';
 import '../core/quick_actions.dart';
 import '../core/reminder.dart';
+import '../core/shared_statements.dart';
 import '../core/widget_feed.dart';
 import '../data/app_store.dart';
 import '../data/models.dart';
@@ -61,9 +62,14 @@ class _AppShellState extends State<AppShell> {
       _feedWidget();
       watchHomeWidget();
       _takeWidgetAction();
+      // A statement shared from another app, waiting to be told which
+      // account it belongs to.
+      watchSharedStatements();
+      _takeSharedStatements();
     });
     pendingQuickAction.addListener(_takeQuickAction);
     pendingWidgetAction.addListener(_takeWidgetAction);
+    pendingSharedStatements.addListener(_takeSharedStatements);
   }
 
   /// Held so [dispose] can let go of the listener without reaching
@@ -182,6 +188,28 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  /// Opens a statement shared from another app, once the shell is up.
+  ///
+  /// One share at a time: a second one arriving while the first is still
+  /// being settled waits its turn rather than pushing a screen on top of
+  /// a half-answered question.
+  bool _sharing = false;
+
+  Future<void> _takeSharedStatements() async {
+    final files = pendingSharedStatements.value;
+    if (files == null || files.isEmpty || _sharing || !mounted) return;
+    clearSharedStatements();
+    _sharing = true;
+    tab.value = ShellTab.home;
+    try {
+      await openSharedStatements(context, files);
+    } finally {
+      _sharing = false;
+      // Anything that arrived while the last share was open.
+      if (mounted) _takeSharedStatements();
+    }
+  }
+
   /// Acts on a shortcut the launcher handed us, once the shell is up.
   void _takeQuickAction() {
     final action = pendingQuickAction.value;
@@ -202,6 +230,7 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     pendingQuickAction.removeListener(_takeQuickAction);
     pendingWidgetAction.removeListener(_takeWidgetAction);
+    pendingSharedStatements.removeListener(_takeSharedStatements);
     _store?.removeListener(_feedWidget);
     tab.dispose();
     super.dispose();

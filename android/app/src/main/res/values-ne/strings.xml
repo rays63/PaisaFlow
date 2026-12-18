@@ -17,4 +17,5 @@
     <string name="widget_desc_recent">पछिल्ला केही प्रविष्टि, र थप्ने बाटो।</string>
     <string name="widget_name_safe">खर्च गर्न मिल्ने</string>
     <string name="widget_desc_safe">आजको खर्च र खर्च गर्न मिल्ने रकम।</string>
+    <string name="share_import_label">पैसा फ्लोमा भित्र्याउनुहोस्</string>
 </resources>

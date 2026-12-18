@@ -24,4 +24,7 @@
     <string name="widget_desc_recent">Your last few entries, and a way to add one.</string>
     <string name="widget_name_safe">Safe to spend</string>
     <string name="widget_desc_safe">Today\'s spending and what is safe to spend.</string>
+    <!-- How the app reads in the phone's share menu, before it has
+         ever been opened and told which language to speak. -->
+    <string name="share_import_label">Import into Paisa Flow</string>
 </resources>

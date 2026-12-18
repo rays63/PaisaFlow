@@ -238,6 +238,9 @@ class LedgerTransaction {
   bool get countsAsFlow => !isOpeningBalance && !isMoneyMoved && !valueUpdate;
 
   LedgerTransaction copyWith({
+    /// Only for a statement that hasn't been saved yet: a shared file is
+    /// read before the user says which account it belongs to.
+    String? bookId,
     String? title,
     double? amount,
     TransactionType? type,
@@ -260,7 +263,7 @@ class LedgerTransaction {
   }) {
     return LedgerTransaction(
       id: id,
-      bookId: bookId,
+      bookId: bookId ?? this.bookId,
       title: title ?? this.title,
       amount: amount ?? this.amount,
       type: type ?? this.type,
@@ -916,6 +919,33 @@ class ParsedStatement {
       : rows
             .map((row) => row.occurredAt)
             .reduce((a, b) => a.isBefore(b) ? a : b);
+
+  /// The same statement read into [bookId].
+  ///
+  /// A file shared from another app is read before the user has said
+  /// which account it belongs to, so its rows start out belonging to no
+  /// account and are stamped once they do.
+  ParsedStatement inBook(String bookId) => ParsedStatement(
+    fileName: fileName,
+    format: format,
+    rows: [for (final row in rows) row.copyWith(bookId: bookId)],
+    ignored: ignored,
+    source: source,
+    account: account,
+    openingBalance: openingBalance,
+    closingBalance: closingBalance,
+    fileCategories: fileCategories,
+  );
+
+  /// How a remembered account is looked up: the bank or wallet and, when
+  /// the statement shows it, the account number. Null when the statement
+  /// names neither, which is nothing to remember.
+  String? get accountKey {
+    final named = source?.trim().toLowerCase();
+    if (named == null || named.isEmpty) return null;
+    final digits = account?.trim();
+    return digits == null || digits.isEmpty ? named : '$named|$digits';
+  }
 
   /// Every balance the statement passes through, opening included.
   Set<String> get balanceKeys => {

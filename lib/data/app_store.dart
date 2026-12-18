@@ -87,6 +87,11 @@ class AppStore extends ChangeNotifier {
   /// Column mappings the user has taught the importer, for banks it does
   /// not recognise on its own.
   final List<ColumnMap> columnMaps = [];
+
+  /// Which account a statement belongs to, remembered from the last time
+  /// one like it was imported: `nic asia|4521` → the account's id. What a
+  /// shared file is matched against before anything is guessed.
+  final Map<String, String> statementAccounts = {};
   final List<LedgerBook> books = [];
   final List<LedgerTransaction> transactions = [];
   final List<SavingsGoal> goals = [];
@@ -254,6 +259,7 @@ class AppStore extends ChangeNotifier {
         friends.clear();
         loans.clear();
         columnMaps.clear();
+        statementAccounts.clear();
         dismissedSubscriptions.clear();
         groups.clear();
         bills.clear();
@@ -326,6 +332,13 @@ class AppStore extends ChangeNotifier {
       columnMaps
         ..clear()
         ..addAll(list('columnMaps').map(ColumnMap.fromJson));
+      statementAccounts
+        ..clear()
+        ..addAll({
+          for (final MapEntry(:key, :value)
+              in (data['statementAccounts'] as Map? ?? const {}).entries)
+            '$key': '$value',
+        });
       dismissedSubscriptions
         ..clear()
         ..addAll(
@@ -435,6 +448,7 @@ class AppStore extends ChangeNotifier {
     'bills': bills.map((item) => item.toJson()).toList(),
     'loans': loans.map((item) => item.toJson()).toList(),
     'columnMaps': columnMaps.map((item) => item.toJson()).toList(),
+    'statementAccounts': statementAccounts,
     'dismissedSubscriptions': dismissedSubscriptions.toList(),
     'lastSplitBookId': lastSplitBookId,
     'lastRecategorise': ?lastRecategorise?.toJson(),
@@ -1241,6 +1255,7 @@ class AppStore extends ChangeNotifier {
     templates.removeWhere((template) => template.bookId == id);
     budgets.removeWhere((b) => b.scope == 'account:$id');
     recurring.removeWhere((r) => r.bookId == id || r.toBookId == id);
+    _forgetStatementAccounts(id);
     _recalculateGoalProgress();
     await _commit();
     if (_bookFilters.containsKey(id)) await saveBookFilters(id, const {});
@@ -1721,6 +1736,9 @@ class AppStore extends ChangeNotifier {
     addMissing(bills, other.bills, (b) => b.id);
     addMissing(loans, other.loans, (l) => l.id);
     addMissing(columnMaps, other.columnMaps, (m) => m.id);
+    for (final MapEntry(:key, :value) in other.statementAccounts.entries) {
+      statementAccounts.putIfAbsent(key, () => value);
+    }
     dismissedSubscriptions.addAll(other.dismissedSubscriptions);
     for (final (into, from) in [
       (categories, other.categories),
@@ -3161,6 +3179,67 @@ class AppStore extends ChangeNotifier {
     columnMaps.removeWhere((m) => m.id == id);
     await _commit();
   }
+
+  // ---------------------------------------------------------------------------
+  // Which account a statement belongs to
+  // ---------------------------------------------------------------------------
+
+  /// The account [statement] should go into, or null when nothing says.
+  ///
+  /// Asked in the order the user would ask it: an account this very
+  /// statement has been imported into before, then any account this bank
+  /// or wallet has, then an account named after it. Never "the last
+  /// account you used" — a wrong guess there quietly spoils a balance.
+  String? statementAccountFor(ParsedStatement statement) {
+    final key = statement.accountKey;
+    if (key == null) return null;
+    final named = statement.source!.trim().toLowerCase();
+    for (final candidate in [key, named]) {
+      final id = statementAccounts[candidate];
+      if (id != null && bookById(id) != null) return id;
+    }
+    // An account called exactly what the statement says beats one that
+    // merely contains it: "NIC Asia" and "NIC Asia Two" are two accounts,
+    // and only one of them is the one named.
+    for (final exact in [true, false]) {
+      for (final book in booksByRecent) {
+        final name = book.name.trim().toLowerCase();
+        if (name.isEmpty) continue;
+        if (exact ? name == named : name.contains(named)) return book.id;
+      }
+    }
+    return null;
+  }
+
+  /// Whether this exact statement has been sent somewhere before, as
+  /// opposed to merely looking like an account the user has.
+  bool remembersStatement(ParsedStatement statement) {
+    final key = statement.accountKey;
+    if (key == null) return false;
+    final named = statement.source!.trim().toLowerCase();
+    for (final candidate in [key, named]) {
+      final id = statementAccounts[candidate];
+      if (id != null && bookById(id) != null) return true;
+    }
+    return false;
+  }
+
+  /// Remembers that statements like this one belong in [bookId], so the
+  /// next share goes to the right account without being asked.
+  Future<void> rememberStatementAccount(
+    ParsedStatement statement,
+    String bookId,
+  ) async {
+    final key = statement.accountKey;
+    if (key == null || bookById(bookId) == null) return;
+    if (statementAccounts[key] == bookId) return;
+    statementAccounts[key] = bookId;
+    await _commit();
+  }
+
+  /// Drops what was remembered about [bookId], once it is gone.
+  void _forgetStatementAccounts(String bookId) =>
+      statementAccounts.removeWhere((_, id) => id == bookId);
 
   // ---------------------------------------------------------------------------
   // Import

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The widgets' palette, light. Taken from the app's own tokens so a widget
+  looks like it belongs to Paisa Flow, and split out from colors.xml so the
+  night variant can mirror it name for name.
+-->
+<resources>
+    <color name="widget_bg">#FFFFFFFF</color>
+    <color name="widget_ink">#FF101418</color>
+    <color name="widget_sub">#FF5B6870</color>
+
+    <!-- Money moving: in, out, between your own accounts. -->
+    <color name="widget_in">#FF0B7342</color>
+    <color name="widget_out">#FFC0353A</color>
+    <color name="widget_move">#FF2459A6</color>
+    <color name="widget_warn">#FF9A5F0A</color>
+
+    <!-- The tinted tiles those sit on. -->
+    <color name="widget_in_bg">#FFE2F4E9</color>
+    <color name="widget_out_bg">#FFFCE9E9</color>
+    <color name="widget_move_bg">#FFE4EEFA</color>
+    <color name="widget_warn_bg">#FFFBF0DE</color>
+    <color name="widget_flat_bg">#FFF3F6F4</color>
+
+    <!-- Hairlines and the empty part of a bar. -->
+    <color name="widget_line">#FFE3E9E6</color>
+    <color name="widget_track">#FFEBF0ED</color>
+
+    <!-- The brand tile, and what sits on it. -->
+    <color name="widget_brand">#FF0F7A4A</color>
+    <color name="widget_on_brand">#FFFFFFFF</color>
+</resources>

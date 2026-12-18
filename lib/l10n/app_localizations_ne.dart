@@ -4740,4 +4740,155 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get goalDeadlineIn => 'यति समयपछि';
+
+  @override
+  String get widgetNoEntriesTitle => 'अहिलेसम्म केही छैन';
+
+  @override
+  String get widgetNoEntriesBody => 'पहिलो आम्दानी वा खर्च थप्न + थिच्नुहोस्।';
+
+  @override
+  String widgetSavedShare(int percent) {
+    return '$percent% बचत';
+  }
+
+  @override
+  String widgetBudgetsCount(int shown, int total) {
+    return '$total मध्ये $shown';
+  }
+
+  @override
+  String get widgetPickAccount => 'देखाउनुहोस्';
+
+  @override
+  String get widgetPickGoal => 'कुन लक्ष्य';
+
+  @override
+  String get widgetHideAmounts => 'रकम लुकाउनुहोस्';
+
+  @override
+  String get widgetHideAmountsBody => 'आँखा नथिचेसम्म •••• देखिन्छ';
+
+  @override
+  String get widgetPrivacyNote =>
+      'विजेटले यही फोनबाट मात्र पढ्छ। केही पनि बाहिर जाँदैन।';
+
+  @override
+  String get widgetAdd => 'विजेट थप्नुहोस्';
+
+  @override
+  String get widgetThemeNote => 'फोनकै उज्यालो वा अँध्यारो सेटिङ पछ्याउँछ।';
+
+  @override
+  String get pdfPasswordNote =>
+      'यो फाइल खोल्न एक पटक मात्र प्रयोग हुन्छ। पैसा फ्लोले यो सुरक्षित गर्दैन।';
+
+  @override
+  String get shareImportTitle => 'स्टेटमेन्ट भित्र्याउनुहोस्';
+
+  @override
+  String shareImportTitleMany(int count) {
+    return '$count स्टेटमेन्ट भित्र्याउनुहोस्';
+  }
+
+  @override
+  String get shareImportSubtitle => 'अर्को एपबाट पठाइएको';
+
+  @override
+  String get shareReading => 'स्टेटमेन्ट पढ्दै…';
+
+  @override
+  String shareFileLines(String format, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि',
+      one: '१ प्रविष्टि',
+    );
+    return '$format · $_temp0';
+  }
+
+  @override
+  String shareLooksLike(String source) {
+    return '$source जस्तो देखिन्छ';
+  }
+
+  @override
+  String shareKnownSource(String source) {
+    return '$source · सम्झिएको';
+  }
+
+  @override
+  String get shareUnknownSource => 'कुन खाता हो थाहा भएन';
+
+  @override
+  String get sharePickAccount => 'खाता छान्नुहोस्';
+
+  @override
+  String shareIntoAccount(String book) {
+    return '$book मा';
+  }
+
+  @override
+  String get shareNewAccount => 'यो स्टेटमेन्टबाट नयाँ खाता';
+
+  @override
+  String shareRemember(String source, String account) {
+    return '$source $account का स्टेटमेन्ट सधैँ यहीँ पठाउनुहोस्';
+  }
+
+  @override
+  String shareRememberSource(String source) {
+    return '$source का स्टेटमेन्ट सधैँ यहीँ पठाउनुहोस्';
+  }
+
+  @override
+  String sharePickAccountFor(String file) {
+    return '$file का लागि खाता छान्नुहोस्';
+  }
+
+  @override
+  String shareReviewMany(int count) {
+    return '$count स्टेटमेन्ट हेर्नुहोस्';
+  }
+
+  @override
+  String get shareEachInTurn =>
+      'हरेक फाइल पालैपालो हेरिन्छ, भित्र्याउँदा हुने उही दोहोरो जाँचसहित।';
+
+  @override
+  String get shareCannotTitle => 'भित्र्याउन केही भेटिएन';
+
+  @override
+  String get shareCannotBody =>
+      'यो फाइलमा पैसा फ्लोले पढ्न सक्ने प्रविष्टि छैन।';
+
+  @override
+  String get shareWorksWith => 'यीसँग चल्छ';
+
+  @override
+  String shareWrongAccountTitle(String source) {
+    return 'यो $source को स्टेटमेन्ट जस्तो देखिन्छ';
+  }
+
+  @override
+  String shareWrongAccountBody(String book, int count, String expected) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि',
+      one: '१ प्रविष्टि',
+    );
+    return 'तपाईंले $book छान्नुभयो। अगाडि बढ्नुभयो भने $_temp0 ले $expected को होइन, यसैको ब्यालेन्स बदल्नेछ।';
+  }
+
+  @override
+  String shareKeepAccount(String book) {
+    return '$book नै राख्नुहोस्';
+  }
+
+  @override
+  String shareUseAccount(String book) {
+    return '$book प्रयोग गर्नुहोस्';
+  }
 }

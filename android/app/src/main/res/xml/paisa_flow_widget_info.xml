@@ -8,4 +8,5 @@
     android:initialLayout="@layout/paisa_flow_widget"
     android:previewLayout="@layout/paisa_flow_widget"
     android:resizeMode="horizontal|vertical"
+    android:description="@string/widget_desc_safe"
     android:widgetCategory="home_screen" />

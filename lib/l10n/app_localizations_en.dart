@@ -4845,4 +4845,155 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalDeadlineIn => 'In';
+
+  @override
+  String get widgetNoEntriesTitle => 'No entries yet';
+
+  @override
+  String get widgetNoEntriesBody =>
+      'Tap + to add your first cash in or cash out.';
+
+  @override
+  String widgetSavedShare(int percent) {
+    return 'Saved $percent%';
+  }
+
+  @override
+  String widgetBudgetsCount(int shown, int total) {
+    return '$shown of $total';
+  }
+
+  @override
+  String get widgetPickAccount => 'Show';
+
+  @override
+  String get widgetPickGoal => 'Which goal';
+
+  @override
+  String get widgetHideAmounts => 'Hide amounts';
+
+  @override
+  String get widgetHideAmountsBody => 'Show •••• until you tap the eye';
+
+  @override
+  String get widgetPrivacyNote =>
+      'Widgets read from this phone only. Nothing leaves your device.';
+
+  @override
+  String get widgetAdd => 'Add widget';
+
+  @override
+  String get widgetThemeNote => 'Follows your phone’s light or dark setting.';
+
+  @override
+  String get pdfPasswordNote =>
+      'Used once to open this file. Paisa Flow doesn’t save it.';
+
+  @override
+  String get shareImportTitle => 'Import statement';
+
+  @override
+  String shareImportTitleMany(int count) {
+    return 'Import $count statements';
+  }
+
+  @override
+  String get shareImportSubtitle => 'Shared from another app';
+
+  @override
+  String get shareReading => 'Reading the statement…';
+
+  @override
+  String shareFileLines(String format, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$format · $_temp0';
+  }
+
+  @override
+  String shareLooksLike(String source) {
+    return 'Looks like $source';
+  }
+
+  @override
+  String shareKnownSource(String source) {
+    return '$source · remembered';
+  }
+
+  @override
+  String get shareUnknownSource => 'Couldn’t tell which account';
+
+  @override
+  String get sharePickAccount => 'Choose an account';
+
+  @override
+  String shareIntoAccount(String book) {
+    return 'Into $book';
+  }
+
+  @override
+  String get shareNewAccount => 'New account from this statement';
+
+  @override
+  String shareRemember(String source, String account) {
+    return 'Always send $source $account statements here';
+  }
+
+  @override
+  String shareRememberSource(String source) {
+    return 'Always send $source statements here';
+  }
+
+  @override
+  String sharePickAccountFor(String file) {
+    return 'Pick an account for $file';
+  }
+
+  @override
+  String shareReviewMany(int count) {
+    return 'Review $count statements';
+  }
+
+  @override
+  String get shareEachInTurn =>
+      'Each file is reviewed in turn, with the same duplicate checks as Import.';
+
+  @override
+  String get shareCannotTitle => 'Nothing to import';
+
+  @override
+  String get shareCannotBody => 'This file has no entries Paisa Flow can read.';
+
+  @override
+  String get shareWorksWith => 'Works with';
+
+  @override
+  String shareWrongAccountTitle(String source) {
+    return 'This looks like a statement from $source';
+  }
+
+  @override
+  String shareWrongAccountBody(String book, int count, String expected) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return 'You picked $book. If you continue, $_temp0 will change its balance instead of $expected’s.';
+  }
+
+  @override
+  String shareKeepAccount(String book) {
+    return 'Keep $book';
+  }
+
+  @override
+  String shareUseAccount(String book) {
+    return 'Use $book';
+  }
 }

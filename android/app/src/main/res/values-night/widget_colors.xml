@@ -2,8 +2,26 @@
 <!-- The widget follows the phone's theme, not the app's own setting:
      a widget sits on the launcher, and should look like it belongs. -->
 <resources>
-    <color name="widget_bg">#FF111A16</color>
-    <color name="widget_ink">#FFF2F6F4</color>
-    <color name="widget_sub">#FF9BAAA3</color>
-    <color name="widget_out">#FFFF6B6B</color>
+    <color name="widget_bg">#FF1C2326</color>
+    <color name="widget_ink">#FFEEF3F0</color>
+    <color name="widget_sub">#FFA7B3B8</color>
+
+    <color name="widget_in">#FF5BD597</color>
+    <color name="widget_out">#FFFF8A8D</color>
+    <color name="widget_move">#FF8DB8F2</color>
+    <color name="widget_warn">#FFE9B45C</color>
+
+    <color name="widget_in_bg">#FF203A2C</color>
+    <color name="widget_out_bg">#FF402426</color>
+    <color name="widget_move_bg">#FF21324A</color>
+    <color name="widget_warn_bg">#FF3A2F1B</color>
+    <color name="widget_flat_bg">#FF262F33</color>
+
+    <color name="widget_line">#FF2E383C</color>
+    <color name="widget_track">#FF2E383C</color>
+
+    <!-- On dark the brand tile is the light mint, with dark ink on it:
+         a deep green on near-black has nothing like enough contrast. -->
+    <color name="widget_brand">#FF5BD597</color>
+    <color name="widget_on_brand">#FF101418</color>
 </resources>

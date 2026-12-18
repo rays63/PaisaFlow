@@ -12,6 +12,7 @@ import '../../widgets/pf.dart';
 import '../../widgets/store_sheets.dart';
 import 'import_preview_screen.dart';
 import 'map_columns_screen.dart';
+import 'statement_password.dart';
 
 /// Choose a PDF bank statement or XLS wallet export to import into a book.
 class ImportPickScreen extends StatefulWidget {
@@ -193,24 +194,15 @@ class _ImportPickScreenState extends State<ImportPickScreen> {
       } on PdfPasswordException catch (locked) {
         if (!mounted) return null;
         setState(() => loading = false);
-        password = await _askPassword(
-          fileName,
+        password = await askStatementPassword(
+          context,
+          fileName: fileName,
           wrongPassword: locked.wrongPassword,
         );
         if (password == null || !mounted) return null;
         setState(() => loading = true);
       }
     }
-  }
-
-  /// Asks for a locked statement's password. It is only used to open the
-  /// file and is never saved.
-  Future<String?> _askPassword(String fileName, {required bool wrongPassword}) {
-    return showDialog<String>(
-      context: context,
-      builder: (_) =>
-          _PasswordDialog(fileName: fileName, wrongPassword: wrongPassword),
-    );
   }
 
   @override
@@ -370,75 +362,6 @@ class _Tip extends StatelessWidget {
             text,
             style: pfText(13.5, weight: w700, color: c.sub, height: 1.4),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PasswordDialog extends StatefulWidget {
-  const _PasswordDialog({required this.fileName, required this.wrongPassword});
-
-  final String fileName;
-  final bool wrongPassword;
-
-  @override
-  State<_PasswordDialog> createState() => _PasswordDialogState();
-}
-
-class _PasswordDialogState extends State<_PasswordDialog> {
-  final controller = TextEditingController();
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.pf;
-    final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.pdfPasswordTitle, style: pfText(19, weight: w900)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.wrongPassword
-                ? l.pdfPasswordWrong
-                : l.pdfPasswordBody(widget.fileName),
-            style: pfText(
-              14,
-              weight: w700,
-              color: widget.wrongPassword ? c.cashOut : c.sub,
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: controller,
-            autofocus: true,
-            obscureText: true,
-            enableSuggestions: false,
-            autocorrect: false,
-            onSubmitted: (value) => Navigator.pop(context, value),
-            style: pfText(17, color: c.ink),
-            decoration: InputDecoration(
-              hintText: l.pdfPasswordHint,
-              hintStyle: pfText(17, color: c.mute),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.cancel, style: pfText(14, color: c.sub)),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, controller.text),
-          child: Text(l.pdfPasswordOpen, style: pfText(14, color: c.cashIn)),
         ),
       ],
     );

@@ -7422,6 +7422,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In'**
   String get goalDeadlineIn;
+
+  /// No description provided for @widgetNoEntriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get widgetNoEntriesTitle;
+
+  /// No description provided for @widgetNoEntriesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add your first cash in or cash out.'**
+  String get widgetNoEntriesBody;
+
+  /// No description provided for @widgetSavedShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {percent}%'**
+  String widgetSavedShare(int percent);
+
+  /// No description provided for @widgetBudgetsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total}'**
+  String widgetBudgetsCount(int shown, int total);
+
+  /// No description provided for @widgetPickAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get widgetPickAccount;
+
+  /// No description provided for @widgetPickGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Which goal'**
+  String get widgetPickGoal;
+
+  /// No description provided for @widgetHideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get widgetHideAmounts;
+
+  /// No description provided for @widgetHideAmountsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show •••• until you tap the eye'**
+  String get widgetHideAmountsBody;
+
+  /// No description provided for @widgetPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets read from this phone only. Nothing leaves your device.'**
+  String get widgetPrivacyNote;
+
+  /// No description provided for @widgetAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widget'**
+  String get widgetAdd;
+
+  /// No description provided for @widgetThemeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows your phone’s light or dark setting.'**
+  String get widgetThemeNote;
+
+  /// No description provided for @pdfPasswordNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Used once to open this file. Paisa Flow doesn’t save it.'**
+  String get pdfPasswordNote;
+
+  /// No description provided for @shareImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import statement'**
+  String get shareImportTitle;
+
+  /// No description provided for @shareImportTitleMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count} statements'**
+  String shareImportTitleMany(int count);
+
+  /// No description provided for @shareImportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared from another app'**
+  String get shareImportSubtitle;
+
+  /// No description provided for @shareReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the statement…'**
+  String get shareReading;
+
+  /// No description provided for @shareFileLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{format} · {count, plural, =1{1 entry} other{{count} entries}}'**
+  String shareFileLines(String format, int count);
+
+  /// No description provided for @shareLooksLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like {source}'**
+  String shareLooksLike(String source);
+
+  /// No description provided for @shareKnownSource.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} · remembered'**
+  String shareKnownSource(String source);
+
+  /// No description provided for @shareUnknownSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t tell which account'**
+  String get shareUnknownSource;
+
+  /// No description provided for @sharePickAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get sharePickAccount;
+
+  /// No description provided for @shareIntoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Into {book}'**
+  String shareIntoAccount(String book);
+
+  /// No description provided for @shareNewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New account from this statement'**
+  String get shareNewAccount;
+
+  /// No description provided for @shareRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Always send {source} {account} statements here'**
+  String shareRemember(String source, String account);
+
+  /// No description provided for @shareRememberSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Always send {source} statements here'**
+  String shareRememberSource(String source);
+
+  /// No description provided for @sharePickAccountFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an account for {file}'**
+  String sharePickAccountFor(String file);
+
+  /// No description provided for @shareReviewMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Review {count} statements'**
+  String shareReviewMany(int count);
+
+  /// No description provided for @shareEachInTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Each file is reviewed in turn, with the same duplicate checks as Import.'**
+  String get shareEachInTurn;
+
+  /// No description provided for @shareCannotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to import'**
+  String get shareCannotTitle;
+
+  /// No description provided for @shareCannotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no entries Paisa Flow can read.'**
+  String get shareCannotBody;
+
+  /// No description provided for @shareWorksWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with'**
+  String get shareWorksWith;
+
+  /// No description provided for @shareWrongAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a statement from {source}'**
+  String shareWrongAccountTitle(String source);
+
+  /// No description provided for @shareWrongAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You picked {book}. If you continue, {count, plural, =1{1 entry} other{{count} entries}} will change its balance instead of {expected}’s.'**
+  String shareWrongAccountBody(String book, int count, String expected);
+
+  /// No description provided for @shareKeepAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {book}'**
+  String shareKeepAccount(String book);
+
+  /// No description provided for @shareUseAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {book}'**
+  String shareUseAccount(String book);
 }
 
 class _AppLocalizationsDelegate

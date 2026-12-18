@@ -19,6 +19,7 @@ class ImportPreviewScreen extends StatefulWidget {
     required this.bookId,
     required this.batch,
     this.problems = const [],
+    this.queued = const [],
   });
 
   final String bookId;
@@ -26,6 +27,11 @@ class ImportPreviewScreen extends StatefulWidget {
 
   /// Files that were skipped or couldn't be read, one message each.
   final List<String> problems;
+
+  /// Accounts still to review after this one. A share can carry one
+  /// statement per account, and each is reviewed in turn rather than
+  /// landing them all in one pile.
+  final List<({String bookId, ImportBatch batch})> queued;
 
   @override
   State<ImportPreviewScreen> createState() => _ImportPreviewScreenState();
@@ -93,8 +99,25 @@ class _ImportPreviewScreenState extends State<ImportPreviewScreen> {
       ),
   ];
 
-  void _backToBook() =>
-      BookDetailScreen.returnTo(Navigator.of(context), widget.bookId);
+  /// Where reviewing ends: the next account waiting, or the account just
+  /// imported into.
+  void _backToBook() {
+    final navigator = Navigator.of(context);
+    final next = widget.queued.firstOrNull;
+    if (next == null) {
+      BookDetailScreen.returnTo(navigator, widget.bookId);
+      return;
+    }
+    navigator.pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => ImportPreviewScreen(
+          bookId: next.bookId,
+          batch: next.batch,
+          queued: widget.queued.skip(1).toList(),
+        ),
+      ),
+    );
+  }
 
   Future<void> _import() async {
     if (saving) return;

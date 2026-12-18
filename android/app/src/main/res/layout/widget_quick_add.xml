@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Quick add · 4×1. Four ways into a new entry, each landing on the form
+  with the type already chosen, so nothing is typed twice.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/widget_background"
+    android:padding="12dp">
+
+    <ImageView
+        android:layout_width="44dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_tile_brand_lg"
+        android:padding="11dp"
+        android:src="@drawable/ic_widget_coins"
+        android:tint="@color/widget_on_brand"
+        android:contentDescription="@null" />
+
+    <LinearLayout
+        android:id="@+id/act_in"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="@drawable/widget_pill_in">
+
+        <ImageView
+            android:layout_width="21dp"
+            android:layout_height="21dp"
+            android:src="@drawable/ic_widget_arrow_in"
+            android:tint="@color/widget_in"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/label_in"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/widget_in"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Cash in" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/act_out"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="@drawable/widget_pill_out">
+
+        <ImageView
+            android:layout_width="21dp"
+            android:layout_height="21dp"
+            android:src="@drawable/ic_widget_arrow_out"
+            android:tint="@color/widget_out"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/label_out"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/widget_out"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Cash out" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/act_move"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="@drawable/widget_pill_move">
+
+        <ImageView
+            android:layout_width="21dp"
+            android:layout_height="21dp"
+            android:src="@drawable/ic_widget_arrow_move"
+            android:tint="@color/widget_move"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/label_move"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/widget_move"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Transfer" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/act_scan"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="@drawable/widget_pill_flat">
+
+        <ImageView
+            android:layout_width="21dp"
+            android:layout_height="21dp"
+            android:src="@drawable/ic_widget_scan"
+            android:tint="@color/widget_ink"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/label_scan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/widget_ink"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Scan" />
+    </LinearLayout>
+</LinearLayout>

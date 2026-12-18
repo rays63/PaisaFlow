@@ -19,7 +19,7 @@ The app's generated icons live in `ios/Runner/Assets.xcassets/AppIcon.appiconset
 ## Listing copy
 **App name** (28/30): Paisa Flow: Cashbook & Split
 
-**Short description** (77/80): Offline cashbook: multiple books, statement import, goals and bill splitting.
+**Short description** (75/80): Offline cashbook: statement import, home widgets, goals and bill splitting.
 
 **Full description:**
 
@@ -27,11 +27,13 @@ Paisa Flow is a simple, private cashbook for everyday money. Track cash in and c
 
 **Books that stay separate.** Create as many books as you need and see each balance at a glance. Filter entries by date, type, category or payment mode, with a running balance on every line.
 
-**Import statements, skip the typing.** Bring in PDF bank statements or XLS wallet exports. Review every row before saving. Paisa Flow spots duplicates automatically, so importing the same statement again never doubles your entries.
+**Import statements, skip the typing.** Bring in PDF bank statements or XLS wallet exports — pick a file, or share one straight from your email, your files or your bank's app and say which account it belongs to. Review every row before saving. Paisa Flow spots duplicates automatically, so importing the same statement again never doubles your entries.
 
 **Split bills with friends.** Split one bill equally or by shares, or keep a group running for a trip or a shared flat. Settle up in a tap and it's recorded in your book.
 
 **Goals that fill themselves.** Set a savings target, tag income to it, and watch progress update across all your books.
+
+**Your money on the home screen.** Widgets for your balance, this month's in and out, a savings goal, the budgets closest to their limit and your last few entries — answered without opening the app. Each one can follow a single account or goal, and hide its figures until you tap the eye. (Android)
 
 **Reports in seconds.** All entries, day-wise, category-wise or payment-mode reports. Export to PDF or Excel and share anywhere.
 
